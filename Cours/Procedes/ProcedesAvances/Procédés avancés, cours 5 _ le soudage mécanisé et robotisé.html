@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Procédés avancés, cours 5 : le soudage mécanisé et robotisé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Procédés avancés et automatisation</p>
+        <h1>Le soudage mécanisé et robotisé : confier la torche à une machine</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>5 sur 6 : mécaniser, automatiser, robotiser, suivre le joint</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 25 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>Arc sous gaz, cours 3 (le MAG, fil sorti du tube contact) ; Fondamentaux, cours 3 (source à tension constante) ; notions de DMOS et de QMOS</b></div>
+      <div><small>À la fin tu sais</small><b>distinguer soudage manuel, partiellement mécanisé, mécanisé, automatique et robotisé, et choisir le bon niveau selon la pièce et la série ; décrire un robot de soudage, ses axes, son centre outil, sa cellule et ses règles de sécurité ; distinguer précision et répétabilité et établir un budget de tolérances avec l'outillage ; choisir un moyen de recalage ou de suivi de joint et expliquer le suivi par l'arc ; comparer programmation par apprentissage et hors ligne, qualifier le mode opératoire et le personnel selon l'ISO 14732, et estimer la cadence d'une cellule</b></div>
+    </div>
+  </div>
+  <p class="lede">Une machine qui tient la torche ne se fatigue pas, garde la même vitesse et le même angle du premier au dernier cordon, mais elle répète aveuglément ce qu'on lui a appris. Ce cours monte l'escalier de l'automatisation, du chariot au robot six axes, et apprend à choisir la bonne marche pour chaque pièce. Il explique ensuite ce qui fait réussir une cellule : la précision des pièces et de l'outillage, les capteurs qui retrouvent et suivent le joint, la programmation, la qualification et la cadence.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : les causes en rouge et violet, les réglages en vert, les mouvements en orange, les effets en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">I</span><span class="sig">arc</span><span class="tau">écart</span><span class="tau">collision</span></div><p><span class="sig">rouge</span> : ce qui apporte l'énergie (l'arc, le courant de soudage) ; <span class="tau">violet</span> : les défauts et les écarts (torche à côté du joint, collision, manque de fusion)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les réglages</small><div class="cc-syms"><span class="mat">T</span><span class="mat">N</span><span class="mat">A</span><span class="frc">axes</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (trajectoire programmée, tolérance, série, oscillation, nombre de postes) ; en <span class="frc">orange</span> : les mouvements du robot et du positionneur</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">C</span><span class="eps">ΔI</span><span class="eps">e</span><span class="gam">cordon</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (coût, courant capté, écart mesuré, cadence) ; <span class="gam">bleu-vert</span> : le bain, le cordon et la zone tolérée</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b>Noir</b> : la géométrie dessinée (bras, pièces, joints, outillages).</div>
+    <div><b class="wcol">Bronze</b> : le soudeur, le métal soudé et les encadrés « métier » 🔥.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Mécaniser, automatiser ou robotiser</a>
+    <a href="#c2">2 Le robot et sa cellule</a>
+    <a href="#c3">3 Précision, tolérances et outillages</a>
+    <a href="#c4">4 Recalage et suivi de joint</a>
+    <a href="#c5">5 Programmer, qualifier, produire</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">fil sorti ↓ ⇒ I ↑</div>En MAG, avec une source à tension constante, le courant monte quand la distance du tube contact à la pièce diminue : le fil sorti, plus court, chauffe moins par effet Joule.</div>
+    <div><div class="f">DMOS · QMOS</div>Le descriptif de mode opératoire de soudage fixe les paramètres ; sa qualification (ISO 15614) prouve qu'ils donnent un joint conforme.</div>
+    <div><div class="f">± 0,5 mm</div>Une tolérance est l'écart admissible autour d'une cote ; plusieurs écarts qui s'ajoutent forment une chaîne de cotes.</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet</b> : <b>1.15 « Procédés entièrement mécanisés et robotique »</b> du planning et du référentiel de l'IIW (<i>International Institute of Welding</i>). Attendus de l'IWE (<i>International Welding Engineer</i>, ingénieur international en soudage) : décider entre mécanisation, automatisation et robotisation, et des moyens de mise en œuvre ; en connaître les avantages et les limites ; expliquer les techniques de suivi de joint et leurs différences ; distinguer programmation en ligne et hors ligne ; connaître les risques et le travail en sécurité ; choisir des solutions de productivité, comme le soudage orbital ou en chanfrein étroit.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>ISO/TR 25901-1:2016</b> : vocabulaire du soudage, dont les niveaux d'automatisation ; <b>ISO 8373:2021</b> : vocabulaire de la robotique ; <b>ISO 9283:1998</b> : performances des robots (précision et répétabilité de pose) ; <b>ISO 10218-1 et -2:2025</b> : sécurité des robots industriels et de leurs cellules ; <b>ISO 14732:2025</b> : qualification des opérateurs soudeurs et des régleurs en soudage mécanisé et automatique. <b>TCP</b> : centre outil (<i>tool center point</i>) ; <b>PHL</b> : programmation hors ligne ; <b>CAO</b> : conception assistée par ordinateur ; <b>DMOS</b>, <b>QMOS</b> : descriptif et qualification de mode opératoire de soudage ; <b>cobot</b> : robot collaboratif. Les manipulations sont des modèles pédagogiques : tendances et ordres de grandeur.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le soudage est l'une des toutes premières applications des robots industriels, et presque tout atelier de série y vient un jour. L'ingénieur en soudage décide s'il faut un robot, conçoit les pièces et les outillages pour lui, choisit ses capteurs et qualifie son mode opératoire : sans savoir-faire en soudage, le plus beau robot ne soude rien de bon.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div><b>1 Le soudage par résistance</b>Points, molette, bossages, en bout.</div>
+    <div><b>2 Laser et faisceau d'électrons</b>Les faisceaux à haute densité d'énergie.</div>
+    <div><b>3 Le soudage par friction</b>Souder à l'état solide.</div>
+    <div><b>4 Goujons et autres procédés</b>Goujons, électroslag, ultrasons, explosion…</div>
+    <div class="here"><b>5 La robotisation</b>Mécaniser, automatiser, programmer.</div>
+    <div><b>6 Plastiques et composites</b>Assembler ce qui n'est pas métallique.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Mécaniser, automatiser ou robotiser</b><p>Les niveaux d'automatisation et le choix selon la pièce et la série.</p></li>
+    <li><span class="dot">2</span><b>Le robot et sa cellule</b><p>Six axes, centre outil, volume de travail, périphériques, sécurité.</p></li>
+    <li><span class="dot">3</span><b>Précision, tolérances et outillages</b><p>Répétabilité, budget de tolérances, mise en position des pièces.</p></li>
+    <li><span class="dot">4</span><b>Recalage et suivi de joint</b><p>Toucher, voir, écouter l'arc : trouver et suivre le joint.</p></li>
+    <li><span class="dot">5</span><b>Programmer, qualifier, produire</b><p>Apprentissage ou hors ligne, ISO 14732, cadence et temps masqué.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Mécaniser, automatiser ou robotiser</h2><p>Les niveaux d'automatisation et le choix selon la pièce et la série</p></div>
+    <div class="c-img"><span class="ico">🪜</span><span><small>Image à retenir</small>L'escalier : à chaque marche, la machine prend au soudeur un geste de plus ; tout en haut, le robot tient la torche, suit la trajectoire et enchaîne les cordons seul</span></div>
+  </div>
+
+  <p>Un soudeur fait trois choses à la fois : il tient la torche à la bonne distance et au bon angle, il la déplace à la bonne vitesse le long du joint, et il corrige ce qu'il voit. Chaque marche de l'automatisation confie l'un de ces gestes à une machine. Mais une machine répète sans voir : plus elle en fait, plus les pièces doivent être identiques d'une fois à l'autre.</p>
+
+  <div class="def"><b>📖 Les niveaux d'automatisation</b> (ISO/TR 25901-1:2016).
+    <ul>
+      <li><b>Manuel</b> : la torche, le porte-électrode ou le chalumeau sont guidés à la main.</li>
+      <li><b>Partiellement mécanisé</b> (ou semi-automatique) : seul le fil est amené mécaniquement ; c'est le MAG courant de l'atelier.</li>
+      <li><b>Mécanisé</b> : les paramètres de soudage sont maintenus par des moyens mécaniques ou électroniques ; l'opérateur soudeur peut les ajuster pendant le soudage.</li>
+      <li><b>Automatique</b> : toutes les opérations se font sans intervention de l'opérateur, qui ne peut rien ajuster pendant le soudage.</li>
+      <li><b>Robotisé</b> : exécuté et contrôlé par un robot, manipulateur reprogrammable sur trois axes ou plus (ISO 8373:2021).</li>
+    </ul>
+  </div>
+
+  <p>Un seul mouvement à automatiser suffit souvent. Chariot sur rail ou guidé par la pièce, banc de raboutage pour les cordons longitudinaux ; positionneur ou tour pour les circulaires, avec un deuxième axe pour le balayage. Des machines « métier » éprouvées soudent sans concurrence : tête orbitale qui tourne autour d'un tube fixe, tête tube-plaque des échangeurs, soudage en chanfrein étroit des fortes épaisseurs. L'arc sous flux et le plasma ne se pratiquent presque qu'en mécanisé. Le robot devient utile quand la trajectoire est complexe dans l'espace et qu'elle change d'une pièce à l'autre.</p>
+
+  <div class="fx"><div class="row big"><span><span class="eps">C</span> = <span class="mat">F</span>/<span class="mat">N</span> + <span class="mat">c</span></span></div><p class="cap">Coût par pièce <span class="eps">C</span> (€) : <span class="mat">F</span>, coût fixe annuel (investissement amorti, outillages, programmation) ; <span class="mat">N</span>, pièces par an ; <span class="mat">c</span>, coût variable par pièce (temps × taux horaire). Deux solutions s'équilibrent pour <span class="mat">N</span>* = (F₂ − F₁)/(c₁ − c₂).</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : quelle marche de l'escalier ?</p>
+    <p class="lab-sub">Choisis la trajectoire, puis règle la production annuelle et le nombre de références : la solution la moins chère par pièce s'allume.<span class="predict">🔮 Prédis d'abord : pour un cordon rectiligne, le robot gagne-t-il un jour ?</span></p>
+    <div class="btns" id="m1b">
+      <button class="btn" data-cx="rect" type="button">Cordon rectiligne</button>
+      <button class="btn" data-cx="circ" type="button">Cordon circulaire</button>
+      <button class="btn on" data-cx="d3" type="button">Cordons en 3D</button>
+    </div>
+    <div class="ctrl"><label for="m1n">Production <b class="mat">N</b></label><input type="range" id="m1n" min="1" max="5.5" step="0.05" value="3.7"><output id="m1no"></output></div>
+    <div class="ctrl"><label for="m1k">Références de pièces <b class="mat">R</b></label><input type="range" id="m1k" min="1" max="10" step="1" value="1"><output id="m1ko"></output></div>
+    <svg id="m1svg" role="img" aria-label="Coût par pièce en fonction de la production annuelle, en échelle logarithmique, pour le soudage manuel, mécanisé, robotisé et la machine spéciale"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle, cordons en 3D, une référence) : manuel, <span class="m">F = 2 000 €/an</span> et <span class="m">c = 30 min × 50 €/h = 25 €</span> ; robot, <span class="m">F = 60 000 €/an</span> et <span class="m">c = 8 min × 40 €/h ≈ 5,33 €</span>. Seuil : <span class="m">N* = (60 000 − 2 000)/(25 − 5,33) ≈ 2 950 pièces par an</span>. Au-dessous, le soudeur revient moins cher ; au-dessus, le robot. Avec plusieurs références, la machine spéciale, dédiée à une seule pièce, perd vite son avantage.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Plutôt pour le robot</th><th>Plutôt pour le soudeur</th></tr>
+    <tr><td>cordons longs, rectilignes ou circulaires</td><td>cordons courts, contournements</td></tr>
+    <tr><td>monopasses, en angle, à plat ou en gouttière</td><td>multipasses, soudage en position</td></tr>
+    <tr><td>préparations et jeux réguliers, gestes répétés</td><td>jeux variables, adaptation au cas par cas</td></tr>
+  </table></div>
+
+  <div class="warn"><b>⚠️ Piège : robotiser une opération qui n'est pas sous contrôle.</b> Si le soudage manuel réussit « parce que le soudeur s'adapte », le robot échouera : il ne rattrape ni un jeu variable ni une préparation irrégulière. On stabilise d'abord la découpe, le pliage et l'accostage.</div>
+  <div class="mnemo"><b>🧠 Série ou récurrence :</b> la série, ce sont beaucoup de pièces identiques ; la récurrence, des pièces différentes mais beaucoup de cordons semblables. Le robot aime les deux, la machine spéciale seulement la série.</div>
+  <div class="weld"><b>🔥 Robotiser 80 %, pas 100 % :</b> laisser au soudeur les quelques cordons difficiles donne souvent une cellule plus simple, une programmation aisée et un robot mieux employé que la robotisation intégrale.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le mécanisé est-il dépassé ?</summary>
+    <p>Non. Avec des matériels standards, l'investissement reste faible et la prise en main facile ; sur les procédés spéciaux (orbital, tube-plaque, chanfrein étroit), les solutions mécanisées sont éprouvées et sans vraie concurrence. Leur défaut est le manque de souplesse : quand la pièce change souvent ou que la trajectoire se complique, on passe au robot. Les deux se combinent aussi : un robot peut porter une tête automatique de soudage tube-plaque et ne servir que de manipulateur.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Manuel, partiellement mécanisé, mécanisé, automatique, robotisé : ISO/TR 25901-1.</li>
+      <li>C = F/N + c : le volume et la récurrence décident.</li>
+      <li>Trajectoire simple : mécaniser ; complexe et répétée : robotiser.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Le robot et sa cellule</h2><p>Six axes, centre outil, volume de travail, périphériques, sécurité</p></div>
+    <div class="c-img"><span class="ico">💪</span><span><small>Image à retenir</small>Le bras humain : l'épaule et le coude amènent la main au bon endroit, le poignet l'oriente ; la torche est un outil tenu au bout des doigts</span></div>
+  </div>
+
+  <p>Tends le bras vers une tasse : l'épaule et le coude amènent la main près d'elle, le poignet l'oriente pour la saisir. Un robot de soudage fait de même avec six articulations motorisées. Si l'on impose en plus l'angle de la main, certaines places deviennent inaccessibles : c'est la limite du volume de travail.</p>
+
+  <div class="def"><b>📖 Le robot de soudage.</b>
+    <ul>
+      <li><b>Robot industriel</b> (ISO 8373:2021) : manipulateur à commande automatique, reprogrammable, multi-applications, programmable sur trois axes ou plus.</li>
+      <li><b>Six axes</b> au minimum en soudage : les axes 1 à 3 (base, épaule, coude) placent la torche, les axes 4 à 6 (poignet) l'orientent. Un rail, un portique ou un positionneur ajoutent des axes externes, commandés par la même baie en mouvements synchronisés.</li>
+      <li><b>Centre outil</b> (TCP) : le point que le programme déplace ; en MAG, c'est le bout du fil.</li>
+      <li><b>Caractéristiques</b> : volume de travail (les points que le TCP peut atteindre), charge utile (environ 6 kg suffisent pour une torche MAG, une pince de soudage par résistance demande de quelques dizaines à plus de 200 kg), vitesse, répétabilité.</li>
+      <li><b>Baie de commande</b> et <b>pupitre d'apprentissage</b> : calcul des trajectoires, séquences, paramètres de soudage, programmes, traçabilité.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span>poignet = <span class="mat">TCP</span> − <span class="mat">L₃</span>·<span class="frc">u</span></span></div><p class="cap">Imposer l'orientation <span class="frc">u</span> de la torche (longueur <span class="mat">L₃</span>, du poignet au bout du fil) déplace le point que le bras doit atteindre : le bras porte le poignet, pas le fil.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : le bras, le poignet et le joint</p>
+    <p class="lab-sub">Place le joint et incline la torche : le bras cherche une posture ; la zone colorée montre où le fil peut aller avec cette inclinaison.<span class="predict">🔮 Prédis d'abord : pour atteindre un joint lointain, vaut-il mieux pencher la torche vers le robot ou vers l'avant ?</span></p>
+    <div class="btns" id="m2b">
+      <button class="btn" data-x="1000" data-y="-100" data-t="0" type="button">Joint à mi-portée</button>
+      <button class="btn" data-x="1500" data-y="-300" data-t="0" type="button">Joint au bout du bras</button>
+      <button class="btn" data-x="1500" data-y="-300" data-t="40" type="button">Même joint, torche penchée</button>
+      <button class="btn" data-x="300" data-y="-300" data-t="0" type="button">Joint au pied du robot</button>
+    </div>
+    <div class="ctrl"><label for="m2x">Distance du joint <b class="mat">x</b></label><input type="range" id="m2x" min="200" max="1900" step="10" value="1000"><output id="m2xo"></output></div>
+    <div class="ctrl"><label for="m2y">Hauteur du joint <b class="mat">y</b></label><input type="range" id="m2y" min="-450" max="800" step="10" value="-100"><output id="m2yo"></output></div>
+    <div class="ctrl"><label for="m2t">Inclinaison de la torche <b class="frc">θ</b></label><input type="range" id="m2t" min="-60" max="60" step="5" value="0"><output id="m2to"></output></div>
+    <svg id="m2svg" role="img" aria-label="Bras de robot en vue de côté : épaule, coude, poignet et torche, avec la zone que le fil peut atteindre pour l'inclinaison choisie"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle : bras <span class="m">L₁ = 700 mm</span>, avant-bras <span class="m">L₂ = 650 mm</span>, torche <span class="m">L₃ = 250 mm</span>, portée du poignet 1 350 mm). Joint à 1 500 mm devant l'épaule et 300 mm plus bas, torche verticale : le poignet doit aller 250 mm au-dessus, à <span class="m">√(1 500² + 50²) ≈ 1 501 mm</span> : hors de portée. Torche penchée de 40° vers l'avant : poignet à (1 339 ; −108) mm, soit <span class="m">≈ 1 344 mm</span>, atteint de justesse. Mieux vaut un positionneur qui amène le joint au milieu du volume.</p>
+
+  <p><b>La cellule</b> réunit autour du robot : générateur et dévidoir, torche et faisceau, système anti-collision, coupe-fil, station de nettoyage de la buse, station de contrôle du TCP, positionneur à un ou deux postes, aspiration des fumées, écrans contre le rayonnement. <b>Les dangers</b> : mouvements rapides du bras et du positionneur (écrasement, choc), rayonnement de l'arc, fumées, projections, électricité. <b>Les parades</b> (ISO 10218-1 et -2:2025) : enceinte fermée, portes à interverrouillage, barrières immatérielles ou scrutateurs laser aux postes de chargement, arrêts d'urgence ; en apprentissage, vitesse réduite (250 mm/s au plus au TCP) et dispositif de validation à trois positions ; consignation pour la maintenance.</p>
+
+  <div class="warn"><b>⚠️ Piège : le cobot sans protection.</b> Un robot collaboratif limite sa vitesse et ses efforts au contact de l'homme, mais l'arc reste dangereux : rayonnement, fumées et projections imposent écrans et aspiration comme dans toute cellule.</div>
+  <div class="mnemo"><b>🧠 « 1-2-3 placent, 4-5-6 orientent »</b> : le bras pour la position, le poignet pour l'angle de la torche.</div>
+  <div class="weld"><b>🔥 Le positionneur</b> tourne et bascule la pièce pour souder à plat ou en gouttière, la meilleure position pour la qualité et la vitesse ; à deux postes, il permet de charger une pièce pendant que le robot soude l'autre.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les grandes pièces</summary>
+    <p>Pour une poutre ou un châssis de plusieurs mètres, on monte le robot sur un rail (translateur, parfois sur plus de 20 m), on le suspend sous un portique, ou l'on fait tourner la pièce entre deux poupées d'un positionneur. Deux robots peuvent souder une même pièce de part et d'autre, en même temps, pour équilibrer les déformations.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Axes 1 à 3 placent, 4 à 6 orientent ; TCP au bout du fil.</li>
+      <li>Orientation imposée : volume réduit ; le positionneur rapproche le joint.</li>
+      <li>Enceinte, interverrouillage, vitesse réduite, écrans, aspiration.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Précision, tolérances et outillages</h2><p>Répétabilité, budget de tolérances, mise en position des pièces</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>Le tireur et la cible : ses balles se groupent au vingtième de millimètre (répétable), mais le groupe peut être à côté du centre (imprécis) ; et si la cible bouge, il tire à côté, très régulièrement</span></div>
+  </div>
+
+  <p>Un robot refait mille fois le même geste à quelques centièmes de millimètre près, mais il ne sait pas où est la pièce : il va là où on lui a dit d'aller. Si la pièce s'est décalée d'un millimètre, il soude un millimètre à côté, parfaitement. Tout l'art est de présenter les pièces assez précisément, ou de donner des yeux au robot.</p>
+
+  <div class="def"><b>📖 Précision et répétabilité</b> (ISO 9283:1998).
+    <ul>
+      <li><b>Précision de pose</b> : écart entre la position commandée et la position atteinte ; robots industriels, environ <b>1 à 1,5 mm</b>.</li>
+      <li><b>Répétabilité de pose</b> : dispersion des positions atteintes en répétant le même mouvement ; environ <b>0,03 à 0,08 mm</b>.</li>
+      <li>Programmés par apprentissage, les points sont pris sur une pièce réelle : seule la répétabilité compte. Programmés hors ligne d'après la CAO, la précision absolue intervient.</li>
+      <li>Ce qui compte est la position de l'outil, le bout du fil, et non celle du poignet : fil courbé ou tube contact usé s'ajoutent au robot.</li>
+    </ul>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Procédé</th><th>Tolérance de position torche-joint (ordre de grandeur)</th></tr>
+    <tr><td>MIG/MAG</td><td>≈ ½ diamètre de fil : 0,4 à 0,8 mm</td></tr>
+    <tr><td>Arc sous flux</td><td>1 à 2 mm</td></tr>
+    <tr><td>TIG</td><td>0,2 à 0,4 mm</td></tr>
+    <tr><td>Laser</td><td>0,05 à 0,1 mm</td></tr>
+  </table></div>
+
+  <p>Ces valeurs varient avec l'épaisseur, le diamètre de fil, le type de joint (un joint d'angle tolère plus qu'un bout à bout), la position et les exigences (aspect, étanchéité) : chaque atelier fixe les siennes par des essais.</p>
+
+  <div class="fx"><div class="row big"><span><span class="eps">e</span> = <span class="tau">e</span><sub>robot</sub> + <span class="tau">e</span><sub>pièces + outillage</sub> + <span class="tau">e</span><sub>déformations</sub> ≤ <span class="mat">T</span></span></div><p class="cap">Budget de tolérances, au pire cas : la somme des écarts possibles <span class="eps">e</span> doit rester sous la tolérance <span class="mat">T</span> du procédé. Modèle du cours : un recalage préalable ramène l'écart de présentation à 0,15 mm ; un suivi en cours de soudage laisse 0,2 mm plus 10 % des déformations.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le budget de tolérances</p>
+    <p class="lab-sub">Choisis le procédé, puis règle la précision de présentation des pièces et les déformations : trois barres comparent l'écart total, sans correction, avec recalage et avec suivi.<span class="predict">🔮 Prédis d'abord : si les pièces bougent pendant le soudage, le recalage préalable suffit-il ?</span></p>
+    <div class="btns" id="m3b">
+      <button class="btn" data-p="mag10" type="button">MAG fil 1,0</button>
+      <button class="btn on" data-p="mag12" type="button">MAG fil 1,2</button>
+      <button class="btn" data-p="tig" type="button">TIG</button>
+      <button class="btn" data-p="laser" type="button">Laser</button>
+      <button class="btn" data-p="saw" type="button">Sous flux</button>
+    </div>
+    <div class="ctrl"><label for="m3p">Pièces et outillage <b class="tau">± e<sub>p</sub></b></label><input type="range" id="m3p" min="0.02" max="2" step="0.02" value="0.8"><output id="m3po"></output></div>
+    <div class="ctrl"><label for="m3d">Déformations <b class="tau">± e<sub>d</sub></b></label><input type="range" id="m3d" min="0" max="2" step="0.05" value="0.4"><output id="m3do"></output></div>
+    <svg id="m3svg" role="img" aria-label="Barres empilées des écarts du robot, des pièces et des déformations, sans correction, avec recalage et avec suivi, comparées à la tolérance du procédé, et vue du fil face au joint"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle) : MAG fil 1,2 mm, <span class="m">T ≈ 0,6 mm</span>. Robot 0,05 mm, pièces pliées et outillage 0,8 mm, déformations 0,4 mm : <span class="m">e = 0,05 + 0,8 + 0,4 = 1,25 mm</span>, deux fois la tolérance. Recalage préalable : <span class="m">0,05 + 0,15 + 0,4 = 0,60 mm</span>, juste à la limite. Suivi de joint : <span class="m">0,05 + 0,2 + 0,04 ≈ 0,29 mm</span>, confortable.</p>
+
+  <p><b>Les outillages</b> de mise en position suivent la série. Modulable (petites séries, prototypes, travail à façon) ; spécifique simple, chargé à la main (séries moyennes) ; spécifique complexe et piloté, avec bridages pneumatiques, capteurs de présence et détrompeurs (grande série) ; ou sans gabarit (<i>jigless</i>), un second robot tenant la pièce, vite reconfiguré. Un bon outillage est rigide, laisse passer la torche (accessibilité vérifiée en CAO), ne fait pas passer le courant de soudage et ne crée pas de soufflage magnétique, protège les surfaces et porte des points de référence pour contrôler le TCP.</p>
+
+  <div class="warn"><b>⚠️ Piège : ne compter que le robot.</b> Il n'est presque jamais le maillon faible : ce sont la découpe, le pliage, l'outillage et les déformations qui font sortir le fil du joint.</div>
+  <div class="mnemo"><b>🧠 « Répétable n'est pas précis »</b> : des balles groupées peuvent être loin du centre.</div>
+  <div class="weld"><b>🔥 Concevoir pour le robot :</b> crans, emboîtements, pions de centrage et préparations découpées au laser rendent les pièces autopositionnantes, et économisent outillage et capteurs.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pire cas ou somme quadratique</summary>
+    <p>Additionner les écarts suppose qu'ils sont tous au maximum et dans le même sens : c'est le pire cas, prudent. Si les écarts sont indépendants, on les combine souvent par somme quadratique, <span class="m">√(Σ e²)</span> : dans l'exemple, <span class="m">√(0,05² + 0,8² + 0,4²) ≈ 0,90 mm</span> au lieu de 1,25 mm. La conclusion ne change pas : il faut un recalage, puis un suivi si les déformations sont fortes.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Robot très répétable (≈ 0,05 mm), peu précis (≈ 1 mm).</li>
+      <li>Robot + pièces + outillage + déformations ≤ tolérance du procédé.</li>
+      <li>MAG ½ diamètre de fil ; TIG 0,3 ; laser 0,1 mm.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Recalage et suivi de joint</h2><p>Toucher, voir, écouter l'arc : trouver et suivre le joint</p></div>
+    <div class="c-img"><span class="ico">🦯</span><span><small>Image à retenir</small>La canne de l'aveugle : avant de partir, il tâte le bord du trottoir ; en marchant, il balaie de gauche à droite et corrige sa route chaque fois que la canne touche le bord</span></div>
+  </div>
+
+  <p>Quand les pièces ne peuvent pas être présentées assez précisément, ou qu'elles bougent en chauffant, on donne un sens au robot. Il peut tâter la pièce avant de souder et décaler son programme ; il peut aussi suivre le joint pendant le soudage, en temps réel ; il peut enfin adapter ses réglages au jeu qu'il mesure.</p>
+
+  <div class="def"><b>📖 Trois fonctions.</b>
+    <ul>
+      <li><b>Recalage préalable</b>, avant le soudage : le robot localise la pièce ou le début du cordon et décale sa trajectoire. <b>Palpage par le fil</b> (ou par la buse) : une tension est appliquée entre fil et pièce, le contact est détecté et la position enregistrée ; il faut plusieurs touches pour situer un plan. <b>Diode laser</b> (un point) : présence et distance, sans contact.</li>
+      <li><b>Suivi de joint</b>, pendant le soudage : par l'arc ; par caméra laser, qui triangule une raie laser projetée en avant de la torche ; par caméra optique ; plus rarement par palpeur mécanique.</li>
+      <li><b>Soudage auto-adaptatif</b> : le robot corrige aussi ses paramètres (vitesse, tension, vitesse de fil, oscillation) selon le jeu ou la dénivellation mesurés. Puissant, mais complexe : il faut prévoir tous les cas.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span>Δ<span class="eps">I</span> = <span class="eps">I</span><sub>d</sub> − <span class="eps">I</span><sub>g</sub> ≈ 2·<span class="mat">k</span>·<span class="tau">e</span></span></div><p class="cap">Suivi par l'arc, joint d'angle : la torche oscille d'une paroi à l'autre ; près d'une paroi, le fil sorti raccourcit et le courant monte (source à tension constante). La différence des courants aux deux extrémités, Δ<span class="eps">I</span>, donne l'écart latéral <span class="tau">e</span> ; la moyenne donne la hauteur. <span class="mat">k</span> : sensibilité du courant à la longueur de fil sorti, quelques ampères par millimètre en acier (modèle : 6 A/mm), à peine 1 A/mm en aluminium.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : le suivi de joint par l'arc</p>
+    <p class="lab-sub">Le joint dévie de sa position programmée. Choisis le mode et l'oscillation, puis fais avancer la torche sur 300 mm.<span class="predict">🔮 Prédis d'abord : sur de l'aluminium, le robot suivra-t-il aussi bien le joint ?</span></p>
+    <div class="btns" id="m4b">
+      <button class="btn" data-m="sans" type="button">Sans suivi</button>
+      <button class="btn on" data-m="acier" type="button">Suivi, acier</button>
+      <button class="btn" data-m="alu" type="button">Suivi, aluminium</button>
+    </div>
+    <div class="btns" id="m4pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Souder</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m4a">Amplitude d'oscillation <b class="mat">A</b></label><input type="range" id="m4a" min="0" max="3" step="0.1" value="1.5"><output id="m4ao"></output></div>
+    <div class="ctrl"><label for="m4d">Dérive du joint en fin de cordon <b class="tau">D</b></label><input type="range" id="m4d" min="0" max="8" step="0.5" value="4"><output id="m4do"></output></div>
+    <svg id="m4svg" role="img" aria-label="Vue de dessus du cordon : joint réel, trajectoire programmée et trajectoire corrigée de la torche, avec la zone tolérée ; en dessous, le courant mesuré à chaque oscillation"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle) : torche décalée de 1 mm vers la droite, en acier, <span class="m">ΔI ≈ 2 × 6 × 1 = 12 A</span>, bien au-dessus du bruit de mesure (± 4 A) : le robot corrige. En aluminium, <span class="m">k ≈ 0,8 A/mm</span> : <span class="m">ΔI ≈ 1,6 A</span>, noyé dans le bruit.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Moyen</th><th>Quand</th><th>Atouts</th><th>Limites</th></tr>
+    <tr><td>Palpage par le fil</td><td>avant</td><td>sans accessoire, sur le TCP, économique</td><td>temps de cycle ; tôles minces ; gestion rigoureuse du fil (coupe-fil)</td></tr>
+    <tr><td>Diode laser (point)</td><td>avant</td><td>intégration facile, robuste, peu coûteuse</td><td>recalage seulement ; certains joints</td></tr>
+    <tr><td>Suivi par l'arc</td><td>pendant</td><td>sans capteur ; suit les déformations</td><td>oscillation ; acier d'au moins 2 mm ; ni aluminium ni court-circuit contrôlé</td></tr>
+    <tr><td>Caméra laser</td><td>avant et pendant</td><td>tous les joints, profil en 3D</td><td>encombrement ; capteur en avant de l'arc (cordons courts) ; coût</td></tr>
+    <tr><td>Caméra optique</td><td>avant et pendant</td><td>tous les joints, excellents résultats</td><td>apprentissage délicat ; perturbée par l'arc ; coût, fragilité</td></tr>
+  </table></div>
+
+  <div class="warn"><b>⚠️ Piège : le suivi par l'arc ne trouve pas le départ.</b> Il corrige une trajectoire déjà engagée dans le joint, mais ne sait pas localiser le début du cordon : on l'associe à un recalage préalable (palpage ou diode).</div>
+  <div class="mnemo"><b>🧠 « Avant, je tâte ; pendant, je regarde ou j'écoute l'arc ; auto-adaptatif, je change aussi mes réglages. »</b></div>
+  <div class="weld"><b>🔥 Combiner :</b> programme hors ligne, recalage du départ par palpage, suivi par l'arc pendant le cordon : chaque pièce reçoit son programme personnalisé, sans retouche à la main.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi l'aluminium et les tôles minces échappent au suivi par l'arc</summary>
+    <p>En acier, le fil sorti est assez résistant pour que sa longueur change nettement le courant ; en aluminium, très conducteur, l'effet est faible et le signal se perd dans le bruit. Les modes à court-circuit contrôlé régulent eux-mêmes le courant et masquent l'information. Sur tôle mince, l'oscillation nécessaire pour « voir » les parois élargit trop le cordon et risque de percer : on lui préfère une caméra laser.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Recalage avant, suivi pendant ; auto-adaptatif : trajectoire et paramètres.</li>
+      <li>Suivi par l'arc : oscillation, ΔI ∝ écart ; acier ≥ 2 mm.</li>
+      <li>Aucun moyen universel : ils se complètent.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Programmer, qualifier, produire</h2><p>Apprentissage ou hors ligne, ISO 14732, cadence et temps masqué</p></div>
+    <div class="c-img"><span class="ico">🎼</span><span><small>Image à retenir</small>La partition : le programme est joué à l'identique à chaque pièce ; on l'écrit sur scène, robot arrêté (apprentissage), ou au studio, sur la maquette numérique (hors ligne), puis on accorde l'instrument sur la vraie pièce (recalage)</span></div>
+  </div>
+
+  <p>Un robot neuf ne sait rien faire : il faut lui écrire la partition, prouver qu'elle donne de bonnes soudures, qualifier les personnes qui la règlent, et organiser l'atelier pour qu'il soude le plus souvent possible. C'est là que se joue la rentabilité.</p>
+
+  <div class="def"><b>📖 Programmer.</b>
+    <ul>
+      <li><b>Par apprentissage</b> (en ligne) : l'opérateur déplace le robot au pupitre et enregistre les points sur une pièce réelle. Simple et sûr, mais la cellule ne produit pas pendant ce temps.</li>
+      <li><b>Par langage</b> : instructions textuelles (boucles, conditions, entrées-sorties).</li>
+      <li><b>Hors ligne</b> (PHL) : les trajectoires sont tirées de la CAO, simulées en 3D (collisions, accessibilité, temps de cycle) puis chargées dans la baie ; la production continue. Il faut une cellule modélisée et étalonnée fidèlement, et un recalage, car la précision absolue entre en jeu.</li>
+    </ul>
+  </div>
+
+  <div class="def"><b>📖 Qualifier.</b>
+    <ul>
+      <li><b>Le mode opératoire</b> : un DMOS (ISO 15609-1 pour l'arc) qualifié selon l'ISO 15614 ou par un essai de préproduction (ISO 15613). Un robot répète des réglages fixes : on valide le mode opératoire <b>aux limites</b> de sa fenêtre (jeu, décalage, position), puis on produit au centre.</li>
+      <li><b>Le personnel</b>, selon l'<b>ISO 14732:2025</b> : l'<b>opérateur soudeur</b>, qui fixe et ajuste les paramètres, et le <b>régleur en soudage</b>, qui règle l'unité de soudage ; pas celui qui charge seulement les pièces. Épreuve par QMOS, préproduction, assemblage de qualification selon l'ISO 9606 ou essai de production, complétée d'une épreuve obligatoire sur le fonctionnement de l'unité de soudage.</li>
+      <li><b>Nouvelle qualification</b> si l'on change de groupe de procédés (deux chiffres de l'ISO 4063), si l'unité de soudage change la façon de régler ou d'entrer les paramètres, si l'on passe du monopasse au multipasse par côté (en automatique, pour le seul régleur) ; en mécanisé aussi, si l'on supprime le suivi de joint ou le contrôle de hauteur d'arc.</li>
+      <li><b>Validité</b> : confirmée tous les <b>6 mois</b> ; prolongée par une nouvelle épreuve tous les 6 ans, ou tous les 3 ans par deux soudures de production contrôlées (radiographie, ultrasons ou essais destructifs), ou tant qu'elle est confirmée chez le même fabricant certifié ISO 3834-2 ou -3.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">T</span><sub>cycle</sub> = <span class="mat">t</span><sub>s</sub> + <span class="mat">t</span><sub>c</sub> &nbsp;·&nbsp; <span class="eps">T</span><sub>cycle</sub> = max(<span class="mat">t</span><sub>s</sub> ; <span class="mat">t</span><sub>c</sub>) + <span class="mat">t</span><sub>r</sub></span></div><p class="cap">Un poste, puis deux postes : <span class="mat">t</span><sub>s</sub>, temps de soudage par pièce (arc et déplacements) ; <span class="mat">t</span><sub>c</sub>, chargement et déchargement ; <span class="mat">t</span><sub>r</sub>, rotation du plateau. Cadence = 60/<span class="eps">T</span><sub>cycle</sub> pièces par heure ; taux d'arc = temps d'arc/<span class="eps">T</span><sub>cycle</sub>.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le temps masqué</p>
+    <p class="lab-sub">Compare une cellule à un poste et une cellule à deux postes : le chronogramme montre une heure de travail du robot et de l'opérateur.<span class="predict">🔮 Prédis d'abord : à deux postes, que se passe-t-il si le chargement dure plus longtemps que le soudage ?</span></p>
+    <div class="btns" id="m5b">
+      <button class="btn" data-n="1" type="button">Un poste</button>
+      <button class="btn on" data-n="2" type="button">Deux postes</button>
+    </div>
+    <div class="ctrl"><label for="m5s">Soudage par pièce <b class="mat">t<sub>s</sub></b></label><input type="range" id="m5s" min="1" max="20" step="0.5" value="6"><output id="m5so"></output></div>
+    <div class="ctrl"><label for="m5c">Chargement par pièce <b class="mat">t<sub>c</sub></b></label><input type="range" id="m5c" min="0.5" max="20" step="0.5" value="4"><output id="m5co"></output></div>
+    <svg id="m5svg" role="img" aria-label="Chronogramme d'une heure : soudage, attente et rotation pour le robot, chargement et attente pour l'opérateur"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle, 75 % du temps de soudage en arc) : <span class="m">t<sub>s</sub> = 6 min</span>, <span class="m">t<sub>c</sub> = 4 min</span>. Un poste : <span class="m">T = 10 min</span>, 6 pièces par heure, taux d'arc <span class="m">0,75 × 6/10 = 45 %</span>. Deux postes : <span class="m">T = 6 + 0,2 = 6,2 min</span>, 9,7 pièces par heure, taux d'arc 73 %. Un soudeur manuel dépasse rarement 30 à 40 %.</p>
+
+  <p><b>Conduire le projet</b> : 1) analyse préalable (pièces et cordons robotisables, série ou récurrence, flux, outillages) ; 2) cahier des charges (pièces, matériaux, joints, tolérances, cadences, sécurité, prestation, conditions de réception) ; 3) analyse des offres et rentabilité, jugée globalement (conception, outillages, retouches, flux) ; 4) mise en service, qualification, formation, montée en cadence. Trois erreurs classiques : robotiser une opération qui n'est pas sous contrôle, robotiser parce que c'est trop difficile à la main, remplacer un soudeur par un robot sans rien changer d'autre.</p>
+
+  <div class="warn"><b>⚠️ Piège : ISO 14732 n'est pas l'ISO 9606.</b> Le soudeur manuel se qualifie selon l'ISO 9606 ; l'opérateur soudeur et le régleur d'une installation mécanisée ou robotisée, selon l'ISO 14732, avec une épreuve sur le fonctionnement de leur unité.</div>
+  <div class="mnemo"><b>🧠 « 6 mois je confirme, 3 ans je contrôle, 6 ans je repasse. »</b></div>
+  <div class="weld"><b>🔥 Le temps masqué :</b> pendant que le robot soude, l'opérateur charge, ébavure, contrôle. Une cellule à deux postes bien équilibrée fait presque doubler le taux d'arc.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la mise en service</summary>
+    <p>La réception se fait sur une pièce définie dans le cahier des charges, avec des critères de conformité écrits. Les compétences se répartissent : l'opérateur conduit, le régleur ajuste, le programmeur écrit et optimise les programmes, la maintenance entretient. Une grande part de la qualité future se joue à ce moment, pendant la cohabitation du nouveau moyen avec l'ancien.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Apprentissage : sur la pièce, cellule arrêtée ; hors ligne : CAO, simulation, recalage.</li>
+      <li>ISO 14732:2025 : opérateur soudeur et régleur ; confirmation tous les 6 mois.</li>
+      <li>Deux postes : le cycle suit le plus long de t<sub>s</sub> et t<sub>c</sub>.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : choisir et implanter un robot pour des supports soudés, puis mettre au point une cellule de cadres en acier</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (€, mm, A, min). Le premier exercice se vérifie dans les manipulations 1 et 2 ; le second se rejoue dans les manipulations 3, 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : robotiser des supports soudés <span class="lvtag">★ application · chapitres 1 à 3</span></h4>
+    <p>Un atelier soude à la main des supports en acier de 6 mm, assemblés par des cordons d'angle répartis en 3D, une seule référence. Modèles du cours.</p>
+    <p class="q"><b>a)</b> Nomme selon l'ISO/TR 25901-1 : le MAG de l'atelier ; un chariot qui porte la torche le long d'un cordon, réglages modifiables en cours de soudage ; un robot.</p>
+    <p class="q"><b>b)</b> Manuel : F = 2 000 €/an, 30 min à 50 €/h. Robot : F = 60 000 €/an, 8 min à 40 €/h. À partir de quelle production le robot est-il rentable ? Coûts par pièce à 5 000 pièces par an ?</p>
+    <p class="q"><b>c)</b> Le joint le plus éloigné est à 1 500 mm devant l'épaule et 300 mm plus bas (L₁ = 700 mm, L₂ = 650 mm, torche 250 mm). Torche verticale : est-il atteint ? Que proposer ?</p>
+    <p class="q"><b>d)</b> Programmé hors ligne, le robot a une précision de 1 mm et une répétabilité de 0,05 mm ; fil de 1,2 mm. Peut-il souder sans recalage, même avec des pièces parfaites ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Soudage <b>partiellement mécanisé</b> (seul le fil est amené mécaniquement) ; <b>mécanisé</b> (paramètres maintenus par la machine, ajustables) ; <b>robotisé</b>.</p>
+      <p><b>b)</b> <span class="m">c<sub>manuel</sub> = 0,5 h × 50 €/h = 25 €</span> ; <span class="m">c<sub>robot</sub> = (8/60) h × 40 €/h ≈ 5,33 €</span>. <span class="m">N* = (60 000 − 2 000)/(25 − 5,33) ≈ 2 950 pièces par an</span>. À 5 000 pièces : manuel <span class="m">2 000/5 000 + 25 = 25,40 €</span> ; robot <span class="m">60 000/5 000 + 5,33 ≈ 17,33 €</span>.</p>
+      <p><b>c)</b> Poignet à 250 mm au-dessus du joint : <span class="m">(1 500 ; −50) mm</span>, distance <span class="m">≈ 1 501 mm &gt; 700 + 650 = 1 350 mm</span> : <b>non</b>. Pencher la torche de 40° vers l'avant ramène le poignet à 1 344 mm, à 6 mm de la limite : trop juste. Mieux : rapprocher la pièce ou la monter sur un positionneur.</p>
+      <p><b>d)</b> Tolérance MAG ≈ ½ × 1,2 = <b>0,6 mm</b> &lt; 1 mm de précision absolue : <b>non</b>. Il faut un recalage préalable, ou des points appris sur une pièce réelle, où seule la répétabilité (0,05 mm) compte.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : une cellule pour des cadres <span class="lvtag">★★ synthèse · chapitres 3 à 5 · manipulations 3, 4 et 5</span></h4>
+    <p>Une cellule MAG (fil de 1,2 mm) soude des cadres en acier de 4 mm, faits de tôles pliées assemblées par des cordons d'angle de 800 mm.</p>
+    <p class="q"><b>a)</b> Pièces et outillage ± 0,8 mm, déformations ± 0,6 mm. Écart total sans correction, avec recalage, avec suivi (modèle du cours) ? Que choisir ?</p>
+    <p class="q"><b>b)</b> Le suivi par l'arc convient-il ? Que lui faut-il pour démarrer ? Et pour une version en aluminium du cadre ?</p>
+    <p class="q"><b>c)</b> Soudage 6 min par cadre, chargement 5 min. Cadence et taux d'arc avec un poste, puis avec deux postes (rotation 0,2 min) ?</p>
+    <p class="q"><b>d)</b> Le régleur est qualifié selon l'ISO 14732 sur cette cellule automatique. On remplace la baie par celle d'un autre constructeur, qui change la façon d'entrer les paramètres. Faut-il le requalifier ? Comment sa qualification reste-t-elle valide ensuite ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Sans correction : <span class="m">0,05 + 0,8 + 0,6 = 1,45 mm</span> ; recalage : <span class="m">0,05 + 0,15 + 0,6 = 0,80 mm</span> ; suivi : <span class="m">0,05 + 0,2 + 0,06 = 0,31 mm</span>. Tolérance 0,6 mm : seul le <b>suivi en cours de soudage</b> convient, car les déformations dépassent à elles seules la tolérance.</p>
+      <p><b>b)</b> Oui : acier de 4 mm (au moins 2 mm), joints d'angle, cordons longs ; une oscillation d'environ 1,5 mm donne un signal net (<span class="m">ΔI ≈ 12 A</span> par millimètre d'écart). Il faut un <b>recalage préalable</b> du départ (palpage par le fil). En aluminium, le signal est trop faible : caméra laser.</p>
+      <p><b>c)</b> Un poste : <span class="m">T = 6 + 5 = 11 min</span>, <span class="m">60/11 ≈ 5,5 cadres par heure</span>, taux d'arc <span class="m">0,75 × 6/11 ≈ 41 %</span>. Deux postes : <span class="m">T = max(6 ; 5) + 0,2 = 6,2 min</span>, <span class="m">≈ 9,7 cadres par heure</span>, taux d'arc <span class="m">≈ 73 %</span>.</p>
+      <p><b>d)</b> <b>Oui</b> : une modification de l'unité de soudage qui change la façon de régler ou d'entrer les paramètres demande une nouvelle qualification (ISO 14732:2025). Ensuite, la personne responsable du soudage confirme la qualification tous les 6 mois ; elle est prolongée par une nouvelle épreuve tous les 6 ans, ou tous les 3 ans par deux soudures de production contrôlées, ou tant qu'elle est confirmée chez ce fabricant certifié ISO 3834-2 ou -3.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 6</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 5</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🤖</span><span><small>Image à retenir</small>L'escalier de l'automatisation : à chaque marche, la machine prend au soudeur un geste de plus ; tout en haut, le robot tient la torche et enchaîne les cordons seul, mais il ne voit rien qu'on ne lui ait donné</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🪜</div><h4>Cinq niveaux</h4><div class="f">manuel · part. mécanisé · mécanisé · automatique · robotisé</div><p>ISO/TR 25901-1:2016 ; mécanisé : ajustable pendant le soudage.</p></div>
+    <div><div class="ic">💶</div><h4>Choisir</h4><div class="f">C = F/N + c</div><p>N* = ΔF/Δc ; trajectoire simple : mécaniser ; 3D et récurrence : robot.</p></div>
+    <div><div class="ic">💪</div><h4>Six axes</h4><div class="f">1-2-3 placent · 4-5-6 orientent</div><p>TCP au bout du fil ; axes externes : rail, portique, positionneur.</p></div>
+    <div><div class="ic">🧱</div><h4>Cellule sûre</h4><div class="f">enceinte · interverrouillage · 250 mm/s</div><p>ISO 10218-1 et -2:2025 ; écrans et aspiration, même avec un cobot.</p></div>
+    <div><div class="ic">🎯</div><h4>Précision</h4><div class="f">répétabilité ≈ 0,05 mm · précision ≈ 1 mm</div><p>ISO 9283 ; en apprentissage, seule la répétabilité compte.</p></div>
+    <div><div class="ic">📏</div><h4>Budget</h4><div class="f">robot + pièces + déformations ≤ T</div><p>MAG ≈ ½ Ø fil ; TIG 0,3 ; laser 0,1 ; sous flux 1 à 2 mm.</p></div>
+    <div><div class="ic">🦯</div><h4>Recalage, suivi</h4><div class="f">avant · pendant · auto-adaptatif</div><p>Palpage, diode ; arc, caméra laser, caméra optique : ils se complètent.</p></div>
+    <div><div class="ic">⚡</div><h4>Suivi par l'arc</h4><div class="f">ΔI ≈ 2·k·e</div><p>Oscillation ; acier d'au moins 2 mm ; ni aluminium ni court-circuit contrôlé.</p></div>
+    <div><div class="ic">📜</div><h4>Programmer, qualifier</h4><div class="f">PHL · ISO 14732:2025</div><p>Confirmation tous les 6 mois ; deux postes : T = max(t<sub>s</sub> ; t<sub>c</sub>) + t<sub>r</sub>.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🚗 Fun fact : 110 voitures par heure</span>Le premier robot industriel, l'Unimate de George Devol et Joseph Engelberger, est entré en service en 1961 dans une usine General Motors du New Jersey, non pour souder mais pour décharger une machine de moulage sous pression. En 1969, GM équipe son usine de Lordstown (Ohio) de robots Unimate de soudage par points : la ligne sort 110 voitures par heure, présentée alors comme le double de toute autre usine. Le soudage devient l'une des premières grandes applications des robots (<a href="#c1">chapitre 1</a>). (Sources : Association for Advancing Automation, « Unimate, the first industrial robot » ; IEEE Spectrum, « Unimate: the first industrial robot ».)</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Apprentissage</dt><dd>Programmation en ligne : l'opérateur déplace le robot au pupitre et enregistre les points sur une pièce réelle.</dd>
+    <dt>Auto-adaptatif</dt><dd>Soudage où le robot corrige trajectoire et paramètres selon le jeu ou la dénivellation mesurés.</dd>
+    <dt>Cobot</dt><dd>Robot collaboratif, dont la vitesse et les efforts sont limités pour travailler près de l'homme.</dd>
+    <dt>Dispositif de validation</dt><dd>Commande à trois positions du pupitre : le robot ne bouge en apprentissage que si elle est tenue en position médiane.</dd>
+    <dt>Jigless</dt><dd>Soudage sans gabarit : un second robot tient et place la pièce.</dd>
+    <dt>Opérateur soudeur</dt><dd>Personne qui fixe et ajuste les paramètres de soudage en mécanisé ou en automatique (ISO 14732).</dd>
+    <dt>Palpage</dt><dd>Recalage par contact : le fil ou la buse, sous tension, touche la pièce et le robot enregistre la position.</dd>
+    <dt>PHL</dt><dd>Programmation hors ligne : trajectoires tirées de la CAO et simulées avant chargement dans la baie.</dd>
+    <dt>Positionneur</dt><dd>Manipulateur qui tourne ou bascule la pièce devant le robot ; à deux postes, il permet le temps masqué.</dd>
+    <dt>Précision de pose</dt><dd>Écart entre la position commandée et la position atteinte par le robot (ISO 9283).</dd>
+    <dt>Recalage préalable</dt><dd>Localisation de la pièce ou du début du cordon avant le soudage, pour décaler le programme.</dd>
+    <dt>Régleur en soudage</dt><dd>Personne qui effectue les réglages de l'unité de soudage en mécanisé ou en automatique (ISO 14732).</dd>
+    <dt>Répétabilité de pose</dt><dd>Dispersion des positions atteintes en répétant le même mouvement (ISO 9283).</dd>
+    <dt>Soudage automatique</dt><dd>Soudage où toutes les opérations se font sans intervention de l'opérateur soudeur.</dd>
+    <dt>Soudage mécanisé</dt><dd>Soudage où les paramètres sont maintenus par une machine, l'opérateur pouvant les ajuster.</dd>
+    <dt>Soudage partiellement mécanisé</dt><dd>Soudage manuel dont seul le fil est amené mécaniquement (semi-automatique).</dd>
+    <dt>Soudage robotisé</dt><dd>Soudage exécuté et contrôlé par un robot.</dd>
+    <dt>Suivi de joint</dt><dd>Correction de la trajectoire en temps réel, pendant le soudage, par l'arc ou par caméra.</dd>
+    <dt>TCP</dt><dd>Centre outil : point déplacé par le programme ; en MAG, le bout du fil.</dd>
+    <dt>Temps masqué</dt><dd>Tâche faite pendant que le robot soude (chargement, ébavurage, contrôle), qui n'allonge pas le cycle.</dd>
+    <dt>Triangulation laser</dt><dd>Mesure du profil du joint par une raie laser vue sous un angle par une caméra.</dd>
+    <dt>Volume de travail</dt><dd>Ensemble des points que le centre outil peut atteindre.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais définir soudage manuel, partiellement mécanisé, mécanisé, automatique et robotisé selon l'ISO/TR 25901-1.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais choisir entre mécanisation, robot et machine spéciale selon la trajectoire, la série et la récurrence, avec C = F/N + c.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais dire quels cordons confier au robot et lesquels laisser au soudeur.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais décrire les six axes d'un robot, son centre outil, son volume de travail et les éléments de sa cellule.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais citer les dangers d'une cellule robotisée et les parades (enceinte, interverrouillage, vitesse réduite, écrans, aspiration).</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais distinguer précision et répétabilité d'un robot, avec leurs ordres de grandeur.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais établir un budget de tolérances face à la tolérance du procédé (MAG ≈ ½ diamètre de fil).</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais distinguer recalage préalable, suivi de joint et soudage auto-adaptatif, et choisir un capteur.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais expliquer le suivi de joint par l'arc et ses limites (oscillation, épaisseur, aluminium).</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais comparer apprentissage et programmation hors ligne, et citer les règles de l'ISO 14732:2025 (qualification, confirmation tous les six mois).</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 6 : plastiques et composites.</b> Souder ce qui n'est pas métallique : plaque chauffante, extrusion, ultrasons, électrosoudage, et l'assemblage des céramiques.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 5 de la série « Procédés avancés et automatisation » (sujet 1.15 du planning et du référentiel de l'IIW, procédés entièrement mécanisés et robotique). Vocabulaire aligné sur l'ISO/TR 25901-1:2016, l'ISO 8373:2021, l'ISO 9283:1998, l'ISO 10218-1 et -2:2025 et l'ISO 14732:2025 ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+/* Modèles du cours (ordres de grandeur pédagogiques) */
+/* M1 : coût par pièce C = F/N + t·h/60 (F en €/an, t en min/pièce, h en €/h) ; cx : rect, circ, d3 ; R : nombre de références */
+const SOLS=[
+  {k:"man",n:"manuel",col:"var(--weld)",F:()=>2000,t:30,h:50},
+  {k:"mec",n:"mécanisé",col:"var(--mat)",F:(cx,R)=>cx==="d3"?NaN:(cx==="rect"?10000:15000)+2000*(R-1),t:12,h:45},
+  {k:"rob",n:"robot",col:"var(--frc)",F:(cx,R)=>60000+4000*(R-1),t:8,h:40},
+  {k:"spe",n:"machine spéciale",col:"var(--eps)",F:(cx,R)=>({rect:120000,circ:150000,d3:300000}[cx])*(1+0.6*(R-1)),t:2,h:30}];
+function cout(s,cx,N,R){const F=s.F(cx,R);return isNaN(F)?NaN:F/N+s.t*s.h/60;}
+function meilleur(cx,N,R){let b=null,c=Infinity;SOLS.forEach(s=>{const v=cout(s,cx,N,R);if(v<c){c=v;b=s;}});return {s:b,c:c};}
+/* M2 : bras plan à trois articulations (épaule, coude, poignet), longueurs en mm ; th : inclinaison de la torche par rapport à la verticale (°, positive vers l'avant) */
+const BRAS={L1:700,L2:650,L3:250,sol:-500};
+function bras(x,y,th){const L1=BRAS.L1,L2=BRAS.L2,r=th*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r),wx=x-BRAS.L3*ux,wy=y-BRAS.L3*uy,d=Math.hypot(wx,wy);
+  const ok=d<=L1+L2&&d>=Math.abs(L1-L2)&&y>BRAS.sol+20;
+  const dd=Math.min(L1+L2-1e-6,Math.max(Math.abs(L1-L2)+1e-6,d)),a=Math.atan2(wy,wx),b=Math.acos((L1*L1+dd*dd-L2*L2)/(2*L1*dd)),q1=a+b;
+  const ex=L1*Math.cos(q1),ey=L1*Math.sin(q1),wrx=dd*Math.cos(a),wry=dd*Math.sin(a),q12=Math.atan2(wry-ey,wrx-ex);
+  const dg=v=>v*180/Math.PI,tq=Math.atan2(uy,ux);let q3=dg(q12-q1),q5=dg(tq-q12);const nrm=v=>((v+540)%360)-180;
+  return {ok:ok,d:d,wx:wx,wy:wy,ex:ex,ey:ey,rx:wrx,ry:wry,ux:ux,uy:uy,q2:nrm(dg(q1)),q3:nrm(q3),q5:nrm(q5),marge:L1+L2-d};}
+/* M3 : budget de tolérances (± mm) ; P : présentation des pièces et outillage, D : déformations pendant le soudage */
+const PROC={mag10:{n:"MAG fil 1,0",T:0.5},mag12:{n:"MAG fil 1,2",T:0.6},tig:{n:"TIG",T:0.3},laser:{n:"laser",T:0.1},saw:{n:"sous flux",T:1.5}};
+function budget(P,D){const rob=0.05;return {rob:rob,S0:rob+P+D,S1:rob+0.15+D,S2:rob+0.2+0.1*D};}
+/* M4 : suivi de joint par l'arc, joint d'angle, 60 oscillations sur 300 mm ; I = I0 + k·(hauteur de paroi sous la torche) */
+function suivi(mode,A,D){const k=mode==="alu"?0.8:6,keff=k*Math.min(1,A/1.5),r=rng(11),N=60,g=0.5,I0=230,C=[];let xc=0;
+  const actif=mode!=="sans"&&A>=0.3;
+  for(let i=0;i<N;i++){const s=(i+0.5)*5,xj=D*(s/300+0.15*Math.sin(Math.PI*s/300)),e=xc-xj;
+    const IL=I0+keff*Math.abs(e-A)+(r()*2-1)*4,IR=I0+keff*Math.abs(e+A)+(r()*2-1)*4,dI=IR-IL;
+    C.push({s:s,xj:xj,xc:xc,e:e,IL:IL,IR:IR,dI:dI});
+    if(actif)xc-=g*dI/(2*k);}
+  const fin=C[N-1],emax=Math.max.apply(null,C.filter(c=>c.s>50).map(c=>Math.abs(c.e)));
+  return {C:C,k:k,keff:keff,actif:actif,efin:Math.abs(fin.e),emax:emax};}
+/* M5 : cadence d'une cellule à un ou deux postes (min) ; 75 % du temps de soudage est du temps d'arc ; rotation du plateau 0,2 min */
+function cadence(postes,ts,tc){const tr=0.2,cyc=postes===1?ts+tc:Math.max(ts,tc)+tr;
+  return {cyc:cyc,ph:60/cyc,arc:0.75*ts/cyc,attR:cyc-ts,attO:postes===1?ts:cyc-tc,tr:tr};}
+
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(",")).join(" ")},a),svg);
+/* =========================================================
+   M1 : quelle marche de l'escalier ? (coût par pièce)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sN=$("#m1n"),sR=$("#m1k"),ro=$("#m1r"),msg=$("#m1msg");let cx="d3";
+  const CXN={rect:"cordon rectiligne",circ:"cordon circulaire",d3:"cordons en 3D"};
+  const fmtN=N=>N<100?nf(Math.round(N),0):nf(sig2(N),0);
+  function seuils(R){const out=[];let prev=null;for(let s=1;s<=5.5001;s+=0.005){const b=meilleur(cx,Math.pow(10,s),R).s;if(prev&&b!==prev)out.push({a:prev,b:b,N:Math.pow(10,s)});prev=b;}return out;}
+  function draw(){
+    const W=svgW(svg),n=W<560,ls=+sN.value,N=Math.pow(10,ls),R=+sR.value;clear(svg);
+    $("#m1no").textContent=fmtN(N)+NB+"pièces/an";$("#m1ko").textContent=R;
+    const x0=n?42:52,x1=W-14,y0=44,y1=n?196:220,cmax=60;
+    const A=axes(svg,x0,x1,y0,y1,1,5.5,0,cmax,"production N (pièces par an)","coût par pièce C (€)",1,10,v=>p10(v));
+    const g=clipG(svg,"m1clip",{x0:x0,y0:y0,x1:x1,y1:y1});
+    /* bande : la solution la moins chère selon N */
+    let s0=1,prev=meilleur(cx,10,R).s;
+    for(let s=1.01;s<=5.5001;s+=0.01){const b=meilleur(cx,Math.pow(10,s),R).s;
+      if(b!==prev||s>5.495){el("rect",{x:A.X(s0),y:y0-14,width:Math.max(1,A.X(Math.min(5.5,s))-A.X(s0)),height:8,fill:prev.col,stroke:"none"},svg);s0=s;prev=b;}}
+    lbl(svg,x0,y0-20,"la moins chère selon N",{fs:10,fill:"var(--muted)"});
+    SOLS.forEach(so=>{if(isNaN(so.F(cx,R)))return;let d="";
+      for(let s=1;s<=5.5001;s+=0.02){const c=cout(so,cx,Math.pow(10,s),R);d+=(d?"L":"M")+A.X(s).toFixed(1)+" "+A.Y(Math.min(cmax*1.5,c)).toFixed(1)+" ";}
+      el("path",{d:d,fill:"none",stroke:so.col,"stroke-width":2.4},g);});
+    el("line",{x1:A.X(ls),y1:y0,x2:A.X(ls),y2:y1,stroke:"var(--ink)","stroke-dasharray":"4 3"},svg);
+    const B=meilleur(cx,N,R);
+    if(B.c<=cmax)el("circle",{cx:A.X(ls),cy:A.Y(B.c),r:6,fill:B.s.col,stroke:"var(--card)","stroke-width":2},svg);
+    const yb=legend(svg,x0,y1+38,SOLS.map(so=>[so.col,so.n+(isNaN(so.F(cx,R))?" (impossible en 3D)":"")]),x1);
+    setVB(svg,W,yb+6);
+    const S=seuils(R),rob=S.find(q=>q.b.k==="rob"),sr=SOLS.find(q=>q.k==="rob"),cr=cout(sr,cx,N,R);
+    ro.innerHTML=fr("<span>N ≈ "+fmtN(N)+" pièces/an</span><span>moins cher : <b>"+B.s.n+"</b></span><span>C ≈ <b class='eps'>"+nf(B.c,1)+" €</b></span><span>robot : "+nf(cr,1)+" €/pièce</span>");
+    const M={man:"Production faible : l'investissement d'une machine ne s'amortit pas, le soudeur reste le moins cher.",
+      mec:"Trajectoire simple et volume moyen : un chariot, un banc ou un positionneur suffisent, pour un investissement modeste.",
+      rob:"Trajectoire complexe ou plusieurs références, volume suffisant : le robot amortit son coût et se reprogramme d'une pièce à l'autre.",
+      spe:"Très grande série d'une même pièce : la machine spéciale, rapide mais dédiée, l'emporte."};
+    let m=M[B.s.k]+" Seuils pour "+CXN[cx]+", "+R+" réf. : "+S.map(q=>q.a.n+" → "+q.b.n+" vers "+fmtN(q.N)).join(" ; ")+".";
+    if(cx==="rect"&&R<3)m+=" Sur un cordon rectiligne, le robot ne gagne presque jamais : la mécanisation fait aussi bien, moins cher.";
+    else if(B.s.k==="spe"&&R===1)m+=" Ajoute des références : la machine spéciale, à refaire pour chacune, perd vite son avantage.";
+    else if(!rob)m+=" Le robot n'est jamais le moins cher dans ces conditions.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> le volume et la récurrence décident ; trajectoire simple, mécaniser ; complexe et répétée, robotiser.";
+  }
+  $$("#m1b .btn").forEach(b=>b.addEventListener("click",()=>{cx=b.dataset.cx;setOn("#m1b",b);draw();}));
+  [sN,sR].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le bras, le poignet et le joint
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sX=$("#m2x"),sY=$("#m2y"),sT=$("#m2t"),ro=$("#m2r"),msg=$("#m2msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,x=+sX.value,y=+sY.value,th=+sT.value,b=bras(x,y,th);clear(svg);
+    $("#m2xo").textContent=nf(x,0)+NB+"mm";$("#m2yo").textContent=nf(y,0)+NB+"mm";$("#m2to").textContent=(th>0?"+":"")+th+"°";
+    setOn("#m2b",$$("#m2b .btn").find(q=>+q.dataset.x===x&&+q.dataset.y===y&&+q.dataset.t===th)||null);
+    const xmin=-350,xmax=2000,ymin=-560,ymax=950,sc=Math.min((W-16)/(xmax-xmin),(n?250:290)/(ymax-ymin));
+    const ox=(W-(xmax-xmin)*sc)/2-xmin*sc,oy=10+ymax*sc,X=v=>ox+v*sc,Y=v=>oy-v*sc;
+    const g=clipG(svg,"m2clip",{x0:X(xmin),y0:Y(ymax),x1:X(xmax),y1:Y(BRAS.sol)});
+    /* volumes : tout le volume (orientation libre), puis volume pour l'inclinaison choisie */
+    el("circle",{cx:X(0),cy:Y(0),r:1600*sc,fill:mixc("var(--muted)",12),stroke:"var(--muted)","stroke-dasharray":"4 3"},g);
+    const cxo=X(BRAS.L3*b.ux),cyo=Y(BRAS.L3*b.uy),Ro=1350*sc,Ri=50*sc;
+    const ring=(r,sw)=>"M"+(cxo+r)+" "+cyo+" A"+r+" "+r+" 0 1 "+sw+" "+(cxo-r)+" "+cyo+" A"+r+" "+r+" 0 1 "+sw+" "+(cxo+r)+" "+cyo+" Z ";
+    el("path",{d:ring(Ro,0)+ring(Ri,1),"fill-rule":"evenodd",fill:mixc("var(--gam)",26),stroke:"var(--gam)","stroke-width":1.2},g);
+    /* sol, socle */
+    el("line",{x1:X(xmin),y1:Y(BRAS.sol),x2:X(xmax),y2:Y(BRAS.sol),stroke:"var(--ink)","stroke-width":1.6},svg);
+    for(let v=xmin+60;v<xmax;v+=120)el("line",{x1:X(v),y1:Y(BRAS.sol),x2:X(v-50),y2:Y(BRAS.sol)+7,stroke:"var(--muted)"},svg);
+    el("rect",{x:X(-130),y:Y(-60),width:260*sc,height:440*sc,fill:mixc("var(--muted)",30),stroke:"var(--ink)"},svg);
+    /* pièce : joint d'angle au point visé, sur une table */
+    const jc=b.ok?"var(--gam)":"var(--tau)";
+    if(y-20>BRAS.sol)el("rect",{x:X(x+40),y:Y(y-20),width:40*sc,height:Math.max(0,(y-20-BRAS.sol)*sc),fill:mixc("var(--muted)",22),stroke:"var(--muted)"},svg);
+    el("rect",{x:X(x-170),y:Y(y),width:340*sc,height:Math.max(3,20*sc),fill:mixc("var(--muted)",45),stroke:"var(--ink)"},svg);
+    el("rect",{x:X(x),y:Y(y+150),width:Math.max(3,20*sc),height:150*sc,fill:mixc("var(--muted)",45),stroke:"var(--ink)"},svg);
+    el("path",{d:"M"+X(x)+" "+Y(y)+" L"+X(x-28)+" "+Y(y)+" L"+X(x)+" "+Y(y+28)+" Z",fill:jc,stroke:jc},svg);
+    /* bras : épaule, coude, poignet, torche */
+    const P0=[X(0),Y(0)],P1=[X(b.ex),Y(b.ey)],P2=[X(b.rx),Y(b.ry)],tx0=b.rx+BRAS.L3*b.ux,ty0=b.ry+BRAS.L3*b.uy,P3=[X(tx0),Y(ty0)];
+    const bw=Math.max(6,70*sc);
+    [[P0,P1],[P1,P2]].forEach(q=>el("line",{x1:q[0][0],y1:q[0][1],x2:q[1][0],y2:q[1][1],stroke:mixc("var(--ink)",75),"stroke-width":bw,"stroke-linecap":"round"},svg));
+    el("line",{x1:P2[0],y1:P2[1],x2:P3[0],y2:P3[1],stroke:"var(--weld)","stroke-width":Math.max(4,30*sc),"stroke-linecap":"round"},svg);
+    [P0,P1,P2].forEach(p=>el("circle",{cx:p[0],cy:p[1],r:bw*0.42,fill:"var(--card)",stroke:"var(--frc)","stroke-width":2.2},svg));
+    el("circle",{cx:P3[0],cy:P3[1],r:4,fill:"var(--sig)"},svg);
+    if(!b.ok){el("line",{x1:P3[0],y1:P3[1],x2:X(x),y2:Y(y),stroke:"var(--tau)","stroke-width":2,"stroke-dasharray":"4 3"},svg);}
+    const L=[lbl(svg,P0[0]-bw,P0[1]-bw*0.7,"axe 2 (épaule)",{"text-anchor":"end",fs:10,fill:"var(--frc)"}),
+      lbl(svg,P1[0],P1[1]-bw*0.8,"axe 3 (coude)",{"text-anchor":"middle",fs:10,fill:"var(--frc)"}),
+      lbl(svg,P2[0]+bw*0.7,P2[1]-bw*0.5,"axe 5 (poignet)",{fs:10,fill:"var(--frc)"})];
+    L.forEach(t=>{if(+t.getAttribute("y")<14)t.setAttribute("y",14);fitText(t,2,W-2);halo(t,svg);});
+    const yb=legend(svg,10,Y(BRAS.sol)+14,[[mixc("var(--muted)",25),"tout le volume, torche libre"],[mixc("var(--gam)",45),"volume du fil, torche à "+th+"°"]],W-10);
+    setVB(svg,W,yb+4);
+    ro.innerHTML=fr("<span>poignet à "+nf(b.d,0)+" mm</span><span>portée 1 350 mm</span><span>"+(b.ok?"<b class='gam'>joint atteint</b>":"<b class='tau'>hors de portée</b>")+"</span><span>épaule "+nf(b.q2,0)+"° · coude "+nf(b.q3,0)+"°</span>");
+    let m;
+    if(y-20<=BRAS.sol)m="Le joint est au ras du sol : il faut une table ou un positionneur pour le présenter au robot.";
+    else if(!b.ok&&b.d>BRAS.L1+BRAS.L2)m="Hors de portée : le poignet devrait être à "+nf(b.d,0)+" mm de l'épaule, au-delà des 1 350 mm du bras. Penche la torche vers l'avant pour rapprocher le poignet, ou approche le joint avec un positionneur ou un rail.";
+    else if(!b.ok)m="Trop près de l'épaule : le bras ne peut pas se replier autant. Recule la pièce.";
+    else if(b.marge<60)m="Atteint de justesse : il reste "+nf(b.marge,0)+" mm avant la limite, bras presque tendu, sans liberté pour corriger l'angle. Mieux vaut rapprocher la pièce.";
+    else if(Math.abs(b.q3)>140)m="Atteint, mais le coude est replié à l'extrême, tout près du socle : posture lente et risque de collision. Recule la pièce.";
+    else m="Atteint : l'épaule et le coude placent le poignet, le poignet oriente la torche à "+th+"°. Marge de "+nf(b.marge,0)+" mm avant la limite de portée.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> le bras porte le poignet ; imposer l'angle de la torche réduit le volume utile.";
+  }
+  $$("#m2b .btn").forEach(b=>b.addEventListener("click",()=>{sX.value=b.dataset.x;sY.value=b.dataset.y;sT.value=b.dataset.t;draw();}));
+  [sX,sY,sT].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le budget de tolérances
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sP=$("#m3p"),sD=$("#m3d"),ro=$("#m3r"),msg=$("#m3msg");let pk="mag12";
+  function draw(){
+    const W=svgW(svg),n=W<560,P=+sP.value,D=+sD.value,T=PROC[pk].T,b=budget(P,D);clear(svg);
+    $("#m3po").textContent="± "+nf(P,2)+NB+"mm";$("#m3do").textContent="± "+nf(D,2)+NB+"mm";
+    const lw=n?100:124,x0=lw,x1=n?W-14:W*0.64,emax=Math.max(1.25*T,b.S0*1.05,0.3),sx=v=>x0+(x1-x0)*v/emax;
+    const rows=[["sans correction",[[b.rob,"var(--muted)"],[P,"var(--tau)"],[D,mixc("var(--tau)",45)]],b.S0],
+      ["recalage préalable",[[b.rob,"var(--muted)"],[0.15,"var(--eps)"],[D,mixc("var(--tau)",45)]],b.S1],
+      ["suivi de joint",[[b.rob,"var(--muted)"],[0.2+0.1*D,"var(--eps)"]],b.S2]];
+    const y0=34,rh=n?42:46,yE=y0+rows.length*rh;
+    el("rect",{x:x0,y:y0-10,width:sx(T)-x0,height:yE-y0+4,fill:mixc("var(--gam)",20),stroke:"none"},svg);
+    el("line",{x1:sx(T),y1:y0-16,x2:sx(T),y2:yE-4,stroke:"var(--mat)","stroke-width":2},svg);
+    {const t=lbl(svg,sx(T),y0-20,"tolérance T = ± "+nf(T,T<0.2?2:1)+" mm",{"text-anchor":sx(T)>x1-60?"end":"middle",fs:10.5,fill:"var(--mat)","font-weight":"700"});halo(t,svg);}
+    rows.forEach((r,i)=>{const yy=y0+i*rh;let xa=x0;
+      {const t=lbl(svg,4,yy+14,r[0],{fs:10.5,"font-weight":"700"});fitSize(t,lw-8,7);}
+      r[1].forEach(q=>{const w=sx(q[0])-x0;el("rect",{x:xa,y:yy,width:Math.max(0.5,w),height:20,fill:q[1],stroke:"var(--card)","stroke-width":0.8},svg);xa+=w;});
+      const ok=r[2]<=T+1e-9,s="± "+nf(r[2],2)+" mm "+(ok?"✓ dans la tolérance":"✗ hors tolérance");
+      const t=lbl(svg,x0+2,yy+34,s,{fs:10.5,"font-weight":"700",fill:ok?"var(--gam)":"var(--tau)"});halo(t,svg);});
+    const st=niceStep(emax,4);el("line",{x1:x0,y1:yE,x2:x1,y2:yE,class:"axis"},svg);
+    for(let v=0;v<=emax+1e-9;v+=st){el("line",{x1:sx(v),y1:yE,x2:sx(v),y2:yE+4,class:"tick"},svg);lbl(svg,sx(v),yE+16,nf(v,st<0.1?2:1),{"text-anchor":"middle",fs:10});}
+    lbl(svg,x1,yE+30,"écart possible (mm)",{"text-anchor":"end",fs:10});
+    let yL=legend(svg,4,yE+38,[["var(--muted)","robot"],["var(--tau)","pièces et outillage"],[mixc("var(--tau)",45),"déformations"],["var(--eps)","résidu de la correction"]],n?W-6:x1);
+    /* coupe : le fil au-dessus du joint, zone tolérée et zone où il peut tomber */
+    const best=b.S0<=T?b.S0:b.S1<=T?b.S1:b.S2;
+    const cxj=n?W/2:(x1+W)/2+6,wz=n?W-40:W-x1-30,kp=wz/2/Math.max(b.S0,T)*0.9,ys=n?yL+60:y0+86;
+    if(n)lbl(svg,cxj,yL+16,"Coupe du joint, vue de face",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});
+    else lbl(svg,cxj,y0-2,"Coupe du joint",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});
+    el("rect",{x:cxj-wz/2,y:ys,width:wz/2-3,height:26,fill:mixc("var(--muted)",40),stroke:"var(--ink)"},svg);
+    el("rect",{x:cxj+3,y:ys,width:wz/2-3,height:26,fill:mixc("var(--muted)",40),stroke:"var(--ink)"},svg);
+    el("rect",{x:cxj-T*kp,y:ys-8,width:2*T*kp,height:8,fill:mixc("var(--gam)",55),stroke:"var(--gam)"},svg);
+    el("rect",{x:cxj-b.S0*kp,y:ys-16,width:2*b.S0*kp,height:6,fill:mixc("var(--tau)",30),stroke:"var(--tau)","stroke-dasharray":"3 2"},svg);
+    el("rect",{x:cxj-best*kp,y:ys-22,width:2*best*kp,height:5,fill:mixc("var(--eps)",40),stroke:"var(--eps)"},svg);
+    el("line",{x1:cxj,y1:ys-62,x2:cxj,y2:ys-22,stroke:"var(--weld)","stroke-width":3},svg);
+    el("circle",{cx:cxj,cy:ys-22,r:3,fill:"var(--sig)"},svg);
+    {const t=lbl(svg,cxj+8,ys-50,"fil",{fs:10,fill:"var(--weld)"});halo(t,svg);}
+    const yC=ys+42;
+    {const t=lbl(svg,cxj,yC,"vert : toléré · violet : sans correction · bleu : retenu",{"text-anchor":"middle",fs:9.5,fill:"var(--muted)"});fitSize(t,n?W-12:wz+20,7);}
+    setVB(svg,W,Math.max(yL+4,yC+8));
+    ro.innerHTML=fr("<span>T = ± "+nf(T,T<0.2?2:1)+" mm</span><span>sans : ± "+nf(b.S0,2)+" mm</span><span>recalage : ± "+nf(b.S1,2)+" mm</span><span>suivi : ± "+nf(b.S2,2)+" mm</span>");
+    let m;
+    if(b.S0<=T)m="Pièces et outillage assez précis : le fil reste dans la tolérance sans capteur. C'est la solution la plus simple et la plus rapide.";
+    else if(b.S1<=T)m="La présentation des pièces fait sortir le fil de la tolérance, mais un recalage préalable (palpage, diode) suffit : il ramène cet écart à 0,15 mm, et les déformations restent admissibles.";
+    else if(b.S2<=T)m="Les déformations pendant le soudage dépassent ce que la tolérance permet : le recalage ne suffit plus, il faut un suivi de joint en cours de soudage, amorcé par un recalage du départ.";
+    else m="Même avec un suivi, l'écart dépasse la tolérance de "+nf(T,2)+" mm : il faut des pièces plus précises (découpe, usinage), un outillage et un bridage plus rigides"+(pk==="laser"?" ; le laser exige des bords usinés et un suivi optique très fin.":".");
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> le robot est rarement le maillon faible ; recalage contre la présentation, suivi contre les déformations.";
+  }
+  $$("#m3b .btn").forEach(b=>b.addEventListener("click",()=>{pk=b.dataset.p;setOn("#m3b",b);draw();}));
+  [sP,sD].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : le suivi de joint par l'arc
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sA=$("#m4a"),sD=$("#m4d"),ro=$("#m4r"),msg=$("#m4msg");let mode="acier",tt=1;
+  const xjf=(D,s)=>D*(s/300+0.15*Math.sin(Math.PI*s/300));
+  function draw(){
+    const W=svgW(svg),n=W<560,A=+sA.value,D=+sD.value,r=suivi(mode,A,D),N=r.C.length,k=Math.max(0,Math.min(N,Math.round(tt*N)));clear(svg);
+    $("#m4ao").textContent="± "+nf(A,1)+NB+"mm";$("#m4do").textContent=nf(D,1)+NB+"mm";
+    const x0=n?40:50,x1=W-14,ya=30,yb=n?140:156,lmin=-2,lmax=Math.max(3,D+2);
+    const G=axes(svg,x0,x1,ya,yb,0,300,lmin,lmax,"longueur soudée s (mm)","position latérale (mm)",50,niceStep(lmax-lmin,4)),X=G.X,Y=G.Y;
+    let up="",dn="",jl="";for(let s=0;s<=300;s+=5){const xj=xjf(D,s);up+=(up?"L":"M")+X(s).toFixed(1)+" "+Y(xj+0.6).toFixed(1)+" ";dn="L"+X(s).toFixed(1)+" "+Y(xj-0.6).toFixed(1)+" "+dn;jl+=(jl?"L":"M")+X(s).toFixed(1)+" "+Y(xj).toFixed(1)+" ";}
+    el("path",{d:up+dn+"Z",fill:mixc("var(--gam)",32),stroke:"none"},svg);
+    el("path",{d:jl,fill:"none",stroke:"var(--ink)","stroke-width":1.8},svg);
+    el("line",{x1:X(0),y1:Y(0),x2:X(300),y2:Y(0),stroke:"var(--mat)","stroke-width":1.6,"stroke-dasharray":"6 4"},svg);
+    if(k>0){let zz="",tp="";for(let i=0;i<k;i++){const c=r.C[i],s=i*5;
+        zz+=(zz?"L":"M")+X(s).toFixed(1)+" "+Y(c.xc).toFixed(1)+" L"+X(s+1.25).toFixed(1)+" "+Y(c.xc-A).toFixed(1)+" L"+X(s+3.75).toFixed(1)+" "+Y(c.xc+A).toFixed(1)+" ";
+        tp+=(tp?"L":"M")+X(c.s).toFixed(1)+" "+Y(c.xc).toFixed(1)+" ";}
+      el("path",{d:zz,fill:"none",stroke:mixc("var(--frc)",55),"stroke-width":1},svg);
+      el("path",{d:tp,fill:"none",stroke:"var(--frc)","stroke-width":2.6},svg);
+      const c=r.C[k-1];el("circle",{cx:X(c.s),cy:Y(c.xc),r:5,fill:"var(--sig)",stroke:"var(--card)","stroke-width":1.5},svg);}
+    const yl=legend(svg,x0,yb+36,[["var(--ink)","joint réel"],["var(--mat)","trajectoire programmée"],["var(--frc)","torche"],[mixc("var(--gam)",45),"± 0,6 mm toléré"]],x1);
+    /* signal : différence des courants aux deux bords de chaque oscillation */
+    const yc0=yl+26,yc1=yc0+(n?76:84),H=axes(svg,x0,x1,yc0,yc1,0,300,-30,30,"","ΔI = I droite − I gauche (A)",50,15);
+    el("rect",{x:x0,y:H.Y(4),width:x1-x0,height:H.Y(-4)-H.Y(4),fill:mixc("var(--muted)",22),stroke:"none"},svg);
+    {const t=lbl(svg,x1-4,H.Y(4)-3,"bruit ± 4 A",{"text-anchor":"end",fs:9.5,fill:"var(--muted)"});halo(t,svg);}
+    const bw=Math.max(1.5,(x1-x0)/N*0.6);
+    for(let i=0;i<k;i++){const c=r.C[i],v=Math.max(-30,Math.min(30,c.dI));el("rect",{x:X(c.s)-bw/2,y:Math.min(H.Y(0),H.Y(v)),width:bw,height:Math.abs(H.Y(v)-H.Y(0)),fill:"var(--eps)"},svg);}
+    setVB(svg,W,yc1+22);
+    const c=r.C[Math.max(0,k-1)];
+    ro.innerHTML=fr("<span>s = "+nf(k*5,0)+" mm</span><span>écart <b class='tau'>"+nf(k?Math.abs(c.e):0,2)+" mm</b></span><span>ΔI = <b class='eps'>"+nf(k?c.dI:0,1)+" A</b></span><span>écart max "+nf(r.emax,2)+" mm</span>");
+    let m;
+    if(k<N)m=k===0?"Départ sur la trajectoire programmée. À chaque oscillation, le robot compare le courant aux deux bords du joint.":
+      mode==="sans"?"Sans suivi, la torche reste sur la trajectoire programmée pendant que le joint s'en écarte.":
+      !r.actif?"Sans oscillation, la torche ne « voit » pas les parois : aucun signal, aucune correction.":
+      "La torche oscille de ± "+nf(A,1)+" mm ; plus près d'une paroi, le fil sorti raccourcit et le courant monte. ΔI ≈ 2·k·e indique de quel côté corriger.";
+    else if(mode==="sans")m="Sans suivi, la torche finit à "+nf(r.efin,1)+" mm du joint, hors tolérance : manque de fusion d'un côté, caniveau ou débordement de l'autre.";
+    else if(!r.actif)m="Sans oscillation, aucun signal : la torche finit à "+nf(r.efin,1)+" mm du joint, comme sans suivi. Le suivi par l'arc exige une oscillation.";
+    else if(mode==="alu")m="Aluminium : k ≈ 0,8 A/mm, le signal (ΔI ≈ 1,6 A par millimètre) est noyé dans le bruit de ± 4 A ; le robot corrige au hasard et l'écart atteint "+nf(r.emax,1)+" mm. On préfère une caméra laser.";
+    else if(r.emax>0.6)m="Oscillation trop faible : les parois sont mal « vues », le signal est faible et la correction lente ; l'écart atteint "+nf(r.emax,2)+" mm, hors tolérance. Augmente l'amplitude.";
+    else m="Suivi efficace en acier : chaque oscillation mesure l'écart et le robot corrige ; l'écart reste sous "+nf(Math.max(r.emax,0.01),2)+" mm, dans la tolérance."+(A>2.5?" Mais une oscillation de ± "+nf(A,1)+" mm élargit le cordon : à proscrire sur tôle mince.":"");
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> le suivi par l'arc compare les courants aux bords de l'oscillation ; acier oui, aluminium non.";
+  }
+  player("m4pl",{get:()=>tt,set:v=>{tt=v;draw();},dur:6000,steps:12});
+  $$("#m4b .btn").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.m;setOn("#m4b",b);tt=1;draw();}));
+  [sA,sD].forEach(x=>x.addEventListener("input",()=>{tt=1;draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le temps masqué
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sS=$("#m5s"),sC=$("#m5c"),ro=$("#m5r"),msg=$("#m5msg");let np=2;
+  function draw(){
+    const W=svgW(svg),n=W<560,ts=+sS.value,tc=+sC.value,c=cadence(np,ts,tc);clear(svg);
+    $("#m5so").textContent=nf(ts,1)+NB+"min";$("#m5co").textContent=nf(tc,1)+NB+"min";
+    const x0=n?76:92,x1=W-12,X=t=>x0+(x1-x0)*t/60,bh=n?24:28,rows=[16,16+bh+18],att=mixc("var(--muted)",22);
+    lbl(svg,4,rows[0]+bh/2+4,"Robot",{fs:11.5,"font-weight":"700"});lbl(svg,4,rows[1]+bh/2+4,"Opérateur",{fs:11.5,"font-weight":"700"});
+    const seg=(row,t0,t1,col)=>{if(t0>=60)return;t1=Math.min(60,t1);if(t1<=t0)return;el("rect",{x:X(t0),y:rows[row],width:Math.max(0.6,X(t1)-X(t0)),height:bh,fill:col,stroke:"var(--card)","stroke-width":0.6},svg);};
+    let t=0,i=0,np2=0;
+    while(t<60&&i<200){
+      if(np===1){seg(0,t,t+0.75*ts,"var(--sig)");seg(0,t+0.75*ts,t+ts,"var(--frc)");seg(0,t+ts,t+ts+tc,att);
+        seg(1,t,t+ts,att);seg(1,t+ts,t+ts+tc,"var(--weld)");t+=ts+tc;}
+      else{const mx=Math.max(ts,tc);seg(0,t,t+0.75*ts,"var(--sig)");seg(0,t+0.75*ts,t+ts,"var(--frc)");seg(0,t+ts,t+mx,att);seg(0,t+mx,t+mx+c.tr,mixc("var(--frc)",55));
+        seg(1,t,t+tc,"var(--weld)");seg(1,t+tc,t+mx,att);seg(1,t+mx,t+mx+c.tr,mixc("var(--frc)",55));t+=mx+c.tr;}
+      i++;if(t<=60){np2++;el("line",{x1:X(t),y1:rows[0]-4,x2:X(t),y2:rows[1]+bh+4,stroke:"var(--ink)","stroke-width":0.8,"stroke-dasharray":"2 2"},svg);}}
+    const ya=rows[1]+bh+8;el("line",{x1:x0,y1:ya,x2:x1,y2:ya,class:"axis"},svg);
+    for(let v=0;v<=60;v+=10){el("line",{x1:X(v),y1:ya,x2:X(v),y2:ya+4,class:"tick"},svg);lbl(svg,X(v),ya+16,v+(v===60?NB+"min":""),{"text-anchor":v===60?"end":"middle",fs:10});}
+    const yb=legend(svg,x0,ya+26,[["var(--sig)","arc"],["var(--frc)","déplacements"],[mixc("var(--frc)",55),"rotation du plateau"],["var(--weld)","chargement"],[att,"attente"]],x1);
+    setVB(svg,W,yb+4);
+    ro.innerHTML=fr("<span>cycle "+nf(c.cyc,1)+" min</span><span><b class='eps'>"+nf(c.ph,1)+" pièces/h</b></span><span>taux d'arc <b class='eps'>"+nf(c.arc*100,0)+" %</b></span><span>attente robot "+nf(c.attR,1)+" min/cycle</span>");
+    let m;
+    if(np===1)m="Un poste : le robot et l'opérateur travaillent l'un après l'autre ; le robot attend pendant chaque chargement, l'opérateur pendant chaque soudure. Cycle "+nf(c.cyc,1)+" min, taux d'arc "+nf(c.arc*100,0)+" %.";
+    else if(tc<=ts)m="Deux postes : le chargement est masqué par le soudage, le robot n'attend que la rotation du plateau. Cycle "+nf(c.cyc,1)+" min, taux d'arc "+nf(c.arc*100,0)+" %, "+np2+" pièces finies dans l'heure.";
+    else m="Deux postes, mais le chargement ("+nf(tc,1)+" min) dure plus que le soudage ("+nf(ts,1)+" min) : c'est le robot qui attend l'opérateur, "+nf(c.attR,1)+" min par cycle. Simplifier le chargement, ajouter un opérateur ou souder plusieurs pièces par cycle.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> à deux postes, le cycle suit le plus long du soudage et du chargement.";
+  }
+  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{np=+b.dataset.n;setOn("#m5b",b);draw();}));
+  [sS,sC].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Selon l'ISO/TR 25901-1, le soudage où les paramètres sont maintenus par des moyens mécaniques ou électroniques, l'opérateur pouvant les ajuster pendant le soudage, est le soudage :",o:["manuel","mécanisé","partiellement mécanisé","automatique"],c:1,e:"Mécanisé : ajustement possible pendant le soudage. Automatique : aucune intervention. Partiellement mécanisé : seul le fil est amené mécaniquement."},
+    {q:"Quelle pièce justifie le moins un robot ?",o:["une poutre identique, soudée par un seul cordon rectiligne","des châssis à cordons en 3D, en moyenne série","une famille de pièces différentes aux cordons semblables","des supports en 3D soudés à 5 000 exemplaires par an"],c:0,e:"Un seul mouvement à automatiser : un chariot ou un banc de raboutage suffit, moins cher qu'un robot."},
+    {q:"Sur un robot de soudage à six axes, les axes 4, 5 et 6 :",o:["orientent la torche","déplacent le positionneur","règlent le courant","placent le bras dans l'espace"],c:0,e:"Les axes 1 à 3 (base, épaule, coude) placent la torche, les axes 4 à 6 (poignet) l'orientent."},
+    {q:"En soudage MAG robotisé, le centre outil (TCP) est :",o:["le centre de la base du robot","le poignet du robot","le bout du fil","le centre du positionneur"],c:2,e:"Le programme déplace le TCP ; en MAG, c'est l'extrémité du fil, et c'est sa position qui doit tomber dans le joint."},
+    {q:"Ordres de grandeur d'un robot industriel de soudage :",o:["précision 0,05 mm, répétabilité 1 mm","précision et répétabilité de 0,05 mm","précision et répétabilité de 1 mm","précision 1 mm, répétabilité 0,05 mm"],c:3,e:"Très répétable (0,03 à 0,08 mm), peu précis en absolu (1 à 1,5 mm), selon les critères de l'ISO 9283."},
+    {q:"Tolérance de position torche-joint en MAG avec un fil de 1,2 mm, ordre de grandeur :",o:["0,05 mm","0,6 mm","2 mm","5 mm"],c:1,e:"Environ la moitié du diamètre du fil, soit 0,4 à 0,8 mm en MIG/MAG ; 0,2 à 0,4 mm en TIG ; 0,05 à 0,1 mm en laser."},
+    {q:"Les pièces se déforment pendant le soudage et sortent de la tolérance. Le recalage préalable par palpage :",o:["suffit, car il mesure la pièce","rend le robot plus précis","remplace l'outillage","ne suffit pas : il faut un suivi pendant le soudage"],c:3,e:"Le recalage corrige la position avant le soudage ; seul un suivi en temps réel rattrape ce qui bouge pendant."},
+    {q:"Le suivi de joint par l'arc repose sur :",o:["une caméra placée devant la torche","un palpeur mécanique","une diode laser à un point","la différence de courant entre les deux extrémités de l'oscillation"],c:3,e:"À tension constante, le courant monte quand le fil sorti raccourcit près d'une paroi : ΔI ≈ 2·k·e donne l'écart latéral."},
+    {q:"Pourquoi le suivi par l'arc fonctionne-t-il mal sur l'aluminium ?",o:["l'aluminium réfléchit la lumière","le courant varie à peine avec la longueur de fil sorti","l'aluminium ne se soude pas en MIG","l'oscillation est interdite"],c:1,e:"Très conducteur, le fil d'aluminium chauffe peu par effet Joule : la variation de courant se noie dans le bruit. On prend une caméra laser."},
+    {q:"Principal avantage de la programmation hors ligne (PHL) :",o:["elle dispense de tout recalage","elle ne demande aucun modèle 3D","la cellule continue de produire pendant la programmation","elle n'utilise que la répétabilité"],c:2,e:"Trajectoires tirées de la CAO et simulées ; mais il faut une cellule modélisée fidèlement et un recalage, car la précision absolue entre en jeu."},
+    {q:"En mode apprentissage, l'opérateur dans la cellule est protégé notamment par :",o:["la vitesse réduite et le dispositif de validation à trois positions","un cobot qui supprime tout risque","l'arrêt de l'aspiration des fumées","l'ouverture des portes interverrouillées"],c:0,e:"ISO 10218 : vitesse réduite (250 mm/s au plus au TCP), validation à trois positions, arrêt d'urgence au pupitre."},
+    {q:"Selon l'ISO 14732:2025, la qualification d'un opérateur soudeur doit être confirmée :",o:["tous les ans","tous les 3 ans seulement","tous les 6 mois","jamais, elle est permanente"],c:2,e:"Confirmation tous les 6 mois ; prolongation par nouvelle épreuve tous les 6 ans, ou tous les 3 ans par deux soudures de production contrôlées."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 6":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="procedes-avances-cours5-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 6 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="procedes-avances-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

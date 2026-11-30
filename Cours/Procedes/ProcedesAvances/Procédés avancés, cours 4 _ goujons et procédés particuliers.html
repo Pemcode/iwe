@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Procédés avancés, cours 4 : goujons et procédés particuliers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Procédés avancés et automatisation</p>
+        <h1>Goujons et procédés particuliers : six façons de souder autrement</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>4 sur 6 : goujons, sous laitier, électrogaz, arc tournant, ultrasons, explosion, impulsion magnétique, diffusion, aluminothermie</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 30 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>Procédés avancés, cours 3 (soudage à l'état solide) ; Arc sous flux, cours 1 (flux et laitier) ; notions d'énergie de soudage</b></div>
+      <div><small>À la fin tu sais</small><b>décrire le soudage à l'arc des goujons, ses variantes et son domaine d'emploi ; expliquer le soudage vertical sous laitier, l'électrogaz et l'arc tournant, et leurs conséquences métallurgiques ; expliquer le soudage par ultrasons et ses paramètres ; expliquer le soudage par explosion et par impulsion magnétique et leur fenêtre de soudage ; décrire le soudage par pression et par diffusion ; décrire l'aluminothermie et calculer une charge ; situer chaque procédé dans l'ISO 4063 avec ses applications et ses limites</b></div>
+    </div>
+  </div>
+  <p class="lede">Planter un goujon en une fraction de seconde, souder 100 mm d'épaisseur en une seule passe verticale, assembler une feuille d'aluminium sur du cuivre sans la fondre, plaquer du titane sur de l'acier à l'explosif, couler de l'acier dans un rail par une réaction chimique : chacun de ces procédés répond à un besoin que l'arc classique sert mal. Ce cours en dresse six cartes d'identité, avec leur principe, leurs réglages, leurs applications et leurs limites.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : les causes en rouge et violet, les réglages en vert, les efforts et mouvements en orange, les effets en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">I</span><span class="sig">E</span><span class="tau">pore</span><span class="tau">fissure</span></div><p><span class="sig">rouge</span> : ce qui apporte l'énergie (arc, courant, laitier chaud, explosif, réaction chimique) ; <span class="tau">violet</span> : les défauts (porosités, manques de liaison, fusion parasite, fissures)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les réglages</small><div class="cc-syms"><span class="mat">d</span><span class="mat">t</span><span class="mat">A</span><span class="frc">F</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (diamètre, durée, épaisseur, amplitude, température) ; en <span class="frc">orange</span> : les efforts et les mouvements (plongée, vibration, impact)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">v</span><span class="eps">Q</span><span class="eps">x</span><span class="gam">bain</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (vitesse, énergie, distance de diffusion, masses) ; <span class="gam">bleu-vert</span> : la température, le bain et la zone fondue</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b>Noir</b> : la géométrie dessinée (pièces, goujons, patins, moules).</div>
+    <div><b class="wcol">Bronze</b> : le cuivre des patins et des sonotrodes, le métal soudé et les encadrés « métier » 🔥.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Le soudage des goujons</a>
+    <a href="#c2">2 Sous laitier, électrogaz et arc tournant</a>
+    <a href="#c3">3 Le soudage par ultrasons</a>
+    <a href="#c4">4 Le soudage par choc : explosion et impulsion magnétique</a>
+    <a href="#c5">5 Pression à froid et diffusion</a>
+    <a href="#c6">6 L'aluminothermie</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">Q = U·I/v</div>L'énergie de soudage par unité de longueur : tension, courant, vitesse d'avance. Plus elle est grande, plus le refroidissement est lent et les grains gros.</div>
+    <div><div class="f">fusion · pression</div>On soude en fondant les bords (arc, laitier, réaction chimique) ou en les pressant l'un contre l'autre jusqu'à une liaison métallique, sans fusion (friction, ultrasons, explosion, diffusion).</div>
+    <div><div class="f">oxydes</div>Une surface métallique est couverte d'oxydes et de salissures : pour souder à l'état solide, il faut les chasser ou les briser.</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet</b> : <b>1.12.2 « Autres procédés de soudage »</b> du planning et du référentiel de l'IIW (<i>International Institute of Welding</i>), hors friction, traitée au cours 3. Attendus de l'IWE (<i>International Welding Engineer</i>, ingénieur international en soudage) : expliquer le principe et l'équipement de chaque procédé ; décrire ses paramètres et leur influence ; citer ses applications, ses avantages et ses limites ; choisir le bon procédé pour une application donnée.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>ISO 4063:2023</b> : numéros des procédés (71 aluminothermique ; 72 sous laitier ; 73 électrogaz ; 78 goujons, de 783 à 786 ; 185 arc tournant ; 41 ultrasons ; 441 explosion ; 442 impulsion magnétique ; 45 diffusion ; 48 pression à froid). <b>ISO 14555:2025</b> : soudage à l'arc des goujons sur les matériaux métalliques. <b>ESW</b> : sous laitier (<i>electroslag welding</i>) ; <b>EGW</b> : électrogaz (<i>electrogas welding</i>) ; <b>MIAB</b> : arc tournant (<i>magnetically impelled arc butt</i>) ; <b>MPW</b> : impulsion magnétique (<i>magnetic pulse welding</i>). Les manipulations sont des modèles pédagogiques : tendances et ordres de grandeur.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Ces procédés sont rares dans un atelier, mais incontournables là où ils servent : connecteurs des ponts mixtes, bordés de navires, connexions de batteries, joints de transition aluminium-acier, rails soudés en continu. L'ingénieur doit savoir qu'ils existent, ce qu'ils permettent et ce qu'ils exigent, pour les proposer au bon moment.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div><b>1 Le soudage par résistance</b>Points, molette, bossages, en bout.</div>
+    <div><b>2 Laser et faisceau d'électrons</b>Les faisceaux à haute densité d'énergie.</div>
+    <div><b>3 Le soudage par friction</b>Souder à l'état solide.</div>
+    <div class="here"><b>4 Goujons et autres procédés</b>Goujons, électroslag, ultrasons, explosion…</div>
+    <div><b>5 La robotisation</b>Mécaniser, automatiser, programmer.</div>
+    <div><b>6 Plastiques et composites</b>Assembler ce qui n'est pas métallique.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Le soudage des goujons</b><p>Levée, arc, plongée : un goujon en une fraction de seconde.</p></li>
+    <li><span class="dot">2</span><b>Sous laitier, électrogaz et arc tournant</b><p>Les fortes épaisseurs en une passe, les tubes sans rotation.</p></li>
+    <li><span class="dot">3</span><b>Le soudage par ultrasons</b><p>Une vibration qui frotte et soude sans fondre.</p></li>
+    <li><span class="dot">4</span><b>Le soudage par choc</b><p>Explosion et impulsion magnétique : la collision qui soude.</p></li>
+    <li><span class="dot">5</span><b>Pression à froid et diffusion</b><p>Presser fort, ou chauffer longtemps.</p></li>
+    <li><span class="dot">6</span><b>L'aluminothermie</b><p>Une réaction chimique qui coule l'acier dans le joint.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Le soudage des goujons</h2><p>Levée, arc, plongée : un goujon en une fraction de seconde</p></div>
+    <div class="c-img"><span class="ico">📌</span><span><small>Image à retenir</small>Le clou planté à chaud : on soulève le clou, un éclair fond sa pointe et la tôle, puis on le replante dans la flaque, qui se fige autour de lui en collerette</span></div>
+  </div>
+
+  <p>Un goujon est une tige, filetée, lisse ou à tête, qu'on veut fixer sur une tôle sans la percer. Au lieu de le souder tout autour à la main, un pistolet le soude par toute sa face, en une fraction de seconde : un arc fond l'extrémité du goujon et une flaque de tôle, puis le goujon est replongé dans la flaque.</p>
+
+  <div class="def"><b>📖 Carte d'identité : le soudage des goujons (78, ISO 14555:2025).</b>
+    <ul>
+      <li><b>783, arc avec bague en céramique</b> (ou sous gaz) : Ø 3 à 25 mm, 100 ms à 3 s, 300 à 3 000 A ; tôle d'au moins d/4 avec bague. La majorité des applications.</li>
+      <li><b>784, cycle court</b> : jusqu'à 100 ms, Ø 3 à 12 mm, souvent sans bague, sous gaz au-delà de 8 mm environ ; tôle d'au moins d/8.</li>
+      <li><b>785 et 786, décharge de condensateurs</b> : quelques millisecondes, petits diamètres (jusqu'à 8 à 10 mm). En 786, une pointe d'amorçage se vaporise au contact : tôles minces, à peine marquées au revers.</li>
+      <li><b>Cycle du 783</b> : accostage (goujon et bague contre la tôle) ; levée de quelques millimètres et arc ; fusion pendant le temps réglé ; plongée dans le bain, sous un effort modéré ; coupure ; la bague est cassée.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">I</span> ≈ 80·<span class="mat">d</span> &nbsp;·&nbsp; <span class="eps">t</span> ≈ 40·<span class="mat">d</span> &nbsp;·&nbsp; <span class="mat">e</span><sub>min</sub> ≈ <span class="mat">d</span>/4</span></div><p class="cap">Ordres de grandeur du modèle pour le 783 avec bague : courant <span class="eps">I</span> en A, durée <span class="eps">t</span> en ms, diamètre <span class="mat">d</span> et épaisseur minimale de tôle <span class="mat">e</span><sub>min</sub> en mm (au moins 1 mm). Le fabricant du matériel donne les valeurs réelles, à confirmer par des essais.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : le cycle d'un goujon</p>
+    <p class="lab-sub">Choisis le procédé et le diamètre, puis déroule le cycle : position du goujon et courant s'enregistrent.<span class="predict">🔮 Prédis d'abord : à quoi sert la bague en céramique au moment de la plongée ?</span></p>
+    <div class="btns" id="m1b">
+      <button class="btn on" data-k="g783" type="button">783, bague céramique</button>
+      <button class="btn" data-k="g784" type="button">784, cycle court</button>
+      <button class="btn" data-k="g786" type="button">786, amorçage par pointe</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Souder</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1d">Diamètre du goujon <b class="mat">d</b></label><input type="range" id="m1d" min="3" max="25" step="1" value="16"><output id="m1do"></output></div>
+    <svg id="m1svg" role="img" aria-label="Coupe du goujon et de la tôle pendant le cycle, et enregistrement de la position du goujon et du courant"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle, 783) : connecteur de Ø 19 mm, <span class="m">I ≈ 80 × 19 = 1 520 A</span>, <span class="m">t ≈ 40 × 19 = 760 ms</span>, tôle d'au moins <span class="m">19/4 ≈ 4,75 mm</span>. Un goujon de Ø 8 mm en cycle court demande une tôle d'au moins <span class="m">max(0,6 ; 8/8) = 1 mm</span>.</p>
+
+  <div class="warn"><b>⚠️ Piège : le soufflage magnétique.</b> L'arc d'un goujon, très intense, est dévié par le champ du courant qui retourne à la masse : collerette incomplète d'un côté. On répartit les prises de masse symétriquement et l'on s'éloigne des bords et des grosses masses d'acier.</div>
+  <div class="mnemo"><b>🧠 « Lève, fonds, plonge »</b> : le goujon monte, l'arc fond, le goujon redescend dans le bain.</div>
+  <div class="weld"><b>🔥 Ponts mixtes :</b> les connecteurs de cisaillement, goujons à tête de 19 ou 22 mm qui lient la dalle de béton à la poutre d'acier, sont soudés par milliers en 783 avec bague, parfois à travers un bac en acier.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : contrôler un goujon</summary>
+    <p>L'ISO 14555 organise le descriptif de mode opératoire, sa qualification et les contrôles de production. Sur le chantier : examen visuel de la collerette, qui doit être régulière et complète ; essai de pliage au marteau ou au tube, la soudure devant tenir sans fissure ; essais de traction ou de torsion selon le goujon ; macrographies lors de la qualification. Les opérateurs qui règlent le matériel se qualifient selon l'ISO 14732, qui renvoie à l'ISO 14555 pour l'épreuve.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Lever, faire l'arc, plonger : 783 avec bague, de 100 ms à 3 s.</li>
+      <li>Décharge de condensateurs : quelques millisecondes, tôles minces.</li>
+      <li>Tôle d'au moins d/4 avec bague ; ISO 14555:2025.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Sous laitier, électrogaz et arc tournant</h2><p>Les fortes épaisseurs en une passe, les tubes sans rotation</p></div>
+    <div class="c-img"><span class="ico">🧱</span><span><small>Image à retenir</small>Le coffrage qu'on remplit : deux patins de cuivre ferment le joint vertical ; un bain de laitier très chaud y fond le fil et les bords, et le métal monte en se figeant comme un mur qu'on coule</span></div>
+  </div>
+
+  <p>Souder 100 mm d'épaisseur à l'arc demande des dizaines de passes, avec autant de reprises et de risques de défaut. Le soudage sous laitier remplit tout le joint d'un coup, en montant : on « coule » la soudure dans un coffrage vertical.</p>
+
+  <div class="def"><b>📖 Cartes d'identité.</b>
+    <ul>
+      <li><b>72, sous laitier</b> (ESW ; 722 avec fil, 721 avec feuillard) : un arc ne sert qu'à fondre le flux au départ ; ensuite le laitier liquide, conducteur, chauffe par effet Joule et fond le fil et les bords. Des patins de cuivre refroidis à l'eau ferment le joint et montent avec le bain. Joint vertical montant, bords droits, jeu d'environ 25 mm, une seule passe ; dès 25 mm d'épaisseur, jusqu'à plusieurs centaines de millimètres avec plusieurs fils.</li>
+      <li><b>73, électrogaz</b> (EGW) : même coffrage, mais un arc sous gaz, ou sous fil fourré, fond le métal ; environ 10 à 100 mm ; bordés de navires, grands réservoirs de stockage.</li>
+      <li><b>185, arc tournant</b> (MIAB) : deux tubes bout à bout, à faible jeu ; un champ magnétique fait tourner l'arc très vite autour du joint et chauffe les bords uniformément, puis on forge. Ni rotation de pièce, ni métal d'apport ; tubes de l'automobile.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">v</span> = <span class="mat">ṁ</span>/(ρ·<span class="mat">e</span>·<span class="mat">g</span>) &nbsp;·&nbsp; <span class="eps">Q</span> = <span class="sig">U</span>·<span class="sig">I</span>/<span class="eps">v</span></span></div><p class="cap">Vitesse de montée <span class="eps">v</span> : débit de métal déposé <span class="mat">ṁ</span> (kg/h) divisé par la masse volumique ρ (7,85 g/cm³) et la section du joint, épaisseur <span class="mat">e</span> × jeu <span class="mat">g</span>. Énergie par unité de longueur <span class="eps">Q</span> : puissance électrique <span class="sig">U·I</span> de tous les fils divisée par <span class="eps">v</span>.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : un joint vertical en une passe</p>
+    <p class="lab-sub">Choisis le procédé, l'épaisseur et le nombre de fils : la vitesse de montée et l'énergie s'affichent, face à l'arc sous flux en multipasse.<span class="predict">🔮 Prédis d'abord : en doublant l'épaisseur et le nombre de fils, l'énergie par millimètre change-t-elle ?</span></p>
+    <div class="btns" id="m2b">
+      <button class="btn on" data-k="esw" type="button">Sous laitier (72)</button>
+      <button class="btn" data-k="egw" type="button">Électrogaz (73)</button>
+    </div>
+    <div class="ctrl"><label for="m2e">Épaisseur <b class="mat">e</b></label><input type="range" id="m2e" min="10" max="300" step="5" value="100"><output id="m2eo"></output></div>
+    <div class="ctrl"><label for="m2n">Nombre de fils <b class="mat">n</b></label><input type="range" id="m2n" min="1" max="4" step="1" value="2"><output id="m2no"></output></div>
+    <svg id="m2svg" role="img" aria-label="Coupe verticale du joint entre deux patins de cuivre : bain de laitier, bain de métal et soudure solidifiée ; barres de l'énergie par millimètre comparée à l'arc sous flux"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle, sous laitier) : <span class="m">e = 100 mm</span>, <span class="m">g = 25 mm</span>, deux fils de 18 kg/h à 600 A et 40 V. <span class="m">v = 36 000/(7,85 × 10 × 2,5) ≈ 183 cm/h ≈ 1,8 m/h</span>, soit 0,51 mm/s ; <span class="m">Q = 2 × 40 × 600/0,51 ≈ 94 kJ/mm</span>, des dizaines de fois l'énergie d'une passe d'arc sous flux (quelques kJ/mm).</p>
+
+  <p><b>Conséquences</b> : refroidissement très lent, grains colonnaires grossiers, zone affectée large et résilience faible ; on normalise souvent l'assemblage (appareils à pression). En revanche, la soudure symétrique déforme peu, et le refroidissement lent rend le risque de fissuration à froid très faible. Un bain trop étroit et profond peut fissurer à chaud au centre.</p>
+
+  <div class="warn"><b>⚠️ Piège : le sous laitier n'est pas un procédé à arc.</b> L'arc ne sert qu'à l'amorçage ; c'est la résistance du laitier qui chauffe. L'électrogaz, lui, est un vrai procédé à arc.</div>
+  <div class="mnemo"><b>🧠 « Laitier : Joule ; électrogaz : arc ; arc tournant : un champ le fait tourner. »</b></div>
+  <div class="weld"><b>🔥 Rechargement :</b> le feuillard sous laitier (721) sert aussi à revêtir d'inox l'intérieur des cuves, avec une dilution plus faible qu'en arc sous flux.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : comment l'arc tournant tourne</summary>
+    <p>Un conducteur parcouru par un courant <span class="m">I</span> dans un champ <span class="m">B</span> subit la force de Laplace <span class="m">F = I·ℓ·B</span>. Des bobines ou des aimants créent un champ radial dans le jeu ; l'arc, courant qui traverse ce champ, est poussé le long de la circonférence et tourne à grande vitesse. Les bords chauffent uniformément en quelques secondes, puis les tubes sont refoulés l'un contre l'autre, comme en soudage par étincelage.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Sous laitier : effet Joule dans le laitier, patins de cuivre, une passe.</li>
+      <li>Énergie énorme : gros grains, normalisation ; peu de déformation.</li>
+      <li>Électrogaz : arc sous gaz ; arc tournant : tubes, arc mû par un champ.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Le soudage par ultrasons</h2><p>Une vibration qui frotte et soude sans fondre</p></div>
+    <div class="c-img"><span class="ico">🪥</span><span><small>Image à retenir</small>La brosse à dents électrique : un mouvement minuscule mais très rapide frotte les surfaces, arrache le film d'oxyde, et le métal propre se lie au métal propre</span></div>
+  </div>
+
+  <p>On presse deux feuilles l'une contre l'autre, puis on fait vibrer celle du dessus parallèlement au joint, 20 000 fois par seconde, sur quelques dizaines de micromètres. Le frottement brise les oxydes et chauffe un peu, bien au-dessous de la fusion ; les surfaces mises à nu se lient. La soudure est faite en moins d'une seconde.</p>
+
+  <div class="def"><b>📖 Carte d'identité : le soudage par ultrasons (41 ; 412 par points, 413 à la molette, 414 par torsion).</b>
+    <ul>
+      <li><b>Chaîne acoustique</b> : le générateur produit un signal électrique à haute fréquence ; le convertisseur piézoélectrique le change en vibration ; le booster amplifie l'amplitude ; la sonotrode pince la pièce mobile contre l'enclume, fixe.</li>
+      <li><b>Paramètres</b> : fréquence de 20 à 40 kHz (20 kHz le plus souvent) ; amplitude de 10 à 50 μm, rarement plus de 100 μm ; effort statique, de dizaines à milliers de newtons ; énergie ou temps, en général moins d'une seconde ; puissance de quelques centaines de watts à quelques kilowatts.</li>
+      <li><b>Domaine</b> : alliages mous (aluminium, cuivre, nickel, magnésium, or, argent) faciles ; titane, aciers et métaux réfractaires difficiles. Pièce mobile mince et légère, de quelques centièmes de millimètre à environ 1 mm.</li>
+      <li><b>Applications</b> : languettes et feuilles des batteries, épissures de fils de cuivre des faisceaux électriques, contacts, fils de connexion des puces.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">P</span> ≈ μ·<span class="frc">F</span>·4·<span class="mat">A</span>·<span class="mat">f</span> &nbsp;·&nbsp; <span class="eps">E</span> = <span class="eps">P</span>·<span class="eps">t</span></span></div><p class="cap">Puissance de frottement : coefficient μ (modèle : 0,3), effort <span class="frc">F</span>, vitesse moyenne de glissement 4·<span class="mat">A</span>·<span class="mat">f</span> (amplitude <span class="mat">A</span>, fréquence <span class="mat">f</span>). Modèle du cours : il existe un effort optimal, et une énergie <span class="eps">E</span> à fournir par mm² (aluminium 20 J/mm², cuivre 40, acier 120), ici sur 40 mm².</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : régler une soudure par ultrasons</p>
+    <p class="lab-sub">Choisis le métal, l'amplitude et l'effort : la puissance de frottement et le temps de soudage s'affichent.<span class="predict">🔮 Prédis d'abord : en doublant l'effort, soude-t-on deux fois plus vite ?</span></p>
+    <div class="btns" id="m3b">
+      <button class="btn on" data-k="al" type="button">Aluminium</button>
+      <button class="btn" data-k="cu" type="button">Cuivre</button>
+      <button class="btn" data-k="ac" type="button">Acier</button>
+    </div>
+    <div class="ctrl"><label for="m3a">Amplitude <b class="mat">A</b></label><input type="range" id="m3a" min="4" max="60" step="1" value="30"><output id="m3ao"></output></div>
+    <div class="ctrl"><label for="m3f">Effort statique <b class="frc">F</b></label><input type="range" id="m3f" min="200" max="4000" step="50" value="1500"><output id="m3fo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Sonotrode qui vibre sur deux feuilles posées sur l'enclume, et courbe du temps de soudage en fonction de l'effort"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle) : aluminium, <span class="m">A = 30 μm</span>, <span class="m">f = 20 kHz</span> : vitesse moyenne <span class="m">4 × 30·10⁻⁶ × 20 000 = 2,4 m/s</span> ; avec <span class="m">F = 1 500 N</span>, <span class="m">P ≈ 0,3 × 1 500 × 2,4 ≈ 1 080 W</span> ; 800 J en <span class="m">t ≈ 0,74 s</span>. La pointe de la sonotrode subit une accélération de <span class="m">(2πf)²·A ≈ 4,7·10⁵ m/s²</span>, près de 50 000 fois la pesanteur.</p>
+
+  <div class="warn"><b>⚠️ Piège : métaux et plastiques ne vibrent pas pareil.</b> Pour les métaux, la vibration est parallèle au joint et frotte ; pour les thermoplastiques (cours 6), elle est perpendiculaire et chauffe par martèlement des directeurs d'énergie.</div>
+  <div class="mnemo"><b>🧠 « Métal : ça frotte ; plastique : ça tape. »</b></div>
+  <div class="weld"><b>🔥 Aluminium sur cuivre :</b> sans fusion, la couche d'intermétalliques reste très mince ; c'est pourquoi les ultrasons relient les languettes d'aluminium et de cuivre des cellules de batteries.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : une sonotrode accordée</summary>
+    <p>La sonotrode est une barre qui résonne : sa longueur vaut une demi-longueur d'onde du son dans son métal, <span class="m">λ/2 = c/(2f)</span>, soit environ 125 mm pour <span class="m">c ≈ 5 000 m/s</span> à 20 kHz. Ses faces de contact, comme celles de l'enclume, sont striées pour agripper les pièces. Elles s'usent et peuvent coller à l'aluminium : on les surveille et on les rectifie.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Vibration parallèle au joint, 20 kHz, quelques dizaines de μm.</li>
+      <li>Pas de fusion : Al, Cu, feuilles minces, hétérogènes.</li>
+      <li>Effort optimal : trop faible, ça glisse ; trop fort, ça bloque.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Le soudage par choc : explosion et impulsion magnétique</h2><p>La collision qui soude</p></div>
+    <div class="c-img"><span class="ico">💥</span><span><small>Image à retenir</small>La claque sur l'eau : frappée assez vite et sous le bon angle, la tôle projette devant elle un jet qui balaie les oxydes ; derrière, les métaux propres se soudent en vagues</span></div>
+  </div>
+
+  <p>Lancée à plusieurs centaines de mètres par seconde contre une autre, une tôle ne rebondit pas. Au point de collision, la pression est si forte que les surfaces s'écoulent comme des fluides : un jet de métal jaillit vers l'avant et emporte les oxydes ; derrière lui, les métaux nus se soudent, sans fusion d'ensemble, par une interface ondulée.</p>
+
+  <div class="def"><b>📖 Cartes d'identité : le soudage par choc (44).</b>
+    <ul>
+      <li><b>441, explosion</b> : la tôle de placage est posée au-dessus de la tôle de base, à un écartement fixé par des entretoises ; une couche d'explosif la recouvre ; la détonation, partie d'un bord, la plaque sur la base sous un angle β, à la vitesse d'impact V<sub>p</sub>. Tôles plaquées de quelques cm² à plusieurs dizaines de m² (titane, zirconium, tantale, inox sur acier), joints de transition aluminium-acier, tubes sur plaques. Tir sur un site protégé.</li>
+      <li><b>442, impulsion magnétique</b> : des condensateurs chargés à plusieurs kilovolts se déchargent en quelques dizaines de microsecondes dans une bobine ; courant de centaines de kiloampères, champ de dizaines de teslas. Les courants induits dans le tube extérieur le repoussent : il implose sur la pièce intérieure. Tubes et manchons aluminium-acier, aluminium-cuivre, cuivre-acier ; pièce extérieure bonne conductrice.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">V</span><sub>c</sub> = <span class="frc">V</span><sub>p</sub>/(2·sin(<span class="mat">β</span>/2)) &lt; c &nbsp;·&nbsp; <span class="eps">p</span> = <span class="sig">B</span>²/(2μ₀)</span></div><p class="cap">Le point de collision avance à <span class="eps">V</span><sub>c</sub> ; le jet ne se forme que s'il reste plus lent que le son dans le métal (c ≈ 5 000 m/s pour l'acier). Pression magnétique <span class="eps">p</span> d'un champ <span class="sig">B</span> (μ₀ = 4π·10⁻⁷ H/m). Modèle du cours : liaison si 200 m/s ≤ V<sub>p</sub> ≤ 600 m/s, avec jet.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : la fenêtre de soudage par choc</p>
+    <p class="lab-sub">Règle la vitesse d'impact et l'angle de collision : le point se place dans la fenêtre et l'interface se dessine.<span class="predict">🔮 Prédis d'abord : à vitesse égale, que se passe-t-il si l'angle devient très petit ?</span></p>
+    <div class="btns" id="m4b">
+      <button class="btn" data-v="350" data-b="12" type="button">Explosion, titane sur acier</button>
+      <button class="btn" data-v="300" data-b="8" type="button">Impulsion magnétique, Al sur acier</button>
+      <button class="btn" data-v="150" data-b="10" type="button">Trop lent</button>
+      <button class="btn" data-v="800" data-b="14" type="button">Trop rapide</button>
+      <button class="btn" data-v="300" data-b="2" type="button">Angle trop faible</button>
+    </div>
+    <div class="ctrl"><label for="m4v">Vitesse d'impact <b class="frc">V<sub>p</sub></b></label><input type="range" id="m4v" min="50" max="1000" step="10" value="350"><output id="m4vo"></output></div>
+    <div class="ctrl"><label for="m4a">Angle de collision <b class="mat">β</b></label><input type="range" id="m4a" min="1" max="30" step="1" value="12"><output id="m4ao"></output></div>
+    <svg id="m4svg" role="img" aria-label="Carte angle de collision et vitesse d'impact avec la fenêtre de soudage, et coupe de l'interface obtenue"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> : <span class="m">V<sub>p</sub> = 350 m/s</span>, <span class="m">β = 10°</span> : <span class="m">V<sub>c</sub> = 350/(2 × sin 5°) ≈ 2 010 m/s</span>, sous la vitesse du son : jet et liaison ondulée. À 2°, <span class="m">V<sub>c</sub> ≈ 10 000 m/s</span> : plus de jet, les oxydes restent piégés. Impulsion magnétique : <span class="m">B = 50 T</span> donne <span class="m">p = 50²/(2 × 4π·10⁻⁷) ≈ 995 MPa</span>, de quoi lancer un tube d'aluminium.</p>
+
+  <div class="warn"><b>⚠️ Piège : « à froid » ne veut pas dire sans aucune fusion.</b> Trop rapide, la collision fond localement l'interface : poches fondues et intermétalliques fragiles. La liaison saine est ondulée, sans fusion continue.</div>
+  <div class="mnemo"><b>🧠 « Trop lent, ça ne colle pas ; trop vite, ça fond ; au milieu, ça ondule. »</b></div>
+  <div class="weld"><b>🔥 Le joint de transition :</b> une barre aluminium-acier plaquée par explosion permet de souder la superstructure en aluminium d'un navire sur sa coque en acier, chaque face par un arc ordinaire, aluminium sur aluminium et acier sur acier.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi la pièce doit être conductrice</summary>
+    <p>Le champ ne pénètre dans un métal que sur l'épaisseur de peau <span class="m">δ = √(2ρ/(ω·μ₀))</span>. À 20 kHz, environ 0,6 mm pour l'aluminium, 3 mm pour un inox austénitique, beaucoup plus résistif. Un tube peu conducteur laisse passer le champ sans être repoussé : il faut une paroi plus épaisse ou une bague d'entraînement en aluminium ou en cuivre.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Collision à quelques centaines de m/s : jet, interface ondulée.</li>
+      <li>Fenêtre : assez vite, pas trop ; V<sub>c</sub> sous la vitesse du son.</li>
+      <li>Impulsion magnétique : tube conducteur, p = B²/(2μ₀).</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Pression à froid et diffusion</h2><p>Presser fort, ou chauffer longtemps</p></div>
+    <div class="c-img"><span class="ico">⏳</span><span><small>Image à retenir</small>Deux boules de pâte à modeler : écrasées fort, elles n'en font qu'une tout de suite ; posées l'une contre l'autre au chaud, elles se lient lentement, grain par grain</span></div>
+  </div>
+
+  <p>Deux voies soudent sans fondre ni frotter. À froid, on écrase si fort que le film d'oxyde se fissure et que le métal propre jaillit par les fissures pour se lier. À chaud, vers la moitié ou les trois quarts de la température de fusion, une pression modérée met les surfaces en contact et les atomes traversent lentement l'interface, jusqu'à effacer les vides.</p>
+
+  <div class="def"><b>📖 Cartes d'identité.</b>
+    <ul>
+      <li><b>48, pression à froid</b> : très forte déformation, surfaces dégraissées et brossées ; métaux ductiles (aluminium, cuivre). Par points ou lignes à recouvrement, bout à bout de fils par forgeage, par extrusion (481). En microélectronique, les fils d'or de 25 μm sont soudés sur les puces par pression, avec chaleur et ultrasons.</li>
+      <li><b>Colaminage</b> (soudage par pression à chaud) : un paquet acier-inox, bords soudés, est chauffé puis laminé ; on obtient des tôles plaquées. Le carbone migre de l'acier vers l'inox : on choisit des nuances à bas carbone ou stabilisées.</li>
+      <li><b>45, diffusion</b> : contact sous une pression modérée, vers 0,5 à 0,8 T<sub>f</sub> (en kelvins), pendant des minutes à des heures, sous vide ou gaz neutre. Les aspérités s'écrasent, la diffusion comble les cavités, puis les grains croissent à travers l'interface. Une couche intermédiaire évite les intermétalliques ou abaisse la température. Titane aéronautique, métal-céramique, assemblages hétérogènes, petites pièces ; 451 : compression isostatique à chaud.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">x</span> ≈ √(<span class="eps">D</span>·<span class="mat">t</span>) &nbsp;·&nbsp; <span class="eps">D</span> = D₀·exp(−Q/(R·<span class="mat">T</span>))</span></div><p class="cap">Distance de diffusion <span class="eps">x</span> pendant le temps <span class="mat">t</span> ; coefficient de diffusion <span class="eps">D</span>, qui croît très vite avec la température <span class="mat">T</span> (en K). Valeurs d'autodiffusion (W. D. Callister, <i>Materials Science and Engineering</i>) : fer γ, D₀ = 5,0·10⁻⁵ m²/s, Q = 284 kJ/mol ; cuivre, 7,8·10⁻⁵ m²/s et 211 kJ/mol ; aluminium, 2,3·10⁻⁴ m²/s et 144 kJ/mol. Modèle : les vides se referment quand <span class="eps">x</span> atteint la taille des aspérités, environ 1 μm.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le temps de la diffusion</p>
+    <p class="lab-sub">Choisis le métal, la température et la durée : la distance de diffusion et les cavités de l'interface évoluent.<span class="predict">🔮 Prédis d'abord : pour l'acier, gagne-t-on plus en doublant le temps ou en montant de 50 °C ?</span></p>
+    <div class="btns" id="m5b">
+      <button class="btn on" data-k="acier" type="button">Acier</button>
+      <button class="btn" data-k="cuivre" type="button">Cuivre</button>
+      <button class="btn" data-k="alu" type="button">Aluminium</button>
+    </div>
+    <div class="ctrl"><label for="m5t">Température <b class="mat">T</b></label><input type="range" id="m5t" min="600" max="1300" step="10" value="1050"><output id="m5to"></output></div>
+    <div class="ctrl"><label for="m5d">Durée <b class="mat">t</b></label><input type="range" id="m5d" min="0" max="3.16" step="0.02" value="1.78"><output id="m5do"></output></div>
+    <svg id="m5svg" role="img" aria-label="Distance de diffusion en fonction de la durée, en échelle logarithmique, et coupe de l'interface où les cavités se referment"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> : acier à 1 050 °C (austénite) : <span class="m">D = 5,0·10⁻⁵ × exp(−284 000/(8,314 × 1 323)) ≈ 3,1·10⁻¹⁶ m²/s</span>. Pour <span class="m">x = 1 μm</span> : <span class="m">t = x²/D ≈ 10⁻¹²/3,1·10⁻¹⁶ ≈ 3 260 s</span>, près d'une heure, à <span class="m">T/T<sub>f</sub> = 1 323/1 811 ≈ 0,73</span>.</p>
+
+  <div class="warn"><b>⚠️ Piège : diffusion n'est pas brasage.</b> Le soudage par diffusion se fait sans phase liquide ; seule sa variante avec couche intermédiaire fusible, le brasage-diffusion, en forme une brève.</div>
+  <div class="mnemo"><b>🧠 « À froid : déformer ; à chaud : attendre. »</b></div>
+  <div class="weld"><b>🔥 Titane aéronautique :</b> des panneaux de titane sont soudés par diffusion puis gonflés par formage superplastique à la même température : une structure creuse et raidie, sans un seul cordon.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les limites du colaminage</summary>
+    <p>La diffusion à chaud appauvrit l'acier de base en carbone et en enrichit le placage, tandis que chrome, nickel et molybdène migrent en sens inverse : le placage perd une partie de sa résistance à la corrosion. On protège l'interface par une fine couche de nickel, on choisit des nuances adaptées, et l'on ne colamine pas des métaux dont les domaines de forgeage ou les traitements thermiques sont trop différents.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>À froid : forte déformation, surfaces propres ; aluminium, cuivre.</li>
+      <li>Diffusion : 0,5 à 0,8 T<sub>f</sub>, pression, vide, longtemps ; x ≈ √(D·t).</li>
+      <li>Colaminage : tôles plaquées ; le carbone migre vers le placage.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c6">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">6</div>
+    <div class="c-title"><h2>L'aluminothermie</h2><p>Une réaction chimique qui coule l'acier dans le joint</p></div>
+    <div class="c-img"><span class="ico">🧪</span><span><small>Image à retenir</small>La forge en sachet : un mélange de poudre d'aluminium et d'oxyde de fer, allumé dans un creuset, devient en quelques secondes de l'acier liquide qui coule dans un moule autour du joint</span></div>
+  </div>
+
+  <p>L'aluminium a une telle avidité pour l'oxygène qu'il l'arrache à l'oxyde de fer. La réaction dégage assez de chaleur pour fondre le fer produit et l'alumine formée. L'acier liquide, plus lourd, descend dans le moule ; l'alumine, plus légère, flotte et s'évacue. Ni électricité ni gaz sur place : une charge, un creuset, un moule.</p>
+
+  <div class="def"><b>📖 Carte d'identité : le soudage aluminothermique (71).</b>
+    <ul>
+      <li><b>Réaction</b> : <span class="m">3 FeO + 2 Al → 3 Fe + Al₂O₃</span>, ou <span class="m">Fe₂O₃ + 2 Al → 2 Fe + Al₂O₃</span> ; environ 16 kJ par gramme d'aluminium. La charge contient aussi des ferro-alliages et de la grenaille d'acier qui ajustent la composition au rail.</li>
+      <li><b>Étapes</b> : rails alignés avec un intervalle d'environ 25 mm ; moule réfractaire posé et étanché ; préchauffage au brûleur des abouts et du moule, pendant un temps fixé par la section ; allumage de la charge dans le creuset ; coulée par un bouchon fusible ; l'acier remplit le moule, l'alumine (le corindon) déborde dans un bac ; tranchage à chaud de l'excédent ; meulage de la table de roulement.</li>
+      <li><b>Structure et défauts</b> : solidification dirigée, gros grains colonnaires ; soufflures, inclusions d'alumine, manques de fusion si le préchauffage est insuffisant, fissures.</li>
+      <li><b>Applications</b> : rails de chemin de fer et de tramway soudés sur la voie, rails de pont roulant, crémaillères ; connexions de câbles en cuivre (prises de terre), avec de l'oxyde de cuivre.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">m</span><sub>Al</sub> = 0,322·<span class="eps">m</span><sub>Fe</sub> &nbsp;·&nbsp; <span class="sig">E</span> ≈ 16 kJ × <span class="eps">m</span><sub>Al</sub> (g)</span></div><p class="cap">Avec FeO, 2 × 27 g d'aluminium donnent 3 × 55,8 g de fer : <span class="m">54/167,5 ≈ 0,322</span>. Modèle du cours : l'acier coulé vaut environ 5,8 fois l'acier de l'intervalle, pour la collerette, les masselottes et les pertes.</p></div>
+
+  <div class="lab" id="m6">
+    <p class="lab-h">Manipulation 6 : calculer une charge</p>
+    <p class="lab-sub">Choisis le rail et l'intervalle : la charge, l'énergie et le corindon s'en déduisent.<span class="predict">🔮 Prédis d'abord : en triplant l'intervalle, que devient la masse d'aluminium ?</span></p>
+    <div class="btns" id="m6b">
+      <button class="btn on" data-m="60" data-g="25" type="button">Rail de 60 kg/m, 25 mm</button>
+      <button class="btn" data-m="50" data-g="25" type="button">Rail de 50 kg/m, 25 mm</button>
+      <button class="btn" data-m="60" data-g="75" type="button">Intervalle large, 75 mm</button>
+    </div>
+    <div class="ctrl"><label for="m6m">Masse linéique du rail <b class="mat">m<sub>ℓ</sub></b></label><input type="range" id="m6m" min="40" max="70" step="1" value="60"><output id="m6mo"></output></div>
+    <div class="ctrl"><label for="m6g">Intervalle <b class="mat">g</b></label><input type="range" id="m6g" min="15" max="80" step="1" value="25"><output id="m6go"></output></div>
+    <svg id="m6svg" role="img" aria-label="Creuset au-dessus du moule et du rail, et barres des masses de la charge : acier coulé, aluminium, oxyde de fer, corindon"></svg>
+    <div class="readout" id="m6r"></div>
+    <p class="status" id="m6msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle) : rail de 60 kg/m, intervalle de 25 mm : <span class="m">60 × 0,025 = 1,5 kg</span> d'acier dans l'intervalle ; <span class="m">5,8 × 1,5 = 8,7 kg</span> d'acier coulé ; <span class="m">0,322 × 8,7 ≈ 2,8 kg</span> d'aluminium ; <span class="m">E ≈ 2 800 × 16 kJ ≈ 45 MJ</span> ; environ 5,3 kg de corindon.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'humidité.</b> Un moule, un creuset ou une charge humides font réagir l'eau avec le métal liquide : projections violentes et soufflures. Tout doit être sec, et le personnel protégé.</div>
+  <div class="mnemo"><b>🧠 « L'aluminium vole l'oxygène du fer. »</b></div>
+  <div class="weld"><b>🔥 Longs rails soudés :</b> en atelier, les barres sont soudées par étincelage ; sur la voie, là où l'on ne peut pas amener de machine, l'aluminothermie les relie en quelques dizaines de minutes.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : d'où viennent les 16 kJ/g</summary>
+    <p>Enthalpies de formation : Al₂O₃, −1 676 kJ/mol ; FeO, −272 kJ/mol. Pour <span class="m">3 FeO + 2 Al</span> : <span class="m">ΔH = −1 676 + 3 × 272 ≈ −860 kJ</span> pour 54 g d'aluminium, soit 15,9 kJ/g. Avec Fe₂O₃ (−824 kJ/mol) : <span class="m">−1 676 + 824 ≈ −852 kJ</span>, soit 15,8 kJ/g. Le mélange atteint plus de 2 000 °C ; les additions refroidissent le bain et règlent sa composition.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>3 FeO + 2 Al → 3 Fe + Al₂O₃ ; environ 16 kJ par gramme d'aluminium.</li>
+      <li>Aligner, préchauffer, allumer, couler, trancher, meuler.</li>
+      <li>Rails sur la voie, câbles en cuivre ; tout doit être sec.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : choisir et régler des goujons et un joint vertical épais, puis assembler des métaux hétérogènes sans arc</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (mm, A, ms, m/h, kJ/mm, J, kg). Le premier exercice se vérifie dans les manipulations 1 et 2 ; le second se rejoue dans les manipulations 3 à 6.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : goujons et joint vertical épais <span class="lvtag">★ application · chapitres 1 et 2</span></h4>
+    <p>Un atelier de charpente et de chaudronnerie doit souder des goujons et un joint vertical épais. Modèles du cours.</p>
+    <p class="q"><b>a)</b> Quel procédé de goujons pour : des connecteurs de Ø 19 mm sur une semelle de poutre de 20 mm ; des goujons filetés M6 sur une tôle d'armoire peinte de 1 mm ; des goujons de Ø 10 mm, en grande cadence, sur une tôle de 1,5 mm ?</p>
+    <p class="q"><b>b)</b> Pour le connecteur de Ø 19 mm en 783 : courant, durée et tôle minimale ? Pour le Ø 10 mm en cycle court, la tôle de 1,5 mm suffit-elle ?</p>
+    <p class="q"><b>c)</b> Joint vertical de 100 mm en sous laitier, deux fils de 18 kg/h à 600 A et 40 V, jeu de 25 mm : vitesse de montée, durée pour 3 m, énergie par millimètre ? Conséquence pour l'assemblage ?</p>
+    <p class="q"><b>d)</b> L'atelier propose de n'utiliser qu'un fil pour simplifier. Avis ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Connecteurs : <b>783 avec bague</b> (gros diamètre, toutes positions). M6 sur tôle mince peinte : <b>786</b>, décharge de condensateurs avec pointe, qui ne marque presque pas le revers. Ø 10 mm en cadence : <b>784 cycle court</b>, sous gaz à ce diamètre.</p>
+      <p><b>b)</b> <span class="m">I ≈ 80 × 19 = 1 520 A</span>, <span class="m">t ≈ 40 × 19 = 760 ms</span>, tôle d'au moins <span class="m">19/4 ≈ 4,75 mm</span> : la semelle de 20 mm convient. Cycle court : <span class="m">max(0,6 ; 10/8) = 1,25 mm</span> ≤ 1,5 mm : oui.</p>
+      <p><b>c)</b> <span class="m">v = 36 000/(7,85 × 10 × 2,5) ≈ 183 cm/h ≈ 1,8 m/h</span> (0,51 mm/s) ; 3 m en <span class="m">3/1,83 ≈ 1,6 h</span> ; <span class="m">Q = 2 × 40 × 600/0,51 ≈ 94 kJ/mm</span>. Gros grains et résilience faible : une normalisation est souvent nécessaire.</p>
+      <p><b>d)</b> Un fil couvre environ 75 mm d'épaisseur dans le modèle : sur 100 mm, les bords près des patins risquent des manques de fusion. Garder deux fils, ou faire osciller le fil. La vitesse tomberait aussi de moitié (0,9 m/h) pour la même énergie par millimètre.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : assembler sans arc <span class="lvtag">★★ synthèse · chapitres 3 à 6 · manipulations 3 à 6</span></h4>
+    <p>Un bureau d'études étudie quatre assemblages difficiles. Modèles du cours.</p>
+    <p class="q"><b>a)</b> Languette d'aluminium de 40 mm² sur une barre de cuivre, par ultrasons, à 20 kHz : avec <span class="m">A = 30 μm</span> et <span class="m">F = 1 500 N</span>, puissance et temps ? Et si l'on monte l'effort à 3 000 N ?</p>
+    <p class="q"><b>b)</b> Joint de transition aluminium-acier par explosion : à <span class="m">V<sub>p</sub> = 350 m/s</span> et <span class="m">β = 10°</span>, le jet se forme-t-il ? Et à <span class="m">β = 2°</span> ?</p>
+    <p class="q"><b>c)</b> Deux pièces d'acier soudées par diffusion à 1 050 °C : combien de temps pour que la distance de diffusion atteigne 1 μm ? Que gagne-t-on à 1 100 °C ?</p>
+    <p class="q"><b>d)</b> Rail de 60 kg/m, intervalle de 25 mm, par aluminothermie : masse d'aluminium et énergie ? Pourquoi tout doit-il être sec ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Vitesse moyenne <span class="m">4 × 30·10⁻⁶ × 20 000 = 2,4 m/s</span> ; <span class="m">P ≈ 0,3 × 1 500 × 2,4 ≈ 1 080 W</span> à l'effort optimal ; énergie <span class="m">20 × 40 = 800 J</span> ; <span class="m">t ≈ 0,74 s</span>. À 3 000 N, la sonotrode bloque : dans le modèle, <span class="m">P ≈ 134 W</span> et <span class="m">t ≈ 6 s</span>, échauffement et collage. Plus d'effort n'est pas mieux.</p>
+      <p><b>b)</b> <span class="m">V<sub>c</sub> = 350/(2 × sin 5°) ≈ 2 010 m/s</span> &lt; 5 000 m/s : oui, interface ondulée. À 2° : <span class="m">350/(2 × sin 1°) ≈ 10 000 m/s</span>, plus rapide que le son : pas de jet, oxydes piégés.</p>
+      <p><b>c)</b> <span class="m">D(1 323 K) ≈ 3,1·10⁻¹⁶ m²/s</span> ; <span class="m">t = x²/D ≈ 3 260 s ≈ 54 min</span>. À 1 100 °C, <span class="m">D ≈ 7,9·10⁻¹⁶ m²/s</span>, 2,6 fois plus : <span class="m">t ≈ 21 min</span>. Monter de 50 °C fait mieux que doubler le temps, tant que T/T<sub>f</sub> reste sous 0,8 (0,76 ici).</p>
+      <p><b>d)</b> <span class="m">60 × 0,025 = 1,5 kg</span> ; <span class="m">5,8 × 1,5 = 8,7 kg</span> d'acier coulé ; <span class="m">0,322 × 8,7 ≈ 2,8 kg</span> d'aluminium ; <span class="m">E ≈ 45 MJ</span>. L'eau, au contact du métal liquide, provoque des projections violentes et des soufflures.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 5</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 4</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🧰</span><span><small>Image à retenir</small>La boîte à outils : à chaque besoin son outil ; le goujon se plante, le laitier coule, la vibration frotte, l'explosion frappe, la chaleur patiente, la réaction chimique fond</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">📌</div><h4>Goujons (78)</h4><div class="f">lever · arc · plonger</div><p>783 bague : Ø 3 à 25 mm, 0,1 à 3 s, tôle ≥ d/4 ; ISO 14555:2025.</p></div>
+    <div><div class="ic">⚡</div><h4>Décharge</h4><div class="f">785 · 786 : quelques ms</div><p>Petits diamètres, tôles minces ; 784 cycle court ≤ 100 ms.</p></div>
+    <div><div class="ic">🧱</div><h4>Sous laitier (72)</h4><div class="f">Joule · patins · une passe</div><p>Dès 25 mm ; v = ṁ/(ρ·e·g) ; Q de dizaines de kJ/mm.</p></div>
+    <div><div class="ic">🌀</div><h4>Électrogaz, arc tournant</h4><div class="f">73 · 185</div><p>Arc sous gaz entre patins ; arc mû par un champ entre deux tubes, puis forge.</p></div>
+    <div><div class="ic">🪥</div><h4>Ultrasons (41)</h4><div class="f">P ≈ μ·F·4·A·f</div><p>20 kHz, 10 à 50 μm, parallèle au joint ; Al, Cu ; effort optimal.</p></div>
+    <div><div class="ic">💥</div><h4>Explosion (441)</h4><div class="f">V<sub>c</sub> = V<sub>p</sub>/(2·sin(β/2)) &lt; c</div><p>Jet, interface ondulée ; tôles plaquées, joints de transition.</p></div>
+    <div><div class="ic">🧲</div><h4>Impulsion magnétique (442)</h4><div class="f">p = B²/(2μ₀)</div><p>50 T ≈ 1 000 MPa ; tube extérieur conducteur.</p></div>
+    <div><div class="ic">⏳</div><h4>Pression, diffusion</h4><div class="f">x ≈ √(D·t)</div><p>48 à froid ; 45 vers 0,5 à 0,8 T<sub>f</sub>, vide ; colaminage.</p></div>
+    <div><div class="ic">🧪</div><h4>Aluminothermie (71)</h4><div class="f">3 FeO + 2 Al → 3 Fe + Al₂O₃</div><p>≈ 16 kJ/g d'Al ; rails sur la voie ; tout sec.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🚋 Fun fact : des tramways d'Essen aux lignes à grande vitesse</span>Le chimiste allemand Hans Goldschmidt obtient le 13 mars 1895 le brevet impérial n° 96317 pour un procédé de fabrication de métaux par réduction de leurs oxydes avec l'aluminium. Sa première application commerciale arrive en 1899 : la compagnie des tramways d'Essen fait souder ses rails par ce procédé. Plus d'un siècle plus tard, la même réaction relie encore les longs rails soudés sur la voie (<a href="#c6">chapitre 6</a>). (Sources : Evonik, « Railroads that glide (almost) without a sound », histoire de l'entreprise ; Wikipédia, « Thermite ».)</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Arc tournant</dt><dd>Procédé 185 : arc mis en rotation par un champ magnétique entre deux tubes, suivi d'un forgeage.</dd>
+    <dt>Bague en céramique</dt><dd>Anneau posé autour du goujon, qui confine l'arc, retient le bain et moule la collerette.</dd>
+    <dt>Booster</dt><dd>Élément de la chaîne ultrasonore qui amplifie l'amplitude de vibration.</dd>
+    <dt>Colaminage</dt><dd>Laminage à chaud d'un paquet de deux métaux, qui produit des tôles plaquées.</dd>
+    <dt>Collerette</dt><dd>Bourrelet de métal solidifié autour du pied d'un goujon soudé.</dd>
+    <dt>Corindon</dt><dd>Alumine (Al₂O₃) formée par la réaction aluminothermique, qui flotte sur l'acier liquide.</dd>
+    <dt>Décharge de condensateurs</dt><dd>Source qui libère en quelques millisecondes l'énergie stockée dans des condensateurs (goujons 785 et 786, impulsion magnétique).</dd>
+    <dt>Électrogaz</dt><dd>Procédé 73 : soudage vertical entre patins de cuivre, par un arc sous gaz.</dd>
+    <dt>Enclume</dt><dd>Partie fixe qui soutient les pièces sous la sonotrode.</dd>
+    <dt>Impulsion magnétique</dt><dd>Procédé 442 : un champ très intense et bref projette un tube conducteur sur une autre pièce.</dd>
+    <dt>Jet</dt><dd>Lame de métal expulsée au point de collision en soudage par choc, qui emporte les oxydes.</dd>
+    <dt>Patin</dt><dd>Bloc de cuivre refroidi qui ferme le joint et retient le bain en sous laitier et en électrogaz.</dd>
+    <dt>Sonotrode</dt><dd>Outil vibrant, accordé à la fréquence ultrasonore, qui transmet la vibration à la pièce.</dd>
+    <dt>Soudage par diffusion</dt><dd>Procédé 45 : liaison par diffusion atomique, à chaud, sous pression modérée, sans fusion.</dd>
+    <dt>Soudage par explosion</dt><dd>Procédé 441 : une tôle projetée par un explosif frappe une autre tôle et s'y soude.</dd>
+    <dt>Soudage par pression à froid</dt><dd>Procédé 48 : liaison par forte déformation à température ambiante.</dd>
+    <dt>Sous laitier</dt><dd>Procédé 72 : soudage vertical en une passe, chauffé par effet Joule dans un laitier liquide.</dd>
+    <dt>Vitesse de collision</dt><dd>Vitesse à laquelle le point de collision avance le long de l'interface ; elle doit rester subsonique.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais décrire le cycle du soudage à l'arc des goujons (levée, arc, plongée) et le rôle de la bague céramique.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais distinguer les procédés 783, 784, 785 et 786 et leur domaine d'emploi (diamètre, durée, tôle minimale).</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais expliquer le soudage vertical sous laitier : chauffage par effet Joule dans le laitier, patins refroidis, une seule passe.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais pourquoi le sous laitier donne une énergie très élevée, des gros grains et demande souvent une normalisation.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais distinguer électrogaz et sous laitier, et décrire l'arc tournant.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais expliquer le soudage par ultrasons : vibration parallèle au joint, amplitude, effort, énergie, matériaux.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais expliquer le soudage par explosion : collision, jet, interface ondulée, fenêtre de soudage.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais expliquer le soudage par impulsion magnétique et ses conditions (pièce conductrice, pression magnétique).</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais décrire le soudage par pression à froid, le colaminage et le soudage par diffusion (température, pression, temps, vide).</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais écrire la réaction aluminothermique, décrire la soudure d'un rail et calculer une charge.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 5 : le soudage mécanisé et robotisé.</b> Mécaniser, automatiser, robotiser ; suivre le joint ; programmer et qualifier.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 4 de la série « Procédés avancés et automatisation » (sujet 1.12.2 du planning et du référentiel de l'IIW, autres procédés de soudage). Vocabulaire aligné sur l'ISO 4063:2023, l'ISO 14555:2025 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+/* Modèles du cours (ordres de grandeur pédagogiques) */
+/* M1 : soudage à l'arc des goujons ; d en mm ; I en A ; t en ms ; tôle minimale en mm ; levée et plongée en mm */
+const GOUJ={
+  g783:{n:"783, bague céramique",dmin:3,dmax:25,I:d=>clamp(80*d,300,3000),t:d=>clamp(40*d,100,3000),tmin:d=>Math.max(1,d/4),lev:2,plg:3,bague:true},
+  g784:{n:"784, cycle court",dmin:3,dmax:12,I:d=>Math.min(1500,110*d),t:d=>clamp(8*d,20,100),tmin:d=>Math.max(0.6,d/8),lev:1.5,plg:2,bague:false},
+  g786:{n:"786, amorçage par pointe",dmin:3,dmax:8,I:()=>NaN,t:()=>3,tmin:()=>NaN,lev:0,plg:1,bague:false}};
+/* phases d'un cycle (u de 0 à 1) : position du goujon z (mm, + vers le haut), courant normé i, arc, bain, collerette */
+function cycleG(k,u){const g=GOUJ[k];
+  if(k==="g786"){const z=u<0.15?0:u<0.3?0.6*(u-0.15)/0.15:u<0.72?0.6*(0.72-u)/0.42:-0.2;
+    const i=u<0.15?0:u<0.72?Math.exp(-(u-0.15)/0.18):0,arc=u>=0.15&&u<0.72;
+    const ph=u<0.15?"contact":u<0.3?"décharge":u<0.72?"arc":u<0.8?"plongée":"fin";
+    return {z:z,i:i,arc:arc,bain:u<0.15?0:arc?Math.min(1,(u-0.15)/0.45):u<0.8?1:0,col:u>=0.72?1:0,ph:ph};}
+  const ph=u<0.1?"accostage":u<0.2?"levée":u<0.72?"arc":u<0.82?"plongée":u<0.92?"solidification":"fin";
+  const z=u<0.1?0:u<0.2?g.lev*(u-0.1)/0.1:u<0.72?g.lev:u<0.82?g.lev-(g.lev+g.plg)*(u-0.72)/0.1:-g.plg;
+  const i=u<0.1?0:u<0.2?0.15:u<0.72?1:u<0.74?1-(u-0.72)/0.02:0;
+  const arc=u>=0.1&&u<0.73;
+  return {z:z,i:i,arc:arc,bain:u<0.2?0:u<0.72?(u-0.2)/0.52:u<0.92?1:0,col:u>=0.78?Math.min(1,(u-0.78)/0.06):0,ph:ph};}
+/* M2 : soudage vertical sous laitier (72) ou électrogaz (73) ; par fil : dépôt kg/h, U, I, épaisseur couverte (mm) ; jeu g (mm) */
+const VERT={esw:{n:"sous laitier (72)",g:25,dep:18,U:40,I:600,ef:75,tmin:25,tmax:300},egw:{n:"électrogaz (73)",g:18,dep:10,U:35,I:400,ef:50,tmin:10,tmax:100}};
+function vertical(k,t,nfil){const p=VERT[k],S=t*p.g/100,V=nfil*p.dep*1000/7.85,v=V/S/100,vs=v/3.6,Q=nfil*p.U*p.I/vs/1000;
+  return {S:S,v:v,vs:vs,Q:Q,couvre:nfil*p.ef>=t,h3:3/v,P:nfil*p.U*p.I/1000};}
+/* M3 : soudage par ultrasons, 20 kHz ; A en μm, F en N, surface S = 40 mm² ; puissance de frottement P = μ·F·4Af·η (η : effort optimal) */
+const USM={al:{n:"aluminium",e:20,Fo:1500},cu:{n:"cuivre",e:40,Fo:1800},ac:{n:"acier",e:120,Fo:2500}};
+function us(k,A,F){const f=20000,S=40,m=USM[k],v=4*A*1e-6*f,eta=Math.exp(-Math.pow((F/m.Fo-1)/0.6,2)),glisse=A>=10,P=glisse?0.3*F*v*eta:0,E=m.e*S;
+  return {v:v,eta:eta,P:P,E:E,t:P>0?E/P:Infinity,vmax:2*Math.PI*f*A*1e-6,acc:Math.pow(2*Math.PI*f,2)*A*1e-6,glisse:glisse};}
+/* M4 : soudage par choc ; Vp vitesse d'impact (m/s), β angle de collision (°) ; Vc = Vp/(2·sin(β/2)) ; c vitesse du son (acier ≈ 5 000 m/s) */
+function choc(Vp,b){const c=5000,Vc=Vp/(2*Math.sin(b*Math.PI/360)),bmin=2*Math.asin(Math.min(1,Vp/(2*c)))*180/Math.PI;
+  const e=Vp<200?"lent":Vc>c?"sansjet":Vp>600?"fondu":"onde";return {Vc:Vc,bmin:bmin,e:e,c:c};}
+/* M5 : soudage par diffusion ; x = √(D·t), D = D0·exp(−Q/RT) (valeurs d'autodiffusion de Callister) ; T en °C, t en s */
+const DIF={acier:{n:"acier",Tf:1538,D:T=>T>=912?[5.0e-5,284000]:[2.8e-4,251000]},cuivre:{n:"cuivre",Tf:1085,D:()=>[7.8e-5,211000]},alu:{n:"aluminium",Tf:660,D:()=>[2.3e-4,144000]}};
+function diffusion(k,T,t){const m=DIF[k],q=m.D(T),TK=T+273.15,D=q[0]*Math.exp(-q[1]/(8.314*TK));return {D:D,x:Math.sqrt(D*t)*1e6,h:TK/(m.Tf+273.15)};}
+/* M6 : aluminothermie, réaction 3 FeO + 2 Al → 3 Fe + Al2O3 ; ml masse linéique du rail (kg/m), g intervalle (mm), k coefficient de coulée (modèle 5,8) */
+function thermite(ml,g){const mj=ml*g/1000,mFe=5.8*mj,mAl=mFe*53.96/167.53,mFeO=mFe*215.53/167.53,mAlox=mFe*101.96/167.53;
+  return {mj:mj,mFe:mFe,mAl:mAl,mFeO:mFeO,mAlox:mAlox,E:mAl*16};}  /* masses en kg, E en MJ (16 kJ par gramme d'aluminium) */
+
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(",")).join(" ")},a),svg);
+/* =========================================================
+   M1 : le cycle d'un goujon
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sD=$("#m1d"),ro=$("#m1r"),msg=$("#m1msg");let k="g783",u=1;
+  function draw(){
+    const W=svgW(svg),n=W<560,g=GOUJ[k],d0=+sD.value,d=clamp(d0,g.dmin,g.dmax),c=cycleG(k,u);clear(svg);
+    $("#m1do").textContent=nf(d0,0)+NB+"mm";
+    /* coupe */
+    const cx=n?W/2:W*0.23,yP=n?150:160,sc=n?Math.min(3.4,(W-80)/34):3.4,wd=Math.max(10,d*sc),hs=86,pw=n?W-24:W*0.42;
+    lbl(svg,cx,16,{accostage:"Accostage",levée:"Levée et arc pilote",arc:"Arc : fusion",plongée:"Plongée",solidification:"Solidification",fin:"Goujon soudé",contact:"Pointe au contact",décharge:"Décharge : la pointe se vaporise"}[c.ph]||"",{"text-anchor":"middle",fs:11.5,"font-weight":"700"});
+    el("rect",{x:cx-pw/2,y:yP,width:pw,height:28,fill:mixc("var(--muted)",40),stroke:"var(--ink)"},svg);
+    if(c.bain>0){const rx=wd/2*(0.7+0.45*c.bain),ry=3+0.14*wd*c.bain;
+      el("path",{d:"M"+(cx-rx)+" "+yP+" A"+rx+" "+ry+" 0 0 0 "+(cx+rx)+" "+yP+" Z",fill:mixc("var(--gam)",60),stroke:"var(--gam)"},svg);}
+    const zp=c.z*sc*2,yb=yP-zp;
+    if(c.arc&&c.z>0.05){const a=0.3+0.5*c.i;el("path",{d:"M"+(cx-wd*0.4)+" "+yb+" L"+(cx+wd*0.4)+" "+yb+" L"+(cx+wd*0.55)+" "+yP+" L"+(cx-wd*0.55)+" "+yP+" Z",fill:mixc("var(--sig)",Math.round(100*a)),stroke:"var(--sig)"},svg);}
+    el("rect",{x:cx-wd/2,y:yb-hs,width:wd,height:hs,fill:mixc("var(--muted)",58),stroke:"var(--ink)"},svg);
+    if(k==="g786"&&c.ph==="contact")el("rect",{x:cx-2,y:yb-0.1,width:4,height:5,fill:"var(--ink)"},svg);
+    if(c.col>0)[-1,1].forEach(s=>el("path",{d:"M"+(cx+s*wd/2)+" "+yP+" L"+(cx+s*(wd/2+8*c.col))+" "+yP+" L"+(cx+s*wd/2)+" "+(yP-9*c.col)+" Z",fill:"var(--weld)",stroke:"var(--weld)"},svg));
+    if(g.bague&&u<0.92)[-1,1].forEach(s=>el("rect",{x:s<0?cx-wd/2-11:cx+wd/2+2,y:yP-20,width:9,height:20,fill:mixc("var(--ink)",45),stroke:"var(--ink)"},svg));
+    if(c.ph==="levée"||c.ph==="décharge")arrow(svg,cx+wd/2+22,yP-30,cx+wd/2+22,yP-62,"var(--frc)",2,7);
+    if(c.ph==="plongée")arrow(svg,cx+wd/2+22,yP-62,cx+wd/2+22,yP-30,"var(--frc)",2,7);
+    if(g.bague&&u<0.92){const t=lbl(svg,cx-wd/2-14,yP-24,"bague",{"text-anchor":"end",fs:10,fill:"var(--muted)"});fitText(t,2,W-2);}
+    /* enregistrement */
+    const T=k==="g786"?3/0.57:g.t(d)/0.52,X0=n?44:W*0.5,X1=W-14,Y0=n?yP+54:34,Ih=k==="g786"?1:g.I(d);
+    const A1=axes(svg,X0,X1,Y0,Y0+58,0,T,0,Ih*1.1,"",k==="g786"?"courant (pic)":"courant (A)",niceStep(T,4),k==="g786"?0.5:niceStep(Ih,2),v=>nf(v,T<20?1:0),v=>k==="g786"?"":nf(v,0));
+    const zmin=-g.plg-0.5,zmax=Math.max(g.lev,0.6)+0.5,Y2=Y0+112;
+    const A2=axes(svg,X0,X1,Y2,Y2+62,0,T,zmin,zmax,"temps (ms)","position du goujon (mm)",niceStep(T,4),1,v=>nf(v,T<20?1:0));
+    let p1="",p2="";for(let q=0;q<=1.0001;q+=0.005){const cc=cycleG(k,q),tt=q*T;p1+=(p1?"L":"M")+A1.X(tt).toFixed(1)+" "+A1.Y(cc.i*Ih).toFixed(1)+" ";p2+=(p2?"L":"M")+A2.X(tt).toFixed(1)+" "+A2.Y(cc.z).toFixed(1)+" ";}
+    el("path",{d:p1,fill:"none",stroke:"var(--sig)","stroke-width":2.2},svg);el("path",{d:p2,fill:"none",stroke:"var(--frc)","stroke-width":2.2},svg);
+    el("line",{x1:A2.X(0),y1:A2.Y(0),x2:X1,y2:A2.Y(0),stroke:"var(--muted)","stroke-dasharray":"3 3"},svg);
+    if(u<1)[A1,A2].forEach((A,i)=>el("line",{x1:A.X(u*T),y1:i?Y2:Y0,x2:A.X(u*T),y2:i?Y2+62:Y0+58,stroke:"var(--ink)","stroke-dasharray":"3 2"},svg));
+    setVB(svg,W,Math.max(Y2+62+36,yP+40));
+    if(k==="g786")ro.innerHTML=fr("<span>décharge ≈ <b class='eps'>3 ms</b></span><span>Ø jusqu'à 8 mm environ</span><span>tôles minces</span><span>phase : "+c.ph+"</span>");
+    else ro.innerHTML=fr("<span>I ≈ <b class='eps'>"+nf(g.I(d),0)+" A</b></span><span>t ≈ <b class='eps'>"+nf(g.t(d),0)+" ms</b></span><span>tôle ≥ "+nf(g.tmin(d),2)+" mm</span><span>phase : "+c.ph+"</span>");
+    const M={accostage:"Le goujon et sa bague sont posés contre la tôle ; le pistolet est prêt.",levée:"Le goujon se soulève de quelques millimètres et un arc pilote s'amorce, puis l'arc principal.",arc:"L'arc fond la face du goujon et une flaque de tôle ; la bague confine l'arc.",plongée:"Le temps est écoulé : le goujon replonge dans le bain, le courant est coupé, le métal liquide est chassé sur le pourtour.",solidification:"Le bain se fige en collerette autour du pied du goujon.",fin:k==="g783"?"La bague est cassée : la collerette régulière et complète signe une bonne soudure.":"Goujon soudé, collerette formée.",contact:"La petite pointe du goujon touche la tôle ; les condensateurs sont chargés.",décharge:"La décharge vaporise la pointe : un arc s'amorce dans le jeu ainsi créé."};
+    let m=M[c.ph]||"";if(k==="g786"&&c.ph==="arc")m="Pendant les quelques millisecondes de l'arc, un ressort pousse le goujon vers la tôle.";
+    if(d0>g.dmax)m+=" Attention : Ø "+d0+" mm dépasse le domaine du procédé ("+g.dmax+" mm au plus) ; calcul fait pour "+g.dmax+" mm.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> lever, faire l'arc, plonger ; la bague moule la collerette.";
+  }
+  player("m1pl",{get:()=>u,set:v=>{u=v;draw();},dur:6000,steps:10});
+  $$("#m1b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m1b",b);sD.value=clamp(+sD.value,GOUJ[k].dmin,GOUJ[k].dmax);u=1;draw();}));
+  sD.addEventListener("input",()=>{u=1;draw();});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : un joint vertical en une passe
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sE=$("#m2e"),sN=$("#m2n"),ro=$("#m2r"),msg=$("#m2msg");let k="esw";
+  function draw(){
+    const W=svgW(svg),n=W<560,e=+sE.value,nfil=+sN.value,p=VERT[k],r=vertical(k,e,nfil);clear(svg);
+    $("#m2eo").textContent=nf(e,0)+NB+"mm";$("#m2no").textContent=nfil;
+    const wl=n?W-20:W*0.5,x0=(n?10:14)+18,sc=(wl-50)/Math.max(e,100),xa=x0,xb=x0+e*sc,top=30,hS=26,hB=16,bot=200;
+    {const t=lbl(svg,(xa+xb)/2,16,"Coupe dans le plan du joint",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});fitText(t,2,W-2);}
+    [xa-16,xb].forEach(x=>el("rect",{x:x,y:top+20,width:16,height:120,fill:mixc("var(--weld)",55),stroke:"var(--weld)"},svg));
+    const yS=top+46,yB=yS+hS;
+    el("rect",{x:xa,y:yS,width:xb-xa,height:hS,fill:mixc(k==="esw"?"var(--sig)":"var(--muted)",k==="esw"?35:15),stroke:"none"},svg);
+    el("rect",{x:xa,y:yB,width:xb-xa,height:hB,fill:mixc("var(--gam)",60),stroke:"none"},svg);
+    el("rect",{x:xa,y:yB+hB,width:xb-xa,height:bot-yB-hB,fill:mixc("var(--weld)",28),stroke:"none"},svg);
+    for(let x=xa+8;x<xb-4;x+=12){const mid=(xa+xb)/2,dx=(mid-x)*0.25;el("line",{x1:x,y1:bot,x2:x+dx,y2:yB+hB+2,stroke:"var(--weld)","stroke-width":0.8},svg);}
+    el("line",{x1:xa,y1:yB+hB+60,x2:xa,y2:bot,stroke:"var(--ink)"},svg);el("line",{x1:xb,y1:yB+hB+60,x2:xb,y2:bot,stroke:"var(--ink)"},svg);
+    for(let i=0;i<nfil;i++){const x=xa+(i+0.5)*(xb-xa)/nfil;el("line",{x1:x,y1:top,x2:x,y2:yS+hS*0.6,stroke:"var(--ink)","stroke-width":2},svg);
+      if(k==="egw")el("path",{d:"M"+(x-5)+" "+(yS+hS*0.6)+" L"+(x+5)+" "+(yS+hS*0.6)+" L"+x+" "+(yB+2)+" Z",fill:"var(--sig)"},svg);}
+    arrow(svg,xb+30,bot-20,xb+30,yS,"var(--frc)",2,7);
+    {const t=lbl(svg,xa+4,yS+hS/2+4,k==="esw"?"laitier":"gaz, arc",{fs:10,fill:k==="esw"?"var(--sig)":"var(--muted)"});halo(t,svg);}
+    {const t=lbl(svg,xa+4,yB+hB/2+4,"bain",{fs:10,fill:"var(--gam)"});halo(t,svg);}
+    {const t=lbl(svg,xa+4,bot-8,"soudure, grains colonnaires",{fs:10,fill:"var(--weld)"});fitSize(t,xb-xa-6,7);halo(t,svg);}
+    {const t=lbl(svg,(xa+xb)/2,bot+16,"épaisseur "+e+" mm entre deux patins de cuivre",{"text-anchor":"middle",fs:10});fitSize(t,wl,7);fitText(t,2,W-2);}
+    /* énergie comparée */
+    const bx0=n?60:W*0.58+40,bx1=W-16,by=n?bot+50:60,qmax=Math.max(20,r.Q*1.15),bw=v=>(bx1-bx0)*Math.min(v,qmax)/qmax;
+    lbl(svg,n?10:W*0.58,by-14,"Énergie par mm de joint (kJ/mm)",{fs:10.5,"font-weight":"700"});
+    [[p.n,r.Q,"var(--eps)"],["arc sous flux, une passe",3,"var(--muted)"]].forEach((q,i)=>{const y=by+i*44;
+      el("rect",{x:bx0,y:y,width:Math.max(1,bw(q[1])),height:18,fill:q[2]},svg);
+      const t=lbl(svg,bx0,y+32,q[0]+" : "+nf(q[1],q[1]<10?0:0)+" kJ/mm",{fs:10.5,fill:q[2],"font-weight":"700"});fitSize(t,bx1-bx0+(n?50:40),7);});
+    setVB(svg,W,n?by+100:Math.max(bot+28,by+110));
+    ro.innerHTML=fr("<span>montée <b class='eps'>"+nf(r.v,2)+" m/h</b></span><span>Q ≈ <b class='eps'>"+nf(r.Q,0)+" kJ/mm</b></span><span>3 m en "+nf(r.h3,1)+" h</span><span>puissance "+nf(r.P,0)+" kW</span>");
+    let m;
+    if(e<p.tmin)m="Épaisseur trop faible pour ce procédé ("+(k==="esw"?"dès 25 mm en sous laitier":"dès 10 mm environ")+") : l'arc en quelques passes convient mieux.";
+    else if(e>p.tmax)m="Au-delà d'environ 100 mm, l'électrogaz cède la place au sous laitier, avec plusieurs fils.";
+    else if(!r.couvre)m="Un fil couvre environ "+p.ef+" mm d'épaisseur dans le modèle : avec "+nfil+" fil"+(nfil>1?"s":"")+" pour "+e+" mm, les bords près des patins risquent des manques de fusion. Ajoute un fil ou fais osciller.";
+    else m="Une seule passe, montée à "+nf(r.v,2)+" m/h ; mais "+nf(r.Q,0)+" kJ/mm, environ "+nf(r.Q/3,0)+" fois une passe d'arc sous flux : refroidissement très lent, gros grains"+(k==="esw"?", normalisation souvent nécessaire.":", énergie pourtant moindre qu'en sous laitier.");
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> une passe, mais une énergie énorme, qui croît avec l'épaisseur.";
+  }
+  $$("#m2b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m2b",b);if(k==="egw"&&+sE.value>100){sE.value=40;sN.value=1;}draw();}));
+  [sE,sN].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : régler une soudure par ultrasons
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sA=$("#m3a"),sF=$("#m3f"),ro=$("#m3r"),msg=$("#m3msg");let k="al";
+  function draw(){
+    const W=svgW(svg),n=W<560,A=+sA.value,F=+sF.value,m=USM[k],r=us(k,A,F);clear(svg);
+    $("#m3ao").textContent=nf(A,0)+NB+"μm";$("#m3fo").textContent=nf(F,0)+NB+"N";
+    /* chaîne acoustique */
+    const cx=n?W/2:W*0.2,y0=22;
+    el("rect",{x:cx-34,y:y0,width:68,height:30,fill:mixc("var(--muted)",30),stroke:"var(--ink)"},svg);
+    lbl(svg,cx,y0+19,"convertisseur",{"text-anchor":"middle",fs:9.5});
+    el("rect",{x:cx-22,y:y0+32,width:44,height:26,fill:mixc("var(--muted)",18),stroke:"var(--ink)"},svg);
+    lbl(svg,cx,y0+49,"booster",{"text-anchor":"middle",fs:9.5});
+    el("path",{d:"M"+(cx-26)+" "+(y0+60)+" L"+(cx+26)+" "+(y0+60)+" L"+(cx+12)+" "+(y0+120)+" L"+(cx-12)+" "+(y0+120)+" Z",fill:mixc("var(--weld)",55),stroke:"var(--weld)"},svg);
+    lbl(svg,cx+30,y0+92,"sonotrode",{fs:9.5,fill:"var(--weld)"});
+    el("rect",{x:cx-60,y:y0+121,width:120,height:5,fill:mixc("var(--eps)",35),stroke:"var(--ink)","stroke-width":0.7},svg);
+    el("rect",{x:cx-60,y:y0+126,width:120,height:6,fill:mixc("var(--weld)",35),stroke:"var(--ink)","stroke-width":0.7},svg);
+    el("rect",{x:cx-50,y:y0+132,width:100,height:26,fill:mixc("var(--ink)",30),stroke:"var(--ink)"},svg);
+    lbl(svg,cx,y0+150,"enclume",{"text-anchor":"middle",fs:9.5,fill:"var(--card)"});
+    const aw=Math.max(6,A*0.5);arrow(svg,cx,y0+112,cx-12-aw,y0+112,"var(--frc)",2,6);arrow(svg,cx,y0+112,cx+12+aw,y0+112,"var(--frc)",2,6);
+    arrow(svg,cx-48,y0-4+Math.max(0,30-F/150),cx-48,y0+56,"var(--frc)",1.5+F/1500,7);
+    {const t=lbl(svg,cx-54,y0+30,"F",{"text-anchor":"end",fs:11,fill:"var(--frc)","font-weight":"700"});fitText(t,2,W-2);}
+    /* temps de soudage en fonction de l'effort, échelle logarithmique */
+    const gx0=n?46:W*0.44,gx1=W-14,gy0=n?y0+186:26,gy1=gy0+(n?140:150),lt=v=>gy1-(gy1-gy0)*(Math.log10(clamp(v,0.1,20))+1)/Math.log10(200);
+    const GX=v=>gx0+(gx1-gx0)*(v-200)/3800;
+    el("line",{x1:gx0,y1:gy1,x2:gx1,y2:gy1,class:"axis"},svg);el("line",{x1:gx0,y1:gy0-4,x2:gx0,y2:gy1,class:"axis"},svg);
+    [0.1,0.3,1,3,10].forEach(v=>{el("line",{x1:gx0,y1:lt(v),x2:gx1,y2:lt(v),class:"gridbg"},svg);lbl(svg,gx0-5,lt(v)+4,nf(v,v<1?1:0),{"text-anchor":"end",fs:10});});
+    for(let v=500;v<=4000;v+=500){el("line",{x1:GX(v),y1:gy1,x2:GX(v),y2:gy1+4,class:"tick"},svg);if(v%1000===0)lbl(svg,GX(v),gy1+16,nf(v,0),{"text-anchor":v===4000?"end":"middle",fs:10});}
+    lbl(svg,gx0+4,gy0-10,"temps de soudage (s)",{fs:10});lbl(svg,gx1,gy1+30,"effort F (N)",{"text-anchor":"end",fs:10});
+    el("line",{x1:gx0,y1:lt(1),x2:gx1,y2:lt(1),stroke:"var(--tau)","stroke-dasharray":"5 3"},svg);
+    {const t=lbl(svg,gx1-2,lt(1)-4,"au-delà : échauffement, collage",{"text-anchor":"end",fs:9.5,fill:"var(--tau)"});halo(t,svg);}
+    if(r.glisse){let d="";for(let v=200;v<=4000;v+=25){const q=us(k,A,v);d+=(d?"L":"M")+GX(v).toFixed(1)+" "+lt(q.t).toFixed(1)+" ";}el("path",{d:d,fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
+      el("circle",{cx:GX(F),cy:lt(r.t),r:6,fill:r.t<=1?"var(--gam)":"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);}
+    else{const t=lbl(svg,(gx0+gx1)/2,(gy0+gy1)/2,"pas de glissement : pas de soudure",{"text-anchor":"middle",fs:11,fill:"var(--tau)","font-weight":"700"});fitSize(t,gx1-gx0-8,7);}
+    setVB(svg,W,n?gy1+38:Math.max(gy1+38,y0+166));
+    ro.innerHTML=fr("<span>glissement moyen "+nf(r.v,2)+" m/s</span><span>P ≈ <b class='eps'>"+nf(r.P,0)+" W</b></span><span>E = "+nf(r.E,0)+" J</span><span>t ≈ <b class='eps'>"+(isFinite(r.t)?nf(r.t,2)+" s":"∞")+"</b></span>");
+    let s;
+    if(!r.glisse)s="Amplitude trop faible : les surfaces se déforment élastiquement sans glisser l'une sur l'autre ; rien ne frotte, rien ne soude.";
+    else if(r.t>1.5&&F<m.Fo)s="Effort trop faible : la sonotrode glisse sur la pièce au lieu de l'entraîner ; peu de puissance passe dans le joint ("+nf(r.t,1)+" s).";
+    else if(r.t>1.5&&F>m.Fo&&k!=="ac")s="Effort trop fort : les pièces se bloquent, l'amplitude s'effondre ; le temps s'allonge ("+nf(r.t,1)+" s), la sonotrode chauffe et colle.";
+    else if(k==="ac"&&r.t>1)s="Acier : il faut beaucoup plus d'énergie par mm² que l'aluminium ; même au meilleur effort, "+nf(r.t,1)+" s. Le procédé convient mal aux métaux durs.";
+    else s=m.n[0].toUpperCase()+m.n.slice(1)+" : soudure en "+nf(r.t,2)+" s, près de l'effort optimal ("+nf(m.Fo,0)+" N dans le modèle)."+(A>50?" Amplitude forte : la feuille risque d'être marquée ou fissurée.":"");
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> il faut glisser assez (amplitude) et presser juste (effort optimal).";
+  }
+  $$("#m3b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m3b",b);sF.value=USM[k].Fo;draw();}));
+  [sA,sF].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : la fenêtre de soudage par choc
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sV=$("#m4v"),sB=$("#m4a"),ro=$("#m4r"),msg=$("#m4msg");
+  const COL={lent:mixc("var(--muted)",28),sansjet:mixc("var(--tau)",30),fondu:mixc("var(--sig)",30),onde:mixc("var(--gam)",50)};
+  const NOM={lent:"pas de liaison (trop lent)",sansjet:"pas de jet (collision supersonique)",fondu:"poches fondues (trop rapide)",onde:"liaison ondulée"};
+  function draw(){
+    const W=svgW(svg),n=W<560,V=+sV.value,b=+sB.value,r=choc(V,b);clear(svg);
+    $("#m4vo").textContent=nf(V,0)+NB+"m/s";$("#m4ao").textContent=nf(b,0)+"°";
+    setOn("#m4b",$$("#m4b .btn").find(q=>+q.dataset.v===V&&+q.dataset.b===b)||null);
+    const x0=n?48:56,x1=n?W-16:W*0.6,y0=26,y1=n?200:230;
+    const A=axes(svg,x0,x1,y0,y1,1,30,50,1000,"angle de collision β (°)","vitesse d'impact Vp (m/s)",5,200);
+    const nx=40,ny=36;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const bb=1+(i+0.5)*29/nx,vv=50+(j+0.5)*950/ny,e=choc(vv,bb).e;
+      el("rect",{x:A.X(1+i*29/nx),y:A.Y(50+(j+1)*950/ny),width:(x1-x0)/nx+0.5,height:(y1-y0)/ny+0.5,fill:COL[e],stroke:"none"},svg);}
+    el("circle",{cx:A.X(b),cy:A.Y(V),r:6.5,fill:"var(--ink)",stroke:"var(--card)","stroke-width":2},svg);
+    /* interface */
+    const ix0=n?20:x1+30,ix1=W-14,iy=n?y1+80:110,wI=ix1-ix0;
+    lbl(svg,(ix0+ix1)/2,iy-50,"Coupe de l'interface",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});
+    el("rect",{x:ix0,y:iy-34,width:wI,height:34,fill:mixc("var(--eps)",22),stroke:"var(--ink)"},svg);
+    el("rect",{x:ix0,y:iy,width:wI,height:34,fill:mixc("var(--muted)",35),stroke:"var(--ink)"},svg);
+    if(r.e==="lent"){el("line",{x1:ix0,y1:iy,x2:ix1,y2:iy,stroke:"var(--card)","stroke-width":3},svg);}
+    else if(r.e==="sansjet"){el("line",{x1:ix0,y1:iy,x2:ix1,y2:iy,stroke:"var(--ink)"},svg);for(let x=ix0+6;x<ix1;x+=11)el("circle",{cx:x,cy:iy,r:2,fill:"var(--tau)"},svg);}
+    else{const amp=r.e==="fondu"?7:2+6*clamp((V-200)/400,0,1)*clamp(b/12,0.3,1),per=Math.max(10,wI/9);let d="";
+      for(let x=0;x<=wI;x+=2)d+=(d?"L":"M")+(ix0+x).toFixed(1)+" "+(iy+amp*Math.sin(2*Math.PI*x/per)).toFixed(1)+" ";
+      el("path",{d:d,fill:"none",stroke:"var(--ink)","stroke-width":1.4},svg);
+      if(r.e==="fondu")for(let x=per*0.25;x<wI;x+=per)el("ellipse",{cx:ix0+x,cy:iy-amp*0.6,rx:4,ry:3,fill:mixc("var(--sig)",70),stroke:"var(--sig)"},svg);}
+    {const t=lbl(svg,(ix0+ix1)/2,iy+52,NOM[r.e],{"text-anchor":"middle",fs:11,"font-weight":"700",fill:r.e==="onde"?"var(--gam)":r.e==="fondu"?"var(--sig)":"var(--tau)"});fitSize(t,wI+20,7);}
+    lbl(svg,ix0+4,iy-22,"tôle projetée",{fs:9.5});lbl(svg,ix0+4,iy+22,"tôle de base",{fs:9.5});
+    setVB(svg,W,Math.max(y1+38,iy+60));
+    ro.innerHTML=fr("<span>V<sub>c</sub> ≈ <b class='eps'>"+nf(r.Vc,0)+" m/s</b></span><span>son : "+nf(r.c,0)+" m/s</span><span>β mini ≈ "+nf(r.bmin,1)+"°</span><span>"+NOM[r.e]+"</span>");
+    const M={lent:"Impact trop lent : la pression ne suffit pas à faire couler les surfaces ; pas de jet, pas de liaison.",
+      sansjet:"Le point de collision avance à "+nf(r.Vc,0)+" m/s, plus vite que le son : le jet ne peut pas se former, les oxydes restent piégés. Il faut un angle d'au moins "+nf(r.bmin,1)+"°.",
+      fondu:"Impact trop violent : l'énergie dissipée fond localement l'interface ; poches fondues et intermétalliques fragiles.",
+      onde:"Dans la fenêtre : jet devant le point de collision, liaison métallique ondulée, sans fusion continue."};
+    msg.innerHTML=fr(M[r.e])+"<br><b>À retenir :</b> assez vite pour souder, pas trop pour ne pas fondre, et un point de collision subsonique.";
+  }
+  $$("#m4b .btn").forEach(b=>b.addEventListener("click",()=>{sV.value=b.dataset.v;sB.value=b.dataset.b;draw();}));
+  [sV,sB].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le temps de la diffusion
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sT=$("#m5t"),sD=$("#m5d"),ro=$("#m5r"),msg=$("#m5msg");let k="acier";
+  const PL={acier:[600,1300,1050],cuivre:[400,1050,800],alu:[250,640,500]};
+  const fmtMin=mn=>mn<60?nf(mn,0)+" min":nf(mn/60,mn<600?1:0)+" h";
+  function draw(){
+    const W=svgW(svg),n=W<560,T=+sT.value,lm=+sD.value,mn=Math.pow(10,lm),r=diffusion(k,T,mn*60);clear(svg);
+    $("#m5to").textContent=nf(T,0)+NB+"°C";$("#m5do").textContent=fmtMin(mn);
+    const x0=n?46:54,x1=n?W-14:W*0.6,y0=26,y1=n?190:220,LY=v=>y1-(y1-y0)*(Math.log10(clamp(v,0.01,100))+2)/4,LX=v=>x0+(x1-x0)*v/3.16;
+    el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+    [0.01,0.1,1,10,100].forEach(v=>{el("line",{x1:x0,y1:LY(v),x2:x1,y2:LY(v),class:"gridbg"},svg);lbl(svg,x0-5,LY(v)+4,nf(v,v<1?2:0),{"text-anchor":"end",fs:10});});
+    [[0,"1 min"],[1,"10 min"],[Math.log10(60),"1 h"],[Math.log10(600),"10 h"]].forEach(q=>{el("line",{x1:LX(q[0]),y1:y1,x2:LX(q[0]),y2:y1+4,class:"tick"},svg);lbl(svg,LX(q[0]),y1+16,q[1],{"text-anchor":"middle",fs:10});});
+    lbl(svg,x0+4,y0-10,"distance de diffusion x (μm)",{fs:10});lbl(svg,x1,y1+30,"durée (échelle log)",{"text-anchor":"end",fs:10});
+    el("line",{x1:x0,y1:LY(1),x2:x1,y2:LY(1),stroke:"var(--mat)","stroke-dasharray":"5 3","stroke-width":1.6},svg);
+    {const t=lbl(svg,x0+4,LY(1)-4,"taille des aspérités ≈ 1 μm",{fs:9.5,fill:"var(--mat)"});halo(t,svg);}
+    let d="";for(let v=0;v<=3.16;v+=0.04){const q=diffusion(k,T,Math.pow(10,v)*60);d+=(d?"L":"M")+LX(v).toFixed(1)+" "+LY(q.x).toFixed(1)+" ";}
+    el("path",{d:d,fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
+    el("circle",{cx:LX(lm),cy:LY(r.x),r:6,fill:r.x>=1?"var(--gam)":"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);
+    /* interface */
+    const ix0=n?20:x1+30,ix1=W-14,iy=n?y1+84:100,wI=ix1-ix0,f=clamp(1-r.x,0,1);
+    lbl(svg,(ix0+ix1)/2,iy-44,"Interface",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});
+    el("rect",{x:ix0,y:iy-30,width:wI,height:60,fill:mixc("var(--muted)",32),stroke:"var(--ink)"},svg);
+    if(f>0.02){el("line",{x1:ix0,y1:iy,x2:ix1,y2:iy,stroke:"var(--ink)","stroke-width":0.8},svg);for(let x=ix0+8;x<ix1-4;x+=16)el("ellipse",{cx:x,cy:iy,rx:6*f+0.5,ry:3*f+0.3,fill:"var(--card)",stroke:"var(--tau)"},svg);}
+    else{for(let x=ix0+14;x<ix1;x+=26)el("line",{x1:x,y1:iy-30,x2:x+8,y2:iy+30,stroke:"var(--ink)","stroke-width":0.8},svg);}
+    {const t=lbl(svg,(ix0+ix1)/2,iy+48,f>0.02?"cavités : "+nf(100*f,0)+" % de leur taille":"interface effacée, grains continus",{"text-anchor":"middle",fs:10.5,"font-weight":"700",fill:f>0.02?"var(--tau)":"var(--gam)"});fitSize(t,wI+20,7);}
+    setVB(svg,W,Math.max(y1+38,iy+60));
+    ro.innerHTML=fr("<span>D ≈ "+sci(r.D,1)+" m²/s</span><span>x ≈ <b class='eps'>"+nf(r.x,r.x<1?2:1)+" μm</b></span><span>T/T<sub>f</sub> = "+nf(r.h,2)+"</span><span>durée "+fmtMin(mn)+"</span>");
+    let m;
+    if(r.h<0.5)m="Trop froid (T/T_f = "+nf(r.h,2)+") : la diffusion est si lente que même de longues heures n'effacent pas l'interface.";
+    else if(r.h>0.8)m="Trop chaud (T/T_f = "+nf(r.h,2)+") : la diffusion est rapide, mais les grains grossissent et les pièces fluent sous la pression.";
+    else if(r.x<1)m="Les atomes n'ont parcouru que "+nf(r.x,2)+" μm : les cavités ne sont pas encore refermées. Allonge la durée ou monte un peu en température.";
+    else m="Les atomes ont parcouru "+nf(r.x,1)+" μm, plus que la taille des aspérités : l'interface s'efface, la liaison est faite.";
+    if(k==="alu")m+=" Pour l'aluminium, le film d'alumine bloque la diffusion : décapage sous vide ou couche intermédiaire.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> x ≈ √(D·t), et D grimpe très vite avec la température.";
+  }
+  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m5b",b);const p=PL[k];sT.min=p[0];sT.max=p[1];sT.value=p[2];draw();}));
+  [sT,sD].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M6 : calculer une charge aluminothermique
+   ========================================================= */
+(function(){
+  const svg=$("#m6svg");if(!svg)return;
+  const sM=$("#m6m"),sG=$("#m6g"),ro=$("#m6r"),msg=$("#m6msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,ml=+sM.value,g=+sG.value,r=thermite(ml,g);clear(svg);
+    $("#m6mo").textContent=nf(ml,0)+NB+"kg/m";$("#m6go").textContent=nf(g,0)+NB+"mm";
+    setOn("#m6b",$$("#m6b .btn").find(q=>+q.dataset.m===ml&&+q.dataset.g===g)||null);
+    /* creuset, moule, rails */
+    const cx=n?W/2:W*0.22,yC=20,gw=g*0.9,yR=150;
+    const fill=clamp(r.mFe/30,0.15,1);
+    el("path",{d:"M"+(cx-46)+" "+yC+" L"+(cx+46)+" "+yC+" L"+(cx+16)+" "+(yC+70)+" L"+(cx-16)+" "+(yC+70)+" Z",fill:mixc("var(--muted)",25),stroke:"var(--ink)"},svg);
+    const yf=yC+70-70*fill,hw=16+30*fill;
+    el("path",{d:"M"+(cx-hw)+" "+yf+" L"+(cx+hw)+" "+yf+" L"+(cx+16)+" "+(yC+70)+" L"+(cx-16)+" "+(yC+70)+" Z",fill:mixc("var(--sig)",45),stroke:"none"},svg);
+    lbl(svg,cx+52,yC+20,"creuset",{fs:10,fill:"var(--muted)"});
+    el("line",{x1:cx,y1:yC+70,x2:cx,y2:yR-44,stroke:"var(--gam)","stroke-width":3,"stroke-dasharray":"4 3"},svg);
+    const rw=n?(W-40)/2:W*0.2;
+    [-1,1].forEach(s=>{const xa=s<0?cx-gw/2-rw:cx+gw/2;el("rect",{x:xa,y:yR-36,width:rw,height:12,fill:mixc("var(--muted)",50),stroke:"var(--ink)"},svg);
+      el("rect",{x:xa,y:yR-24,width:rw,height:40,fill:mixc("var(--muted)",28),stroke:"var(--ink)"},svg);
+      el("rect",{x:xa,y:yR+16,width:rw,height:12,fill:mixc("var(--muted)",50),stroke:"var(--ink)"},svg);});
+    el("rect",{x:cx-gw/2-12,y:yR-46,width:gw+24,height:84,fill:"none",stroke:"var(--weld)","stroke-width":2,"stroke-dasharray":"5 3"},svg);
+    el("rect",{x:cx-gw/2,y:yR-36,width:gw,height:64,fill:mixc("var(--gam)",55),stroke:"var(--gam)"},svg);
+    {const t=lbl(svg,cx,yR+52,"rail, intervalle "+g+" mm, moule",{"text-anchor":"middle",fs:10});fitSize(t,n?W-10:W*0.42,7);}
+    /* masses */
+    const bx0=n?110:W*0.5+100,bx1=W-16,by=n?yR+78:30,mx=Math.max(10,r.mFeO*1.4),bw=v=>(bx1-bx0)*v/mx;
+    lbl(svg,n?10:W*0.5,by-12,"Masses de la charge (kg)",{fs:10.5,"font-weight":"700"});
+    [["acier coulé",r.mFe,"var(--gam)"],["oxyde de fer",r.mFeO,"var(--muted)"],["aluminium",r.mAl,"var(--eps)"],["corindon",r.mAlox,"var(--weld)"]].forEach((q,i)=>{const y=by+i*30;
+      {const t=lbl(svg,bx0-8,y+13,q[0],{"text-anchor":"end",fs:10.5});fitSize(t,(n?100:96),7);}
+      el("rect",{x:bx0,y:y,width:Math.max(1,bw(q[1])),height:18,fill:q[2]},svg);
+      const t=lbl(svg,bx0+bw(q[1])+5,y+13,nf(q[1],1)+" kg",{fs:10.5,"font-weight":"700"});fitText(t,bx0,bx1);});
+    setVB(svg,W,n?by+4*30+8:Math.max(yR+62,by+4*30+8));
+    ro.innerHTML=fr("<span>acier de l'intervalle "+nf(r.mj,2)+" kg</span><span>acier coulé "+nf(r.mFe,1)+" kg</span><span>aluminium <b class='eps'>"+nf(r.mAl,2)+" kg</b></span><span>E ≈ <b class='sig'>"+nf(r.E,0)+" MJ</b></span>");
+    let m="L'intervalle contient "+nf(r.mj,2)+" kg d'acier ; il en faut environ 5,8 fois plus dans le creuset pour la collerette, les masselottes et les pertes, soit "+nf(r.mFe,1)+" kg. L'aluminium nécessaire, "+nf(r.mAl,2)+" kg, libère environ "+nf(r.E,0)+" MJ.";
+    if(g>50)m+=" Intervalle large : réservé aux réparations (remplacement d'un défaut), avec une charge et des moules spéciaux.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> la charge suit la masse d'acier à couler : m<sub>Al</sub> ≈ 0,32·m<sub>Fe</sub>.";
+  }
+  $$("#m6b .btn").forEach(b=>b.addEventListener("click",()=>{sM.value=b.dataset.m;sG.value=b.dataset.g;draw();}));
+  [sM,sG].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Dans l'ISO 4063, le soudage à l'arc des goujons avec bague en céramique porte le numéro :",o:["783","786","185","72"],c:0,e:"783 : arc, fusion et forgeage, avec bague en céramique ou gaz ; 784 cycle court ; 785 et 786 décharge de condensateurs."},
+    {q:"Le rôle de la bague en céramique d'un goujon :",o:["apporter du métal","isoler électriquement le goujon","concentrer l'arc, retenir le bain et mouler la collerette","refroidir le goujon"],c:2,e:"Elle confine l'arc, protège l'opérateur, retient le métal liquide et forme une collerette régulière, en toutes positions."},
+    {q:"Le soudage de goujons par décharge de condensateurs dure environ :",o:["quelques millisecondes","une seconde","dix secondes","une minute"],c:0,e:"Quelques millisecondes : chaleur très localisée, tôles minces à peine marquées au revers."},
+    {q:"En soudage vertical sous laitier, la chaleur vient surtout :",o:["de l'effet Joule dans le laitier liquide","d'un arc entre le fil et la pièce","d'une flamme","d'un faisceau laser"],c:0,e:"L'arc ne sert qu'au départ ; ensuite le laitier, conducteur, est chauffé par le courant qui le traverse."},
+    {q:"Conséquence typique d'un joint sous laitier :",o:["grains fins et résilience élevée","grains grossiers, faible résilience, normalisation souvent nécessaire","fissuration à froid systématique","forte déformation angulaire"],c:1,e:"Énergie de plusieurs dizaines de kJ/mm, refroidissement très lent : gros grains ; mais peu de déformation et très peu de risque de fissuration à froid."},
+    {q:"L'électrogaz (73) se distingue du sous laitier par :",o:["l'absence de patins","une position à plat","un fil en tungstène","un arc sous gaz qui fond le métal"],c:3,e:"Même coffrage vertical à patins de cuivre, mais l'énergie vient d'un arc sous gaz ou sous fil fourré."},
+    {q:"Dans le soudage à l'arc tournant (185), l'arc :",o:["tourne avec la pièce sur un tour","est remplacé par une flamme","fond un fil d'apport","est mis en rotation par un champ magnétique, puis les tubes sont forgés"],c:3,e:"Force de Laplace sur l'arc dans un champ radial : chauffe uniforme des bords, puis refoulement, sans rotation de pièce."},
+    {q:"En soudage des métaux par ultrasons, la vibration est :",o:["perpendiculaire au joint, comme pour les plastiques","de quelques millimètres","parallèle au joint, de quelques dizaines de micromètres","à 50 Hz"],c:2,e:"Vibration tangentielle à 20-40 kHz, amplitude de 10 à 50 μm : elle frotte, brise les oxydes, sans fusion."},
+    {q:"En soudage par explosion, le jet qui nettoie les surfaces ne se forme que si :",o:["l'angle de collision est nul","la vitesse du point de collision reste inférieure à celle du son dans le métal","la tôle est préchauffée","l'explosif est posé sous la tôle de base"],c:1,e:"V_c = V_p/(2·sin(β/2)) doit rester subsonique ; à angle trop faible, V_c devient trop grande et le jet disparaît."},
+    {q:"Pour le soudage par impulsion magnétique, la pièce extérieure doit être :",o:["en céramique","magnétique","bonne conductrice électrique (aluminium, cuivre)","préchauffée"],c:2,e:"Les courants induits la repoussent ; un métal peu conducteur laisse passer le champ et demande une paroi épaisse ou une bague d'entraînement."},
+    {q:"Le soudage par diffusion se fait typiquement :",o:["à la température de fusion, en quelques secondes","vers 0,5 à 0,8 T_f, sous pression modérée et sous vide, pendant longtemps","à l'ambiante, sous forte déformation","au chalumeau"],c:1,e:"Les atomes doivent traverser l'interface et combler les vides : x ≈ √(D·t), avec D très sensible à la température."},
+    {q:"La réaction aluminothermique s'écrit :",o:["Fe + Al₂O₃ → FeO + Al","FeO + C → Fe + CO","2 Al + 3 O₂ → Al₂O₃ + Fe","3 FeO + 2 Al → 3 Fe + Al₂O₃"],c:3,e:"L'aluminium réduit l'oxyde de fer : environ 16 kJ par gramme d'aluminium ; l'alumine (corindon) flotte sur l'acier."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 5":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="procedes-avances-cours4-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 5 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="procedes-avances-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

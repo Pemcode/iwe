@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corrosion et usure, cours 2 : l'usure et le rechargement dur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Corrosion, usure et rechargement</p>
+        <h1>L'usure et le rechargement dur : protéger les surfaces qui travaillent</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>2 sur 2 : mécanismes d'usure, dilution, procédés, EN 14700, choix et contrôle</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>Arc sous flux, cours 3 (dilution, forme du cordon) ; Éléments d'alliage, cours 1 (carbures, martensite) ; notions de dureté (Essais)</b></div>
+      <div><small>À la fin tu sais</small><b>reconnaître les mécanismes d'usure et expliquer le rôle de la dureté face à l'abrasif ; distinguer reconstitution, couche tampon et rechargement dur, et calculer la dilution et la composition de chaque couche ; choisir un procédé, un motif de cordons et un préchauffage, et comprendre les fissures de détente ; lire et écrire une désignation EN 14700 ; choisir une famille de rechargement selon les chocs, l'abrasion, la température et la corrosion, et contrôler le dépôt</b></div>
+    </div>
+  </div>
+  <p class="lede">Un godet de pelle racle des cailloux, un marteau de broyeur frappe des pierres, un cylindre de laminoir roule sur de l'acier rouge : leurs surfaces s'usent bien avant que la pièce ne casse. Plutôt que de la remplacer, on dépose par soudage une couche plus dure, plus tenace ou plus réfractaire là où elle travaille. Ce cours explique les mécanismes d'usure, la dilution, les procédés, la désignation EN 14700 et le choix d'un rechargement.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : les causes en rouge et violet, les réglages en vert, les chocs et glissements en orange, les effets en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">abrasif</span><span class="sig">T</span><span class="tau">fissure</span><span class="tau">écaillage</span></div><p><span class="sig">rouge</span> : ce qui use ou chauffe (abrasif, chaleur, arc) ; <span class="tau">violet</span> : les défauts (fissures, écaillage, dilution excessive)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les réglages</small><div class="cc-syms"><span class="mat">D</span><span class="mat">n</span><span class="mat">T<sub>p</sub></span><span class="frc">choc</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (procédé, dilution, couches, préchauffage, produit) ; en <span class="frc">orange</span> : les chocs, les efforts et les glissements</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">HV</span><span class="eps">x</span><span class="eps">ΔV</span><span class="gam">ZF</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (dureté, teneur, perte de volume) ; <span class="gam">bleu-vert</span> : la température et la zone fondue</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b>Noir</b> : la géométrie dessinée (pièces, couches, cordons).</div>
+    <div><b class="wcol">Bronze</b> : le métal déposé et les encadrés « métier » 🔥.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Les mécanismes d'usure</a>
+    <a href="#c2">2 Recharger : reconstitution, couche tampon, dilution</a>
+    <a href="#c3">3 Procédés, cordons et préchauffage</a>
+    <a href="#c4">4 Les produits de rechargement EN 14700</a>
+    <a href="#c5">5 Choisir et contrôler un rechargement</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">D = B/(A + B)</div>La dilution : part du métal de base fondu (aire B) dans la zone fondue, où A est l'aire du métal d'apport déposé.</div>
+    <div><div class="f">HV · HB · HRC</div>Trois échelles de dureté : Vickers, Brinell, Rockwell C ; vers 60 HRC, environ 700 HV.</div>
+    <div><div class="f">matrice + carbures</div>Une structure dure associe une matrice (martensite, austénite) et des particules très dures : carbures de chrome, de titane, de tungstène.</div>
+  </div>
+
+  <div class="def"><b>📘 Les sujets</b> : <b>1.14 « Rechargement »</b> et <b>2.16 « Usure »</b> du planning et du référentiel de l'IIW (<i>International Institute of Welding</i>). Attendus de l'IWE (<i>International Welding Engineer</i>, ingénieur international en soudage) : identifier les mécanismes d'usure ; choisir le procédé, le produit et le mode opératoire du rechargement ; maîtriser la dilution, les couches tampons, le préchauffage et la fissuration ; contrôler le dépôt.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 14700:2022</b> : produits consommables pour le rechargement dur (forme, symbole d'alliage, composition type, dureté, produit auxiliaire). <b>ASTM G65</b> : essai d'abrasion au sable sec et à la roue caoutchoutée. <b>D</b> : dilution ; <b>PTA</b> : plasma à poudre (<i>plasma transferred arc</i>) ; <b>HV, HB, HRC</b> : duretés Vickers, Brinell, Rockwell C. Les manipulations sont des modèles pédagogiques : tendances et ordres de grandeur.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Dans les mines, les carrières, la sidérurgie, les cimenteries, l'agriculture ou le dragage, l'usure coûte plus que la rupture. Un bon rechargement multiplie la durée de vie d'une pièce pour une fraction de son prix, à condition de choisir le bon produit et de maîtriser la dilution et la fissuration.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div><b>1 La corrosion des métaux et des soudures</b>Mécanismes, formes de corrosion, soudures.</div>
+    <div class="here"><b>2 L'usure et le rechargement dur</b>Mécanismes d'usure, dilution, EN 14700.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Les mécanismes d'usure</b><p>Abrasion, adhésion, érosion, chocs ; dureté face à l'abrasif.</p></li>
+    <li><span class="dot">2</span><b>Recharger : reconstitution, couche tampon, dilution</b><p>Couche par couche vers la composition du produit.</p></li>
+    <li><span class="dot">3</span><b>Procédés, cordons et préchauffage</b><p>Motifs, fissures de détente, Seferian.</p></li>
+    <li><span class="dot">4</span><b>Les produits de rechargement EN 14700</b><p>Lire et écrire une désignation.</p></li>
+    <li><span class="dot">5</span><b>Choisir et contrôler un rechargement</b><p>Chocs, abrasion, température, corrosion.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Les mécanismes d'usure</h2><p>Abrasion, adhésion, érosion, chocs ; dureté face à l'abrasif</p></div>
+    <div class="c-img"><span class="ico">🪨</span><span><small>Image à retenir</small>La lime et le caillou : une lime raye le bois mais glisse sur le verre ; une surface ne s'use par abrasion que si les grains qui la frottent sont plus durs qu'elle</span></div>
+  </div>
+
+  <p>L'usure est la perte progressive de matière d'une surface qui travaille. Pour la combattre, il faut d'abord savoir comment elle se produit : un grain de sable qui raye, une pierre qui frappe, deux métaux qui frottent et se collent, un jet chargé qui érode, des bulles qui implosent, une chaleur qui va et vient. On caractérise toujours trois éléments : le métal de base, le milieu (température, corrosion) et l'élément extérieur qui use.</p>
+
+  <div class="def"><b>📖 Les mécanismes d'usure.</b>
+    <ul>
+      <li><b>Abrasion</b> : des particules dures rayent la surface ; à faible contrainte (sable qui glisse), sous forte pression (grains écrasés entre deux pièces), ou avec chocs (pierres sur un godet).</li>
+      <li><b>Adhésion</b> (frottement métal sur métal) : des microsoudures se forment et s'arrachent ; grippage, arbres, glissières.</li>
+      <li><b>Érosion</b> : un fluide chargé de particules frappe la surface ; <b>cavitation</b> : des bulles de vapeur implosent contre la paroi (pompes, hélices, turbines).</li>
+      <li><b>Chocs</b> : impacts répétés qui écrouissent, déforment ou écaillent ; <b>fatigue thermique</b> : chauffages et refroidissements répétés qui faïencent la surface (cylindres de laminoir, outils de forge) ; <b>fatigue de contact</b> : roulement sous forte pression (rails, galets).</li>
+      <li>La <b>corrosion</b> accélère souvent l'usure, et la chaleur adoucit les surfaces.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">H</span><sub>surface</sub>/<span class="sig">H</span><sub>abrasif</sub> &gt; 1,2 environ ⇒ usure par abrasion faible</span></div><p class="cap">Une surface plus dure que l'abrasif ne se laisse plus rayer : l'usure chute fortement quand le rapport des duretés dépasse 0,8 à 1,2 (modèle du cours). Le quartz du sable, vers 1 100 HV, est plus dur que toute martensite (600 à 750 HV) : seuls des carbures le dépassent.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : la surface face à l'abrasif</p>
+    <p class="lab-sub">Choisis l'abrasif et la surface : le rapport des duretés et l'usure relative s'affichent.<span class="predict">🔮 Prédis d'abord : un acier trempé à 650 HV résiste-t-il au sable siliceux ?</span></p>
+    <div class="btns" id="m1a">
+      <button class="btn" data-a="calc" type="button">Calcaire</button>
+      <button class="btn on" data-a="quartz" type="button">Sable siliceux</button>
+      <button class="btn" data-a="alu" type="button">Corindon</button>
+    </div>
+    <div class="btns" id="m1s">
+      <button class="btn" data-s="acier" type="button">Acier de construction</button>
+      <button class="btn on" data-s="mart" type="button">Acier martensitique</button>
+      <button class="btn" data-s="crc" type="button">Carbures de chrome</button>
+      <button class="btn" data-s="wc" type="button">Carbures de tungstène</button>
+    </div>
+    <svg id="m1svg" role="img" aria-label="Échelle de dureté Vickers avec l'abrasif et la surface, et courbe de l'usure relative en fonction du rapport des duretés"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (ordres de grandeur) : martensite à 650 HV contre quartz à 1 100 HV, <span class="m">650/1 100 ≈ 0,59</span> : le sable raye. Carbures de chrome vers 1 500 HV : <span class="m">1 500/1 100 ≈ 1,36</span> : le sable glisse. Contre le corindon (environ 1 900 HV), seuls les carbures de tungstène, vers 2 200 HV, tiennent encore : <span class="m">≈ 1,16</span>.</p>
+
+  <div class="warn"><b>⚠️ Piège : choisir « le plus dur possible ».</b> Une surface très dure est fragile : sous les chocs, elle s'écaille. Contre des pierres qui frappent, on préfère un acier au manganèse qui durcit en surface en restant tenace à cœur.</div>
+  <div class="mnemo"><b>🧠 « Qui frotte, qui frappe, qui chauffe, qui ronge ? »</b> Les quatre questions avant tout choix.</div>
+  <div class="weld"><b>🔥 Une dureté globale ne suffit pas :</b> ce sont la taille, la quantité et la dureté des carbures dans une matrice qui les tient qui font la tenue à l'abrasion ; deux dépôts de même dureté globale peuvent s'user très différemment.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : abrasion à deux et à trois corps</summary>
+    <p>À deux corps, les grains sont fixés sur l'autre surface (lime, roche) et labourent la pièce ; à trois corps, ils roulent librement entre deux surfaces et l'usent moins vite, sauf s'ils sont écrasés sous forte pression, où ils se fragmentent en arêtes vives. Les échelles de Mohs (minéraux) et les duretés par pénétration (Vickers, Brinell, Rockwell) permettent de comparer abrasif et surface.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Abrasion, adhésion, érosion, cavitation, chocs, fatigue thermique et de contact.</li>
+      <li>Contre l'abrasion : surface plus dure que l'abrasif, grâce aux carbures.</li>
+      <li>Contre les chocs : ténacité, pas dureté maximale.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Recharger : reconstitution, couche tampon, dilution</h2><p>Couche par couche vers la composition du produit</p></div>
+    <div class="c-img"><span class="ico">🍹</span><span><small>Image à retenir</small>Le sirop dilué : la première couche est un sirop coupé d'eau (le métal de base fondu) ; chaque couche suivante, déposée sur la précédente, est moins diluée et se rapproche du sirop pur</span></div>
+  </div>
+
+  <p>Quand on soude sur une pièce, l'arc fond aussi un peu du métal de base, qui se mélange au métal d'apport. La première couche n'a donc pas la composition du produit : elle est « diluée ». La deuxième, déposée sur la première, l'est moins, et ainsi de suite. Pour qu'une surface ait vraiment les propriétés du produit acheté, il faut maîtriser la dilution et le nombre de couches.</p>
+
+  <div class="def"><b>📖 Trois opérations, une grandeur.</b>
+    <ul>
+      <li><b>Reconstitution</b> : rendre à la pièce ses dimensions avec un métal proche du métal de base, tenace et usinable.</li>
+      <li><b>Couche tampon</b> : couche intermédiaire, ductile, qui fait la transition métallurgique entre le métal de base et le rechargement dur, arrête les fissures et évite l'écrasement du dépôt dur ; souvent un inox austénitique au manganèse (type 18Cr-8Ni-6Mn) ou de type 307, 309 ou 312.</li>
+      <li><b>Rechargement dur</b> : la couche de travail, choisie contre l'usure.</li>
+      <li><b>Dilution</b> <span class="m">D = B/(A + B)</span> : part du métal de base fondu dans la zone fondue. On la règle par le procédé, l'énergie, la polarité, la technique (recouvrement des passes, inclinaison) et la position.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">x</span><sub>n</sub> = <span class="mat">x</span><sub>a</sub> + (x<sub>b</sub> − <span class="mat">x</span><sub>a</sub>)·<span class="mat">D</span><sup>n</sup></span></div><p class="cap">Teneur d'un élément dans la couche <span class="mat">n</span> : <span class="mat">x</span><sub>a</sub> dans le métal d'apport hors dilution, x<sub>b</sub> dans le métal de base, dilution <span class="mat">D</span> supposée la même à chaque couche. Ordres de grandeur du modèle : électrode enrobée 30 %, fil fourré 25 %, arc submergé 40 %, plasma à poudre 8 %, laser 4 %.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : dilution et nombre de couches</p>
+    <p class="lab-sub">Une fonte au chrome (27 % Cr, 5 % C) recouvre un acier S355 : choisis le procédé et le nombre de couches.<span class="predict">🔮 Prédis d'abord : combien de couches à l'électrode enrobée pour dépasser 25 % de chrome en surface ?</span></p>
+    <div class="btns" id="m2b">
+      <button class="btn on" data-k="smaw" type="button">Électrode enrobée</button>
+      <button class="btn" data-k="fcaw" type="button">Fil fourré</button>
+      <button class="btn" data-k="saw" type="button">Arc submergé</button>
+      <button class="btn" data-k="pta" type="button">Plasma à poudre</button>
+      <button class="btn" data-k="laser" type="button">Laser</button>
+    </div>
+    <div class="ctrl"><label for="m2n">Nombre de couches <b class="mat">n</b></label><input type="range" id="m2n" min="1" max="4" step="1" value="2"><output id="m2no"></output></div>
+    <svg id="m2svg" role="img" aria-label="Coupe des couches de rechargement colorées selon leur teneur en chrome, et barres de la teneur en chrome et en carbone de chaque couche"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle) : électrode enrobée, <span class="m">D = 0,30</span>. Chrome : première couche <span class="m">27 + (0 − 27) × 0,30 ≈ 18,9 %</span>, deuxième <span class="m">27 − 27 × 0,09 ≈ 24,6 %</span>, troisième ≈ 26,3 %. Au plasma à poudre (D ≈ 0,08), la première couche atteint déjà ≈ 24,8 %.</p>
+
+  <div class="warn"><b>⚠️ Piège : une seule couche « parce que c'est le bon produit ».</b> Diluée de 30 à 40 %, la première couche n'a ni la dureté ni la résistance à l'usure annoncées. On compte au moins deux couches avec les procédés à forte dilution, ou l'on choisit un procédé à faible dilution.</div>
+  <div class="mnemo"><b>🧠 « Reconstituer la forme, tamponner la transition, durcir la surface. »</b></div>
+  <div class="weld"><b>🔥 Ne pas empiler à l'infini :</b> trop de couches dures fissurent et s'écaillent ; au-delà de l'épaisseur conseillée par le fabricant, on reconstitue avec un métal tenace et l'on termine par deux ou trois couches dures.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : mesurer la dilution</summary>
+    <p>Sur une macrographie transversale, on mesure l'aire A du métal déposé au-dessus de la surface initiale et l'aire B du métal de base fondu au-dessous : <span class="m">D = B/(A + B)</span>. On peut aussi la déduire d'une analyse chimique du dépôt, à partir d'un élément présent dans le seul métal d'apport : <span class="m">D = (x<sub>a</sub> − x<sub>dépôt</sub>)/(x<sub>a</sub> − x<sub>b</sub>)</span>.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Reconstitution, couche tampon, rechargement dur : trois rôles.</li>
+      <li>D = B/(A + B) ; x<sub>n</sub> = x<sub>a</sub> + (x<sub>b</sub> − x<sub>a</sub>)·D<sup>n</sup>.</li>
+      <li>Forte dilution : deux couches au moins, ou procédé plus fin.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Procédés, cordons et préchauffage</h2><p>Motifs, fissures de détente, Seferian</p></div>
+    <div class="c-img"><span class="ico">🧇</span><span><small>Image à retenir</small>La gaufre : sur un godet qui racle des cailloux, on soude un quadrillage de cordons ; les cases se remplissent de terre tassée, et c'est elle qui s'use la première en protégeant le métal</span></div>
+  </div>
+
+  <p>Recharger, c'est souder beaucoup, souvent sur des pièces épaisses, trempantes ou déjà usées, avec des produits très chargés qui fissurent facilement. Il faut choisir un procédé selon la surface et la cadence, dessiner les cordons selon l'abrasif, et préchauffer le métal de base quand il risque de tremper, sauf exception.</p>
+
+  <div class="def"><b>📖 Procédés, motifs et fissures.</b>
+    <ul>
+      <li><b>Procédés</b> : électrode enrobée et fil fourré autoprotégé (chantier, réparations) ; fil fourré sous gaz ; arc submergé mono-fil, bi-fil ou feuillard (grandes surfaces, cylindres) ; TIG et plasma à poudre (précision, faible dilution) ; laser.</li>
+      <li><b>Motifs de cordons</b> : passes juxtaposées pour une surface continue (abrasif fin) ; passes espacées ou quadrillage, qui piègent la matière et la font travailler à leur place (cailloux, terre) ; points pour les petites zones.</li>
+      <li><b>Fissures de détente</b> : les dépôts riches en carbures (fontes au chrome) se fissurent au refroidissement, transversalement, à intervalles réguliers ; elles relâchent les contraintes et sont souvent acceptées. Sous chocs, elles risquent de se propager dans le métal de base : on interpose une couche tampon tenace.</li>
+      <li><b>Préchauffage</b> : pour les aciers trempants, il évite une zone affectée trempée, répartit les contraintes et laisse partir l'hydrogène. Exception : les aciers austénitiques au manganèse (11 à 14 % Mn) ne se préchauffent pas et se soudent « froids », car un long maintien au-delà de quelques centaines de degrés les fragilise.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">T</span><sub>p</sub> = 350·√(<span class="eps">C</span><sub>c</sub> − 0,25) &nbsp;·&nbsp; <span class="eps">C</span><sub>c</sub> = C<sub>ch</sub>·(1 + 0,005·<span class="mat">e</span>)</span></div><p class="cap">Méthode de Seferian : carbone équivalent chimique <span class="m">C<sub>ch</sub> = C + (Mn + Cr)/9 + Ni/18 + 7·Mo/90</span>, corrigé de l'épaisseur <span class="mat">e</span> (mm) ; préchauffage <span class="sig">T</span><sub>p</sub> en °C.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : préchauffer avant de recharger</p>
+    <p class="lab-sub">Choisis le métal de base et son épaisseur : la méthode de Seferian donne le préchauffage.<span class="predict">🔮 Prédis d'abord : quel métal de base, parmi les quatre, ne faut-il surtout pas préchauffer ?</span></p>
+    <div class="btns" id="m3b">
+      <button class="btn" data-k="s355" type="button">S355</button>
+      <button class="btn" data-k="c45" type="button">C45</button>
+      <button class="btn on" data-k="crmo" type="button">42CrMo4</button>
+      <button class="btn" data-k="mn" type="button">Acier au manganèse</button>
+    </div>
+    <div class="ctrl"><label for="m3e">Épaisseur <b class="mat">e</b></label><input type="range" id="m3e" min="5" max="150" step="5" value="50"><output id="m3eo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Courbe du préchauffage de Seferian en fonction de l'épaisseur pour l'acier choisi, et thermomètre"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> : 42CrMo4 (C 0,42 ; Mn 0,75 ; Cr 1,05 ; Mo 0,22 %), 50 mm. <span class="m">C<sub>ch</sub> = 0,42 + 1,80/9 + 7 × 0,22/90 ≈ 0,637</span> ; <span class="m">C<sub>c</sub> = 0,637 × 1,25 ≈ 0,796</span> ; <span class="m">T<sub>p</sub> = 350 × √0,546 ≈ 259 °C</span>.</p>
+
+  <div class="warn"><b>⚠️ Piège : préchauffer un acier au manganèse.</b> Un acier austénitique au manganèse maintenu chaud précipite des carbures aux joints de grains et devient fragile. On le soude froid, en cordons courts, en le refroidissant si besoin ; et l'on dépose une couche tampon (type 307 ou 312) s'il faut le relier à un acier ordinaire.</div>
+  <div class="mnemo"><b>🧠 « Fin : juxtaposé ; gros cailloux : espacé ou gaufré. »</b></div>
+  <div class="weld"><b>🔥 Vérifier avant de souder :</b> un aimant dit si la pièce est un acier au manganèse (amagnétique) ; l'étincelage à la meule donne une idée de la famille d'acier quand la nuance est inconnue.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la projection thermique</summary>
+    <p>À côté du rechargement par fusion, la projection thermique (flamme, arc, plasma, haute vitesse) projette des particules fondues ou pâteuses sur une surface préparée, sans la fondre : pas de dilution, peu d'échauffement de la pièce, des dépôts minces de céramiques ou de carbures ; mais une adhérence mécanique, plus faible qu'une liaison soudée, qui la réserve à l'usure sans chocs.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Motif de cordons choisi selon la taille de l'abrasif.</li>
+      <li>Fissures de détente acceptées, mais tampon si chocs.</li>
+      <li>Seferian pour les aciers trempants ; jamais de préchauffage d'un acier au Mn.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Les produits de rechargement EN 14700</h2><p>Lire et écrire une désignation</p></div>
+    <div class="c-img"><span class="ico">🏷️</span><span><small>Image à retenir</small>L'étiquette du pot de peinture : la forme (pot, bombe, poudre), la famille de peinture, puis, si l'on veut, la teinte exacte, le brillant et le diluant</span></div>
+  </div>
+
+  <p>L'EN 14700 désigne tous les produits de rechargement dur, quel que soit le procédé, par un code en cinq parties. Les deux premières sont obligatoires : la forme du produit et un symbole d'alliage qui donne la famille de composition et ses aptitudes. Les trois suivantes, facultatives, précisent la composition type, la dureté et le gaz ou le flux.</p>
+
+  <div class="def"><b>📖 La désignation EN 14700:2022.</b>
+    <ul>
+      <li><b>Forme</b> : E électrode enrobée ; S fil ou baguette pleins ; T fil ou baguette fourrés ; R baguette moulée ; B feuillard plein ; C baguette frittée ou feuillard fourré ou fritté ; P poudre.</li>
+      <li><b>Symbole d'alliage</b> : Fe1 à Fe17 (bases fer, des aciers faiblement alliés aux fontes au chrome), Fe20 et Ni20 (carbures de tungstène), Ni1 à Ni4, Co1 à Co3, Cr1, Cu1, Cu2, Al1, et Z pour une autre composition convenue.</li>
+      <li><b>Aptitudes</b>, en lettres : c corrosion ; g abrasion ; k écrouissable ; n amagnétique ; p chocs ; s tenue de coupe ; t tenue à chaud ; v cavitation ; w durcissement par précipitation ; z résistance à l'écaillage.</li>
+      <li><b>Facultatif</b>, après des tirets : composition type (par exemple C5Cr27), symbole de dureté (en HB jusqu'à 400, en HRC à partir de 40 ; la dureté après écrouissage ou traitement entre parenthèses), gaz ou flux (« NO » sans protection).</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span><span class="mat">T</span> <span class="mat">Fe15</span> − C5Cr27 − <span class="eps">60</span> − NO</span></div><p class="cap">Fil fourré (T), fonte au chrome (Fe15, aptitude g : abrasion, 3 à 7 % C et 20 à 40 % Cr), composition type 5 % C et 27 % Cr, dureté hors dilution entre 57 et 62 HRC (symbole 60), soudé sans gaz (NO).</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : composer une désignation EN 14700</p>
+    <p class="lab-sub">Choisis la forme, la famille et la dureté mesurée : la désignation se compose et ses aptitudes s'affichent.<span class="predict">🔮 Prédis d'abord : quel symbole de dureté pour un dépôt à 220 HB qui atteint 50 HRC après écrouissage ?</span></p>
+    <div class="btns" id="m4f">
+      <button class="btn" data-f="E" type="button">E électrode</button>
+      <button class="btn" data-f="S" type="button">S fil plein</button>
+      <button class="btn on" data-f="T" type="button">T fil fourré</button>
+      <button class="btn" data-f="P" type="button">P poudre</button>
+    </div>
+    <div class="btns" id="m4a">
+      <button class="btn" data-a="Fe1" type="button">Fe1</button>
+      <button class="btn" data-a="Fe9" type="button">Fe9</button>
+      <button class="btn on" data-a="Fe15" type="button">Fe15</button>
+      <button class="btn" data-a="Co2" type="button">Co2</button>
+      <button class="btn" data-a="Fe20" type="button">Fe20</button>
+    </div>
+    <div class="ctrl"><label for="m4h">Dureté hors dilution <b class="eps">H</b></label><input type="range" id="m4h" min="0" max="100" step="1" value="60"><output id="m4ho"></output></div>
+    <svg id="m4svg" role="img" aria-label="Désignation EN 14700 composée en cinq cases, avec les aptitudes de l'alliage choisi"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> : un fil fourré d'acier austénitique au manganèse (Fe9 : aptitudes k p (n), écrouissable, chocs, amagnétique selon les cas), déposé à 220 HB et durci à 50 HRC par les chocs, sous gaz M21, se désigne <span class="m">T Fe9 − C0,8Mn14 − 200(50) − M21</span> : 220 HB tombe dans le symbole 200 (de plus de 175 à 225 HB), 50 HRC dans le symbole 50.</p>
+
+  <div class="warn"><b>⚠️ Piège : la dureté de la désignation est celle du métal hors dilution.</b> Sur la pièce, la première couche diluée est souvent bien moins dure (chapitre 2) : on mesure la dureté réelle sur la dernière couche.</div>
+  <div class="mnemo"><b>🧠 « Forme, famille, puis composition, dureté, gaz. »</b></div>
+  <div class="weld"><b>🔥 Groupes pratiques</b> des fabricants : bases fer à moins de 20 % d'alliage (aciers faiblement alliés, à outils, inox martensitiques, au manganèse) ; bases fer à plus de 20 % (fontes au chrome, aciers chrome-manganèse) ; bases cobalt ou nickel ; carbures de tungstène.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les grandes familles en une ligne</summary>
+    <p>Fe1 à Fe2 : aciers faiblement alliés, reconstitution et sous-couches, 250 à 700 HV ; Fe3 à Fe4 : aciers à outils, tenue à chaud ; Fe7 : inox martensitiques, fatigue thermique et corrosion ; Fe9 : aciers au manganèse, chocs ; Fe10 à Fe12 : inox austénitiques, couches tampons ; Fe13 à Fe16 : fontes alliées et au chrome, abrasion ; Fe20 et Ni20 : carbures de tungstène, abrasion extrême ; Co1 à Co3 : alliages de cobalt, chaud et frottement ; Ni1 à Ni4 : bases nickel, chaud et corrosion.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Forme (E, S, T, R, B, C, P) + symbole d'alliage : obligatoires.</li>
+      <li>Aptitudes : g abrasion, p chocs, k écrouissable, t chaud, c corrosion.</li>
+      <li>Dureté hors dilution : HB jusqu'à 400, HRC au-delà.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Choisir et contrôler un rechargement</h2><p>Chocs, abrasion, température, corrosion</p></div>
+    <div class="c-img"><span class="ico">⚖️</span><span><small>Image à retenir</small>La balance chocs-abrasion : sur un plateau la ténacité, sur l'autre la dureté ; on ne peut pas tout avoir, on penche du côté de ce qui use le plus, et l'on ajuste pour la chaleur et la corrosion</span></div>
+  </div>
+
+  <p>Choisir un rechargement, c'est placer la pièce sur une carte : beaucoup de chocs ou beaucoup d'abrasion, et, en second, chaud ou froid, sec ou corrosif. Les familles s'ordonnent sur cette carte, des aciers au manganèse, très tenaces, aux carbures de tungstène, très durs et fragiles. Puis on contrôle que le dépôt tient ses promesses.</p>
+
+  <div class="def"><b>📖 La carte des familles.</b>
+    <ul>
+      <li><b>Chocs forts, abrasion modérée</b> : aciers austénitiques au manganèse (concasseurs, cœurs de croisement de voies ferrées), aciers faiblement alliés.</li>
+      <li><b>Abrasion forte, peu de chocs</b> : fontes au chrome, fontes à carbures de titane ou complexes ; abrasion extrême : carbures de tungstène (outils de forage, vis de dragage, socs).</li>
+      <li><b>Température</b> : aciers à outils (jusqu'à 500 à 600 °C sans s'adoucir), inox martensitiques (fatigue thermique), alliages de cobalt et de nickel (plusieurs centaines de degrés, frottement métal sur métal), fontes à carbures complexes.</li>
+      <li><b>Corrosion</b> : inox martensitiques, alliages de cobalt et de nickel.</li>
+      <li><b>Contrôles</b> : dureté (Brinell ou Rockwell, comme dans l'EN 14700) ; essai d'abrasion au sable sec et à la roue caoutchoutée (ASTM G65), qui compare des dépôts par leur perte de volume ; ressuage pour les fissures ; contrôle dimensionnel ; aimant pour reconnaître un dépôt amagnétique.</li>
+    </ul>
+  </div>
+
+  <div class="fx"><div class="row big"><span>choix = f(<span class="frc">chocs</span>, <span class="sig">abrasion</span>) puis ajusté par <span class="sig">T</span> et la corrosion</span></div><p class="cap">Facteurs primaires : chocs et abrasion ; facteurs secondaires : température et corrosion. Le modèle place les familles sur un plan chocs-abrasion et retient la plus proche, en écartant celles qui ne tiennent pas la chaleur.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le plan chocs-abrasion</p>
+    <p class="lab-sub">Règle l'intensité des chocs et de l'abrasion, et dis si la pièce travaille à chaud : la famille conseillée s'allume.<span class="predict">🔮 Prédis d'abord : quelle famille pour les marteaux d'un broyeur à pierres, qui frappent fort ?</span></p>
+    <div class="btns" id="m5b">
+      <button class="btn" data-c="9" data-a="4" data-t="0" type="button">Marteau de broyeur</button>
+      <button class="btn on" data-c="3" data-a="8" data-t="0" type="button">Godet de pelle</button>
+      <button class="btn" data-c="5" data-a="5" data-t="1" type="button">Cylindre de laminoir à chaud</button>
+      <button class="btn" data-c="1" data-a="10" data-t="0" type="button">Soc dans le sable</button>
+    </div>
+    <div class="ctrl"><label for="m5c">Chocs <b class="frc">I<sub>c</sub></b></label><input type="range" id="m5c" min="0" max="10" step="0.5" value="3"><output id="m5co"></output></div>
+    <div class="ctrl"><label for="m5a">Abrasion <b class="sig">I<sub>a</sub></b></label><input type="range" id="m5a" min="0" max="10" step="0.5" value="8"><output id="m5ao"></output></div>
+    <div class="ctrl"><label for="m5t">Travail à chaud <b class="sig">T</b></label><input type="range" id="m5t" min="0" max="1" step="1" value="0"><output id="m5to"></output></div>
+    <svg id="m5svg" role="img" aria-label="Plan chocs-abrasion avec les familles de rechargement et le point de la pièce"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> : un godet de pelle dans une carrière (abrasion forte, chocs modérés) reçoit une fonte au chrome en quadrillage, sur une couche tampon si les chocs sont notables ; une dent de godet qui cogne la roche, un acier au manganèse ou un acier faiblement allié tenace.</p>
+
+  <div class="warn"><b>⚠️ Piège : juger un dépôt à sa seule dureté.</b> L'essai d'abrasion classe les dépôts mieux que la dureté, car il tient compte des carbures ; et la tenue aux chocs ne se lit pas sur un duromètre.</div>
+  <div class="mnemo"><b>🧠 « Ça cogne : manganèse ; ça racle : chrome ; ça racle très fort : tungstène ; ça chauffe : cobalt, nickel, outils. »</b></div>
+  <div class="weld"><b>🔥 Industries types</b> : sidérurgie (cylindres, galets), forge (outils, matrices), sucreries (couteaux, broyeurs), travaux publics (godets, dents), voies ferrées (cœurs de croisement), cimenteries et briqueteries (broyeurs, vis), dragage (pompes, désagrégateurs), agriculture (socs), recyclage (cisailles, broyeurs).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : l'essai d'abrasion ASTM G65</summary>
+    <p>Une éprouvette est pressée contre une roue garnie de caoutchouc qui tourne, pendant qu'un sable siliceux calibré coule entre elles. On pèse l'éprouvette avant et après, et l'on exprime l'usure en perte de volume. L'essai reproduit l'abrasion à faible contrainte ; il compare des dépôts entre eux, mais ne remplace pas un essai en service.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Chocs : manganèse ; abrasion : chrome, tungstène.</li>
+      <li>Chaud : outils, inox martensitiques, cobalt, nickel.</li>
+      <li>Contrôler : dureté, abrasion, ressuage, aimant.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : recharger un godet de pelle, puis un marteau de broyeur et un cylindre de laminoir</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (%, HV, °C, mm). Le premier exercice se vérifie dans les manipulations 1 à 3 ; le second se rejoue dans les manipulations 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : recharger un godet de pelle <span class="lvtag">★ application · chapitres 1 à 3</span></h4>
+    <p>Un godet en acier S355 de 30 mm racle du sable et des graviers siliceux dans une carrière, avec des chocs modérés. Modèles du cours.</p>
+    <p class="q"><b>a)</b> Le sable (quartz) fait environ 1 100 HV. Une surface martensitique à 650 HV suffit-elle ? Et des carbures de chrome à 1 500 HV ?</p>
+    <p class="q"><b>b)</b> On dépose une fonte au chrome (27 % Cr, 5 % C) au fil fourré (D ≈ 25 %). Teneurs en chrome des couches 1 et 2 ?</p>
+    <p class="q"><b>c)</b> Quel motif de cordons, et que faire des fissures transversales qui apparaissent au refroidissement ?</p>
+    <p class="q"><b>d)</b> Préchauffage du S355 de 30 mm par Seferian (C 0,20 ; Mn 1,5 %) ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">650/1 100 ≈ 0,59</span> &lt; 0,8 : le sable raye, usure rapide. <span class="m">1 500/1 100 ≈ 1,36</span> &gt; 1,2 : les carbures résistent ; il faut un rechargement riche en carbures.</p>
+      <p><b>b)</b> <span class="m">x₁ = 27 + (0 − 27) × 0,25 ≈ 20,3 %</span> ; <span class="m">x₂ = 27 − 27 × 0,25² ≈ 25,3 %</span> : deux couches au moins.</p>
+      <p><b>c)</b> Quadrillage ou passes espacées, pour piéger les graviers qui s'usent à la place du métal. Les fissures de détente, transversales et régulières, sont normales pour une fonte au chrome ; avec des chocs, on interpose une couche tampon tenace pour qu'elles ne gagnent pas le S355.</p>
+      <p><b>d)</b> <span class="m">C<sub>ch</sub> = 0,20 + 1,5/9 ≈ 0,367</span> ; <span class="m">C<sub>c</sub> = 0,367 × 1,15 ≈ 0,422</span> ; <span class="m">T<sub>p</sub> = 350 × √0,172 ≈ 145 °C</span>.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : un marteau de broyeur et un cylindre de laminoir <span class="lvtag">★★ synthèse · chapitres 2 à 5 · manipulations 4 et 5</span></h4>
+    <p>Un atelier de maintenance recharge deux pièces : des marteaux de broyeur à pierres en acier au manganèse, et un cylindre de laminoir à chaud.</p>
+    <p class="q"><b>a)</b> Quelle famille pour les marteaux, et pourquoi pas une fonte au chrome ?</p>
+    <p class="q"><b>b)</b> Le fil fourré choisi, au manganèse (Fe9), dépose 220 HB et atteint 50 HRC après écrouissage ; sous gaz M21. Écris sa désignation EN 14700 avec une composition type C0,8Mn14.</p>
+    <p class="q"><b>c)</b> Faut-il préchauffer les marteaux ? Quelles précautions de soudage ?</p>
+    <p class="q"><b>d)</b> Pour le cylindre de laminoir, quelle famille, et quel contrôle de réception proposer ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Chocs forts : <b>acier austénitique au manganèse</b>, tenace, qui durcit en surface sous les chocs. Une fonte au chrome, très dure mais fragile, s'écaillerait.</p>
+      <p><b>b)</b> 220 HB → symbole 200 ; 50 HRC → (50) : <span class="m">T Fe9 − C0,8Mn14 − 200(50) − M21</span>.</p>
+      <p><b>c)</b> <b>Non</b> : un acier au manganèse se soude froid, sans préchauffage, en cordons courts et avec une température entre passes basse, pour ne pas précipiter de carbures fragilisants. Couche tampon (type 307 ou 312) s'il faut le relier à un acier ordinaire.</p>
+      <p><b>d)</b> Travail à chaud avec fatigue thermique : <b>inox martensitique</b> ou acier à outils (ou alliage de cobalt pour le frottement à chaud). Réception : dureté sur la dernière couche, ressuage des fissures, contrôle dimensionnel avant usinage.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant la suite</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 2</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🛡️</span><span><small>Image à retenir</small>La semelle de chaussure : on ne change pas la chaussure parce que la semelle est usée, on la ressemelle avec une gomme adaptée au terrain, dure sur les cailloux, souple là où l'on cogne</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🪨</div><h4>Mécanismes</h4><div class="f">abrasion · adhésion · érosion · chocs</div><p>Et cavitation, fatigue thermique, fatigue de contact, corrosion.</p></div>
+    <div><div class="ic">💎</div><h4>Dureté</h4><div class="f">H<sub>surface</sub>/H<sub>abrasif</sub> &gt; 1,2</div><p>Quartz ≈ 1 100 HV &gt; martensite : il faut des carbures.</p></div>
+    <div><div class="ic">🧱</div><h4>Trois rôles</h4><div class="f">reconstitution · tampon · dur</div><p>Tampon ductile (type 307, 312) entre la base et le dépôt dur.</p></div>
+    <div><div class="ic">🍹</div><h4>Dilution</h4><div class="f">x<sub>n</sub> = x<sub>a</sub> + (x<sub>b</sub> − x<sub>a</sub>)·D<sup>n</sup></div><p>D = B/(A + B) ; deux couches au moins si D ≈ 30 %.</p></div>
+    <div><div class="ic">🧇</div><h4>Cordons</h4><div class="f">juxtaposés · espacés · quadrillage</div><p>Selon la taille de l'abrasif ; fissures de détente admises.</p></div>
+    <div><div class="ic">🌡️</div><h4>Préchauffage</h4><div class="f">T<sub>p</sub> = 350·√(C<sub>c</sub> − 0,25)</div><p>Seferian ; jamais pour un acier au manganèse, soudé froid.</p></div>
+    <div><div class="ic">🏷️</div><h4>EN 14700</h4><div class="f">T Fe15 − C5Cr27 − 60 − NO</div><p>Forme, alliage ; puis composition, dureté, gaz ou flux.</p></div>
+    <div><div class="ic">⚖️</div><h4>Choisir</h4><div class="f">chocs : Mn · abrasion : Cr, WC</div><p>Chaud : outils, inox martensitiques, cobalt, nickel.</p></div>
+    <div><div class="ic">🔎</div><h4>Contrôler</h4><div class="f">dureté · ASTM G65 · ressuage</div><p>Et aimant pour un dépôt amagnétique ; dureté sur la dernière couche.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🔨 Fun fact : l'acier qui durcit quand on le frappe</span>En 1882, le métallurgiste anglais Robert Hadfield, à Sheffield, met au point un acier à environ 12 % de manganèse et 1 % de carbone, tenace et qui durcit en surface sous les chocs ; il le brevète en 1883. C'est l'un des premiers aciers alliés modernes, et sa descendance sert encore aux mâchoires de concasseurs et aux cœurs de croisement de voies ferrées, rechargés avec des produits de la même famille (<a href="#c5">chapitre 5</a>). (Sources : Wikipédia, « Mangalloy » ; Wikipédia, « Robert Hadfield ».)</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Abrasion</dt><dd>Usure par des particules dures qui rayent ou labourent la surface.</dd>
+    <dt>Adhésion</dt><dd>Usure par microsoudures entre deux surfaces métalliques qui frottent, puis arrachement.</dd>
+    <dt>Cavitation</dt><dd>Usure par implosion de bulles de vapeur contre une paroi.</dd>
+    <dt>Couche tampon</dt><dd>Couche intermédiaire ductile entre le métal de base et le rechargement dur.</dd>
+    <dt>Dilution</dt><dd>Part du métal de base fondu dans la zone fondue : D = B/(A + B).</dd>
+    <dt>Écrouissable</dt><dd>Qui durcit sous les chocs ou la déformation, comme l'acier au manganèse.</dd>
+    <dt>Érosion</dt><dd>Usure par un fluide chargé de particules qui frappe la surface.</dd>
+    <dt>Fatigue thermique</dt><dd>Faïençage d'une surface soumise à des chauffages et refroidissements répétés.</dd>
+    <dt>Fissures de détente</dt><dd>Fissures transversales régulières d'un dépôt dur, qui relâchent les contraintes de retrait.</dd>
+    <dt>Fonte au chrome</dt><dd>Dépôt riche en carbone et en chrome, chargé de carbures, très résistant à l'abrasion.</dd>
+    <dt>Plasma à poudre</dt><dd>Rechargement par un arc plasma transféré avec apport de poudre, à faible dilution.</dd>
+    <dt>Rechargement dur</dt><dd>Dépôt soudé destiné à résister à l'usure.</dd>
+    <dt>Reconstitution</dt><dd>Dépôt qui rend à une pièce usée ses dimensions, avec un métal proche du métal de base.</dd>
+    <dt>Seferian</dt><dd>Méthode de calcul du préchauffage à partir du carbone équivalent et de l'épaisseur.</dd>
+    <dt>Symbole d'alliage</dt><dd>Dans l'EN 14700, code de la famille de composition et de ses aptitudes (Fe15, Co2…).</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais citer les principaux mécanismes d'usure : abrasion, adhésion, érosion, cavitation, chocs, fatigue thermique et de contact.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais pourquoi une surface doit être plus dure que l'abrasif, et ce qu'apportent les carbures.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais distinguer reconstitution, couche tampon et rechargement dur.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais calculer une dilution et la teneur d'une couche de rechargement après n couches.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais citer les procédés de rechargement et leur dilution, et choisir un motif de cordons.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais pourquoi une fonte au chrome présente des fissures de détente et quand il faut une couche tampon.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais calculer un préchauffage par la méthode de Seferian et pourquoi un acier au manganèse ne se préchauffe pas.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais lire et écrire une désignation EN 14700 : forme, symbole d'alliage, composition, dureté, produit auxiliaire.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais choisir une famille de rechargement selon les chocs, l'abrasion, la température et la corrosion.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais contrôler un rechargement : dureté, essai d'abrasion, ressuage, aimant.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🏁 <b>Fin de la série « Corrosion, usure et rechargement ».</b> Le cours 1, sur la corrosion des métaux et des soudures, la complétera. Pour réviser le rechargement, rejoue la dilution couche par couche et le choix chocs-abrasion.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 2 de la série « Corrosion, usure et rechargement » (sujets 1.14 et 2.16 du planning et du référentiel de l'IIW, rechargement et usure). Vocabulaire aligné sur l'EN 14700:2022 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+/* Modèles du cours (ordres de grandeur pédagogiques) */
+/* M1 : usure par abrasion selon le rapport des duretés surface / abrasif (HV) ; usure relative 1 sous 0,8, très faible au-delà de 1,3 */
+const ABRA={calc:{n:"calcaire",H:150},quartz:{n:"sable siliceux (quartz)",H:1100},alu:{n:"corindon (alumine)",H:1900}};
+const SURF={acier:{n:"acier de construction",H:180},mart:{n:"acier martensitique",H:650},crc:{n:"carbures de chrome",H:1500},wc:{n:"carbures de tungstène",H:2200}};
+function usure(Hs,Ha){const r=Hs/Ha,w=r<=0.8?1:r>=1.3?0.05:1-0.95*(r-0.8)/0.5;return {r:r,w:w};}
+/* M2 : dilution D = B/(A + B) ; teneur de la couche n : x_n = x_a + (x_b − x_a)·D^n */
+function couches(D,xa,xb,n){const L=[];for(let k=1;k<=n;k++)L.push(xa+(xb-xa)*Math.pow(D,k));return L;}
+const PROC_D={smaw:{n:"électrode enrobée",D:0.30},fcaw:{n:"fil fourré",D:0.25},saw:{n:"arc submergé",D:0.40},pta:{n:"plasma à poudre",D:0.08},laser:{n:"laser",D:0.04}};
+/* M3 : préchauffage de Seferian : Cch = C + (Mn + Cr)/9 + Ni/18 + 7·Mo/90 ; Cc = Cch·(1 + 0,005·e) ; Tp = 350·√(Cc − 0,25) */
+const BASE={s355:{n:"S355",C:0.20,Mn:1.5,Cr:0,Ni:0,Mo:0},c45:{n:"C45",C:0.45,Mn:0.65,Cr:0,Ni:0,Mo:0},crmo:{n:"42CrMo4",C:0.42,Mn:0.75,Cr:1.05,Ni:0,Mo:0.22},mn:{n:"acier au manganèse (X120Mn12)",C:1.2,Mn:12.5,Cr:0,Ni:0,Mo:0}};
+function seferian(k,e){const b=BASE[k],Cch=b.C+(b.Mn+b.Cr)/9+b.Ni/18+7*b.Mo/90,Cc=Cch*(1+0.005*e),Tp=Cc>0.25?350*Math.sqrt(Cc-0.25):0;return {Cch:Cch,Cc:Cc,Tp:Tp,mn:k==="mn"};}
+/* M4 : désignation EN 14700:2022 ; forme, alliage, dureté (HB ou HRC) */
+const FORME={E:"électrode enrobée",S:"fil plein ou baguette pleine",T:"fil fourré ou baguette fourrée",P:"poudre métallique"};
+const ALLIAGE={Fe1:{apt:"p",d:"acier faiblement allié, reconstitution et sous-couche",ty:"C0,2Cr2",HB:true,H:300},Fe9:{apt:"k p (n)",d:"acier austénitique au manganèse, chocs",ty:"C0,8Mn14",HB:true,H:220,Hw:50},Fe15:{apt:"g",d:"fonte au chrome, abrasion",ty:"C5Cr27",HB:false,H:60},Co2:{apt:"t z (c) (s)",d:"alliage de cobalt, chaud et frottement",ty:"C1,1Cr28W4",HB:false,H:42},Fe20:{apt:"c g t z",d:"carbures de tungstène dans une matrice de fer",ty:"WC60",HB:false,H:62}};
+function symDurete(H,HB){if(HB){const T=[[175,150],[225,200],[275,250],[325,300],[375,350],[450,400]];for(const t of T)if(H<=t[0])return String(t[1]);return "400";}
+  const T=[[42,40],[47,45],[52,50],[57,55],[62,60],[67,65]];for(const t of T)if(H<=t[0])return String(t[1]);return "70";}
+/* M5 : choisir une famille selon chocs (0-10), abrasion (0-10) et température ; positions des familles dans le plan chocs-abrasion */
+const FAM=[{n:"aciers austénitiques au manganèse",ch:9,ab:4,chaud:false},{n:"aciers faiblement alliés",ch:6,ab:3,chaud:false},{n:"aciers à outils",ch:6.5,ab:5.5,chaud:true},{n:"inox martensitiques",ch:4,ab:4.8,chaud:true},{n:"fontes au chrome",ch:2.5,ab:8,chaud:false},{n:"fontes au chrome à carbures complexes",ch:1.8,ab:9,chaud:true},{n:"carbures de tungstène",ch:1,ab:10,chaud:false},{n:"alliages de cobalt ou de nickel",ch:4,ab:6.5,chaud:true}];
+function choisir(ch,ab,chaud){let best=null,dm=1e9;FAM.forEach(f=>{const d=Math.hypot(f.ch-ch,f.ab-ab)+(chaud&&!f.chaud?4:0)+(!chaud&&f.chaud?1:0);if(d<dm){dm=d;best=f;}});return best;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(",")).join(" ")},a),svg);
+/* =========================================================
+   M1 : la surface face à l'abrasif
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const ro=$("#m1r"),msg=$("#m1msg");let a="quartz",s="mart";
+  function draw(){
+    const W=svgW(svg),n=W<560,A=ABRA[a],S=SURF[s],u=usure(S.H,A.H);clear(svg);
+    /* échelle de dureté */
+    const x0=24,x1=W-24,X=h=>x0+(x1-x0)*h/2500,y=34;
+    el("line",{x1:x0,y1:y,x2:x1,y2:y,class:"axis"},svg);
+    for(let h=0;h<=2500;h+=500){el("line",{x1:X(h),y1:y,x2:X(h),y2:y+4,class:"tick"},svg);lbl(svg,X(h),y+16,nf(h,0),{"text-anchor":"middle",fs:10});}
+    lbl(svg,x1,y+30,"dureté (HV)",{"text-anchor":"end",fs:10});
+    Object.keys(SURF).forEach(k=>el("circle",{cx:X(SURF[k].H),cy:y,r:k===s?7:4,fill:k===s?"var(--eps)":mixc("var(--eps)",35),stroke:"var(--card)"},svg));
+    Object.keys(ABRA).forEach(k=>el("path",{d:"M"+X(ABRA[k].H)+" "+(y-6)+" l -6 -10 l 12 0 Z",fill:k===a?"var(--sig)":mixc("var(--sig)",35)},svg));
+    {const t=lbl(svg,X(A.H),y-20,A.n,{"text-anchor":"middle",fs:10,fill:"var(--sig)","font-weight":"700"});fitText(t,2,W-2);}
+    /* courbe de l'usure relative */
+    const gx0=n?44:60,gx1=W-20,gy0=y+60,gy1=gy0+(n?110:120);
+    const G=axes(svg,gx0,gx1,gy0,gy1,0,3,0,1.1,"rapport des duretés surface/abrasif","usure relative",0.5,0.5);
+    el("rect",{x:G.X(0.8),y:gy0,width:G.X(1.3)-G.X(0.8),height:gy1-gy0,fill:mixc("var(--frc)",15),stroke:"none"},svg);
+    let d="";for(let r=0;r<=3;r+=0.02){const w=r<=0.8?1:r>=1.3?0.05:1-0.95*(r-0.8)/0.5;d+=(d?"L":"M")+G.X(r).toFixed(1)+" "+G.Y(w).toFixed(1)+" ";}
+    el("path",{d:d,fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
+    el("circle",{cx:G.X(Math.min(3,u.r)),cy:G.Y(u.w),r:6,fill:u.w<0.3?"var(--gam)":"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);
+    {const t=lbl(svg,G.X(1.05),gy0+12,"transition",{"text-anchor":"middle",fs:9.5,fill:"var(--frc)"});halo(t,svg);}
+    setVB(svg,W,gy1+36);
+    ro.innerHTML=fr("<span>surface "+nf(S.H,0)+" HV</span><span>abrasif "+nf(A.H,0)+" HV</span><span>rapport "+nf(u.r,2)+"</span><span>usure relative <b class='eps'>"+nf(100*u.w,0)+" %</b></span>");
+    let m;
+    if(u.r<0.8)m="La surface ("+S.n+", "+nf(S.H,0)+" HV) est moins dure que l'abrasif ("+A.n+", "+nf(A.H,0)+" HV) : chaque grain la raye, l'usure est maximale.";
+    else if(u.r<1.3)m="Rapport "+nf(u.r,2)+" : zone de transition ; l'usure diminue vite quand la surface devient plus dure que l'abrasif.";
+    else m="La surface est nettement plus dure que l'abrasif (rapport "+nf(u.r,2)+") : les grains glissent sans rayer, l'usure devient faible.";
+    if(s==="wc")m+=" Mais un dépôt de carbures de tungstène est fragile : à réserver à l'abrasion sans chocs.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> plus dur que l'abrasif ; contre le quartz, il faut des carbures.";
+  }
+  $$("#m1a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.a;setOn("#m1a",b);draw();}));
+  $$("#m1s .btn").forEach(b=>b.addEventListener("click",()=>{s=b.dataset.s;setOn("#m1s",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : dilution et nombre de couches
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sN=$("#m2n"),ro=$("#m2r"),msg=$("#m2msg");let k="smaw";
+  function draw(){
+    const W=svgW(svg),n=W<560,p=PROC_D[k],N=+sN.value,cr=couches(p.D,27,0,N),cc=couches(p.D,5,0.2,N);clear(svg);
+    $("#m2no").textContent=N;
+    /* coupe des couches */
+    const cx=n?W/2:W*0.25,wb=n?W-60:W*0.4,yb=40+N*22,lh=22;
+    el("rect",{x:cx-wb/2,y:yb,width:wb,height:40,fill:mixc("var(--muted)",40),stroke:"var(--ink)"},svg);
+    lbl(svg,cx,yb+26,"S355 (0 % Cr)",{"text-anchor":"middle",fs:10});
+    cr.forEach((v,i)=>{const y=yb-(i+1)*lh,w=wb*(1-0.06*(i+1));el("rect",{x:cx-w/2,y:y,width:w,height:lh,fill:mixc("var(--weld)",Math.round(20+60*v/27)),stroke:"var(--ink)"},svg);
+      const t=lbl(svg,cx,y+15,"couche "+(i+1)+" : "+nf(v,1)+" % Cr",{"text-anchor":"middle",fs:10,"font-weight":"700"});fitSize(t,w-6,7);halo(t,svg);});
+    el("path",{d:"M"+(cx-wb*0.42)+" "+yb+" Q "+cx+" "+(yb+p.D*40)+" "+(cx+wb*0.42)+" "+yb,fill:"none",stroke:"var(--gam)","stroke-dasharray":"4 3"},svg);
+    /* barres des teneurs */
+    const bx0=n?60:W*0.55,bx1=W-20,by=n?yb+60:30,X=v=>bx0+(bx1-bx0)*v/30;
+    lbl(svg,n?10:W*0.5,by-10,"Teneur par couche (chrome)",{fs:10.5,"font-weight":"700"});
+    cr.forEach((v,i)=>{const y=by+i*22;lbl(svg,bx0-6,y+12,"n = "+(i+1),{"text-anchor":"end",fs:10});el("rect",{x:bx0,y:y,width:X(v)-bx0,height:15,fill:"var(--eps)"},svg);lbl(svg,X(v)+4,y+12,nf(v,1)+" %",{fs:10});});
+    el("line",{x1:X(27),y1:by-4,x2:X(27),y2:by+N*22,stroke:"var(--mat)","stroke-width":2,"stroke-dasharray":"4 3"},svg);
+    {const t=lbl(svg,X(27),by+N*22+14,"produit : 27 %",{"text-anchor":"middle",fs:9.5,fill:"var(--mat)"});fitText(t,2,W-2);}
+    setVB(svg,W,n?by+N*22+22:Math.max(yb+50,by+N*22+22));
+    ro.innerHTML=fr("<span>"+p.n+" : D ≈ "+nf(100*p.D,0)+" %</span><span>surface : <b class='eps'>"+nf(cr[N-1],1)+" % Cr</b></span><span>carbone "+nf(cc[N-1],2)+" %</span>");
+    const ok=cr[N-1]>=25;
+    let m="Avec une dilution de "+nf(100*p.D,0)+" %, la couche "+N+" contient "+nf(cr[N-1],1)+" % de chrome et "+nf(cc[N-1],2)+" % de carbone. ";
+    m+=ok?"La surface approche la composition du produit : la dureté et la résistance à l'abrasion annoncées sont atteintes.":"Encore trop diluée : moins de carbures, une dureté et une tenue à l'abrasion inférieures à celles annoncées. Ajoute une couche ou choisis un procédé moins dilué.";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> x<sub>n</sub> = x<sub>a</sub> + (x<sub>b</sub> − x<sub>a</sub>)·D<sup>n</sup> : chaque couche efface la dilution de la précédente.";
+  }
+  $$("#m2b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m2b",b);draw();}));
+  sN.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : préchauffer avant de recharger
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sE=$("#m3e"),ro=$("#m3r"),msg=$("#m3msg");let k="crmo";
+  function draw(){
+    const W=svgW(svg),n=W<560,e=+sE.value,r=seferian(k,e);clear(svg);
+    $("#m3eo").textContent=nf(e,0)+NB+"mm";
+    const x0=n?46:56,x1=W-20,y0=26,y1=n?190:210;
+    const A=axes(svg,x0,x1,y0,y1,0,150,0,400,"épaisseur e (mm)","préchauffage (°C)",25,100);
+    if(r.mn){el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:mixc("var(--tau)",12),stroke:"none"},svg);
+      const t=lbl(svg,(x0+x1)/2,(y0+y1)/2,"acier au manganèse : pas de préchauffage",{"text-anchor":"middle",fs:12,"font-weight":"700",fill:"var(--tau)"});fitSize(t,x1-x0-10,7);}
+    else{Object.keys(BASE).filter(q=>q!=="mn").forEach(q=>{let d="";for(let ee=5;ee<=150;ee+=2)d+=(d?"L":"M")+A.X(ee).toFixed(1)+" "+A.Y(Math.min(400,seferian(q,ee).Tp)).toFixed(1)+" ";
+        el("path",{d:d,fill:"none",stroke:q===k?"var(--sig)":mixc("var(--sig)",30),"stroke-width":q===k?2.6:1.3},svg);
+        const t=lbl(svg,x1-2,A.Y(Math.min(400,seferian(q,150).Tp))-4,BASE[q].n,{"text-anchor":"end",fs:9.5,fill:q===k?"var(--sig)":"var(--muted)"});halo(t,svg);});
+      el("circle",{cx:A.X(e),cy:A.Y(Math.min(400,r.Tp)),r:6,fill:"var(--sig)",stroke:"var(--card)","stroke-width":2},svg);}
+    setVB(svg,W,y1+36);
+    ro.innerHTML=r.mn?fr("<span>"+BASE[k].n+"</span><span><b class='tau'>pas de préchauffage</b></span><span>soudage froid, cordons courts</span>"):fr("<span>C<sub>ch</sub> ≈ "+nf(r.Cch,3)+"</span><span>C<sub>c</sub> ≈ "+nf(r.Cc,3)+"</span><span>T<sub>p</sub> ≈ <b class='sig'>"+nf(r.Tp,0)+" °C</b></span>");
+    let m;
+    if(r.mn)m="Un acier austénitique au manganèse ne trempe pas : le préchauffer est inutile et dangereux, car un maintien prolongé à chaud précipite des carbures fragilisants. On le soude froid, en cordons courts, en surveillant la température entre passes.";
+    else m=BASE[k].n+" de "+nf(e,0)+" mm : carbone équivalent "+nf(r.Cc,3)+", préchauffage d'environ "+nf(r.Tp,0)+" °C pour éviter une zone affectée trempée et laisser partir l'hydrogène."+(r.Tp>250?" Préchauffage élevé : maintien pendant tout le rechargement, refroidissement lent.":"");
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> préchauffer les aciers trempants ; jamais l'acier au manganèse.";
+  }
+  $$("#m3b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m3b",b);draw();}));
+  sE.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : composer une désignation EN 14700
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sH=$("#m4h"),ro=$("#m4r"),msg=$("#m4msg");let f="T",a="Fe15";
+  const APT={c:"corrosion",g:"abrasion",k:"écrouissable",n:"amagnétique",p:"chocs",s:"tenue de coupe",t:"tenue à chaud",z:"écaillage"};
+  function durete(){const A=ALLIAGE[a],v=+sH.value/100;if(A.HB){const H=Math.round(150+v*300);return {H:H,u:"HB",sym:symDurete(H,true)};}const H=Math.round(40+v*30);return {H:H,u:"HRC",sym:symDurete(H,false)};}
+  function draw(){
+    const W=svgW(svg),n=W<560,A=ALLIAGE[a],d=durete();clear(svg);
+    $("#m4ho").textContent=d.H+NB+d.u;
+    const gaz=f==="E"?"":(f==="P"?"I1":a==="Fe15"||a==="Fe20"?"NO":"M21");
+    const sym=d.sym+(A.Hw&&A.HB?"("+A.Hw+")":"");
+    const parts=[[f,"forme",FORME[f]],[a,"alliage",A.d],[A.ty,"composition type","facultatif"],[sym,"dureté",d.H+" "+d.u+(A.Hw&&A.HB?" ; "+A.Hw+" HRC écroui":"")]].concat(gaz?[[gaz,"gaz ou flux",gaz==="NO"?"sans protection":"gaz EN ISO 14175"]]:[]);
+    const nb=parts.length,cols=n?2:nb,cw=(W-20)/cols,ch=n?62:70;
+    parts.forEach((p,i)=>{const x=10+(i%cols)*cw,y=14+Math.floor(i/cols)*(ch+10),obl=i<2;
+      el("rect",{x:x+3,y:y,width:cw-6,height:ch,rx:6,fill:obl?mixc("var(--mat)",22):mixc("var(--muted)",10),stroke:obl?"var(--mat)":"var(--line)"},svg);
+      {const t=lbl(svg,x+cw/2,y+26,p[0],{"text-anchor":"middle",fs:16,"font-weight":"700"});fitSize(t,cw-14,8);}
+      {const t=lbl(svg,x+cw/2,y+44,p[1],{"text-anchor":"middle",fs:10,fill:obl?"var(--mat)":"var(--muted)"});fitSize(t,cw-14,7);}
+      {const t=lbl(svg,x+cw/2,y+58,p[2],{"text-anchor":"middle",fs:9,fill:"var(--muted)"});fitSize(t,cw-14,6);}});
+    const rows=Math.ceil(nb/cols),ya=14+rows*(ch+10)+16;
+    const apts=A.apt.replace(/[()]/g,"").split(" ").filter(x=>APT[x]).map(x=>x+" : "+APT[x]);
+    {const t=lbl(svg,10,ya,"Aptitudes de "+a+" : "+apts.join(" · "),{fs:10.5,"font-weight":"700",fill:"var(--eps)"});fitSize(t,W-20,7);}
+    setVB(svg,W,ya+10);
+    const des=f+" "+a+" − "+A.ty+" − "+sym+(gaz?" − "+gaz:"");
+    ro.innerHTML=fr("<span>EN 14700 <b>"+des+"</b></span>");
+    let m=FORME[f][0].toUpperCase()+FORME[f].slice(1)+", "+A.d+" ; dureté hors dilution "+d.H+" "+d.u+", symbole "+d.sym+".";
+    if(a==="Fe9")m+=" Déposé vers 200 à 250 HB, il durcit sous les chocs jusque vers 50 HRC : la dureté écrouie se note entre parenthèses.";
+    if(a==="Fe15"&&f==="T")m+=" Les fils fourrés de fonte au chrome s'emploient souvent sans gaz (NO).";
+    msg.innerHTML=fr(m)+"<br><b>À retenir :</b> forme et symbole d'alliage obligatoires ; composition, dureté et gaz facultatifs.";
+  }
+  $$("#m4f .btn").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;setOn("#m4f",b);draw();}));
+  $$("#m4a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.a;setOn("#m4a",b);const A=ALLIAGE[a];sH.value=A.HB?Math.round((A.H-150)/3):Math.round((A.H-40)/0.3);draw();}));
+  sH.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le plan chocs-abrasion
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sC=$("#m5c"),sA=$("#m5a"),sT=$("#m5t"),ro=$("#m5r"),msg=$("#m5msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,c=+sC.value,a=+sA.value,chaud=+sT.value===1,best=choisir(c,a,chaud);clear(svg);
+    $("#m5co").textContent=nf(c,1);$("#m5ao").textContent=nf(a,1);$("#m5to").textContent=chaud?"oui":"non";
+    setOn("#m5b",$$("#m5b .btn").find(b=>+b.dataset.c===c&&+b.dataset.a===a&&+b.dataset.t===+sT.value)||null);
+    const x0=n?44:56,x1=W-16,y0=32,y1=n?260:290;
+    const A=axes(svg,x0,x1,y0,y1,0,10,0,10,"intensité des chocs","intensité de l'abrasion",2,2);
+    FAM.forEach(f=>{const on=f===best,dim=chaud&&!f.chaud;el("circle",{cx:A.X(f.ch),cy:A.Y(f.ab),r:on?9:6,fill:on?"var(--gam)":dim?mixc("var(--muted)",20):mixc("var(--eps)",45),stroke:on?"var(--ink)":"var(--card)","stroke-width":on?2:1},svg);
+      const t=lbl(svg,A.X(f.ch)+(f.ch>7?-11:11),A.Y(f.ab)+4,f.n,{"text-anchor":f.ch>7?"end":"start",fs:9.5,fill:on?"var(--ink)":dim?"var(--muted)":"var(--eps)","font-weight":on?"700":"400"});fitText(t,x0,x1-2);halo(t,svg);});
+    el("path",{d:"M"+(A.X(c)-8)+" "+A.Y(a)+" L"+(A.X(c)+8)+" "+A.Y(a)+" M"+A.X(c)+" "+(A.Y(a)-8)+" L"+A.X(c)+" "+(A.Y(a)+8),stroke:"var(--sig)","stroke-width":3},svg);
+    setVB(svg,W,y1+36);
+    ro.innerHTML=fr("<span>chocs "+nf(c,1)+" · abrasion "+nf(a,1)+"</span><span>"+(chaud?"à chaud":"à froid")+"</span><span>conseillé : <b class='gam'>"+best.n+"</b></span>");
+    const M={"aciers austénitiques au manganèse":"Chocs dominants : un acier au manganèse, tenace, durcit en surface sous les coups ; à souder froid.",
+      "aciers faiblement alliés":"Usure et chocs modérés : un acier faiblement allié, martensitique ou bainitique, tenace, aussi bon pour la reconstitution.",
+      "aciers à outils":"Chocs et abrasion à chaud : un acier à outils garde sa dureté vers 500 à 600 °C.",
+      "inox martensitiques":"Travail à chaud avec fatigue thermique ou corrosion : un inox martensitique à plus de 12 % de chrome.",
+      "fontes au chrome":"Abrasion dominante, peu de chocs : une fonte au chrome riche en carbures, en quadrillage, avec fissures de détente.",
+      "fontes au chrome à carbures complexes":"Abrasion forte, éventuellement à chaud : une fonte à carbures complexes (chrome, molybdène, niobium, vanadium, tungstène).",
+      "carbures de tungstène":"Abrasion extrême sans chocs : des carbures de tungstène dans une matrice tenace ; dépôt fragile, faible apport de chaleur.",
+      "alliages de cobalt ou de nickel":"Chaleur, frottement métal sur métal et corrosion : un alliage de cobalt ou de nickel, qui garde sa dureté à plusieurs centaines de degrés."};
+    msg.innerHTML=fr(M[best.n])+"<br><b>À retenir :</b> ça cogne, manganèse ; ça racle, chrome ou tungstène ; ça chauffe, cobalt, nickel, outils.";
+  }
+  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{sC.value=b.dataset.c;sA.value=b.dataset.a;sT.value=b.dataset.t;draw();}));
+  [sC,sA,sT].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Une pompe dont les aubes se creusent sous l'effet de bulles de vapeur qui implosent subit :",o:["de l'abrasion","de l'adhésion","de la cavitation","de la fatigue thermique"],c:2,e:"Les bulles implosent contre la paroi et arrachent de la matière ; c'est la cavitation."},
+    {q:"Contre du sable siliceux (≈ 1 100 HV), une surface martensitique à 650 HV :",o:["résiste parfaitement","ne s'use que par corrosion","est plus dure que le quartz","s'use vite, car elle est moins dure que l'abrasif"],c:3,e:"Rapport des duretés 0,59 : le sable raye ; il faut des carbures, plus durs que le quartz."},
+    {q:"Contre des chocs violents, on choisit plutôt :",o:["un acier austénitique au manganèse, tenace et écrouissable","la surface la plus dure possible","une fonte au chrome","des carbures de tungstène"],c:0,e:"Une surface très dure s'écaille sous les chocs ; l'acier au manganèse durcit en surface en restant tenace."},
+    {q:"Une couche tampon sert à :",o:["rendre la pièce plus dure","remplacer le rechargement dur","réduire le prix du produit","assurer la transition entre le métal de base et le rechargement dur, et arrêter les fissures"],c:3,e:"Couche intermédiaire ductile : transition métallurgique, arrêt des fissures, appui du dépôt dur."},
+    {q:"La dilution vaut :",o:["A/(A + B)","B/(A + B)","A/B","B/A"],c:1,e:"B : aire du métal de base fondu ; A : aire du métal d'apport déposé ; D = B/(A + B)."},
+    {q:"Avec une dilution de 30 %, une fonte au chrome à 27 % Cr déposée sur un acier sans chrome donne en première couche environ :",o:["8 % de chrome","19 % de chrome","27 % de chrome","30 % de chrome"],c:1,e:"x₁ = 27 + (0 − 27) × 0,30 ≈ 18,9 % ; la deuxième couche atteint environ 24,6 %."},
+    {q:"Le procédé de rechargement qui dilue le moins, parmi ceux-ci :",o:["plasma à poudre","arc submergé","électrode enrobée","fil fourré"],c:0,e:"Plasma à poudre et laser diluent de quelques pour cent ; l'arc submergé jusqu'à 40 % environ."},
+    {q:"Les fissures transversales régulières d'un dépôt de fonte au chrome :",o:["imposent toujours de tout refaire","viennent de l'hydrogène seulement","sont des fissures de détente, souvent acceptées, qu'une couche tampon empêche de gagner le métal de base","prouvent une dilution nulle"],c:2,e:"Elles relâchent les contraintes de retrait ; sous chocs, une couche tampon évite qu'elles se propagent."},
+    {q:"Un acier austénitique au manganèse se recharge :",o:["préchauffé à 300 °C","après une trempe","uniquement au laser","froid, sans préchauffage, avec une température entre passes basse"],c:3,e:"Maintenu chaud, il précipite des carbures et se fragilise : on le soude froid."},
+    {q:"Dans la désignation EN 14700 « T Fe15 − C5Cr27 − 60 − NO », le « T » indique :",o:["une température","un fil ou une baguette fourrés","un acier à outils","le titane"],c:1,e:"Première partie : la forme du produit (E, S, T, R, B, C, P) ; Fe15 est le symbole d'alliage."},
+    {q:"Dans l'EN 14700, l'aptitude « g » signifie :",o:["résistance à l'abrasion","résistance aux chocs","résistance à la corrosion","tenue à chaud"],c:0,e:"g : abrasion ; p : chocs ; k : écrouissable ; t : chaud ; c : corrosion ; n : amagnétique."},
+    {q:"Pour comparer la tenue à l'abrasion de deux dépôts, on utilise de préférence :",o:["un essai de dureté seul","un ressuage","un essai d'abrasion au sable et à la roue caoutchoutée (ASTM G65)","un aimant"],c:2,e:"L'essai mesure une perte de volume et tient compte des carbures, mieux que la dureté globale."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour la suite":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="corrosion-usure-cours2-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour la suite !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="corrosion-usure-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>
