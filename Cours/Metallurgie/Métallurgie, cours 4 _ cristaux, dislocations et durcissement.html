@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Métallurgie, cours 4 : cristaux, dislocations et durcissement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Métallurgie</p>
+        <h1>Cristaux, dislocations et durcissement : comment un métal se déforme</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>4 : glissement, dislocations, écrouissage, recristallisation</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>structure cubique centrée et cubique à faces centrées du fer (Métallurgie, cours 1) ; réseaux et sites d'insertion (Inox, cours 1) ; essai de traction et courbe contrainte-déformation (Essais, cours 1)</b></div>
+      <div><small>À la fin tu sais</small><b>expliquer la déformation plastique par le glissement de plans denses et calculer un facteur de Schmid ; décrire les dislocations coin et vis, le vecteur de Burgers et la raison de leur facilité de glissement ; relier l'écrouissage à la densité de dislocations et lire une loi d'Hollomon ; distinguer restauration, recristallisation et grossissement du grain, avec l'écrouissage critique ; expliquer le travail à chaud et ce que la chaleur du soudage fait d'un métal écroui</b></div>
+    </div>
+  </div>
+  <p class="lede">Un métal se déforme sans casser parce que ses cristaux glissent, plan sur plan, et ils glissent facilement grâce à des défauts : les dislocations. Les multiplier et les gêner, c'est durcir le métal ; le chauffer, c'est les effacer et faire renaître des grains neufs. Ce cours suit ce fil, du cristal à la ZAT, et donne les ordres de grandeur que l'examen attend. Les manipulations tirent sur un monocristal, font avancer une dislocation, écrouissent quatre métaux et recuisent une tôle laminée.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur en rouge, les défauts en violet, les choix en vert, les efforts en orange, les mesures en bleu, la structure en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">T<sub>f</sub></span><span class="tau">⊥</span><span class="tau">ρ</span></div><p><span class="sig">rouge</span> : la chaleur (recuit, travail à chaud, soudage) ; <span class="tau">violet</span> : les défauts du cristal (dislocations, lacunes)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les réglages</small><div class="cc-syms"><span class="mat">φ</span><span class="mat">ε</span><span class="frc">σ</span><span class="frc">τ</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (orientation, écrouissage, durée de recuit) ; en <span class="frc">orange</span> : les efforts et les cissions</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">m</span><span class="eps">σ<sub>y</sub></span><span class="eps">HV</span><span class="gam">grain</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (facteur de Schmid, limite d'élasticité, dureté) ; <span class="gam">bleu-vert</span> : la structure (réseau, grains)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b>Noir</b> : la géométrie dessinée (éprouvettes, plans, axes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Cristaux et glissement</a>
+    <a href="#c2">2 Les dislocations</a>
+    <a href="#c3">3 Écrouir et durcir</a>
+    <a href="#c4">4 Restaurer, recristalliser, grossir</a>
+    <a href="#c5">5 À chaud et dans la ZAT</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="gam">cc</span> (fer α) · <span class="gam">cfc</span> (fer γ)</div>Le fer change de réseau en chauffant : cubique centré à l'ambiante, cubique à faces centrées au-dessus de 912 °C (Métallurgie, cours 1).</div>
+    <div><div class="f">insertion · substitution</div>Les petits atomes (C, N, H) se glissent entre ceux du fer ; les gros (Mn, Ni, Cr) prennent leur place (Inox, cours 1).</div>
+    <div><div class="f"><span class="eps">R<sub>e</sub></span>, <span class="eps">R<sub>m</sub></span>, A %</div>La courbe de traction montre une partie élastique, puis plastique, puis la striction (Essais, cours 1).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.1 « Structures et propriétés des métaux »</b>, dans le domaine « Comportement des matériaux en soudage » du référentiel de l'IIW. Attendus de l'IWE : connaître les structures cristallines et leurs défauts, expliquer la déformation plastique et les mécanismes de durcissement, décrire restauration, recristallisation et croissance du grain, et ce qu'en fait le soudage.</div>
+
+  <div class="def"><b>📖 Notations et sigles</b>. <b>cc</b>, <b>cfc</b>, <b>hc</b> : cubique centré, cubique à faces centrées, hexagonal compact. <b>τ</b> : cission (contrainte de cisaillement) ; <b>τ<sub>c</sub></b> : cission critique ; <b>m</b> : facteur de Schmid ; <b>b</b> : vecteur de Burgers ; <b>μ</b> : module de cisaillement ; <b>ρ</b> : densité de dislocations (m<sup>−2</sup>) ; <b>T<sub>f</sub></b> : température de fusion, en kelvins dans les rapports ; <b>ZAT</b> : zone affectée thermiquement ; <b>HV</b> : dureté Vickers. Les manipulations sont des modèles pédagogiques.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Chaque cordon chauffe un métal souvent écroui ou à grain fin : la ZAT se restaure, recristallise ou voit son grain grossir. Comprendre les dislocations, c'est comprendre pourquoi une tôle laminée s'adoucit et pourquoi le grain grossi près de la ligne de fusion est moins tenace.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div><b>0 Le diagramme plomb-étain</b>Phases et microstructures d'un binaire.</div>
+    <div><b>1 Le fer-carbone</b>Du fer pur à la perlite.</div>
+    <div><b>2 Cinétique, TTT, TRC</b>Transformations et éléments d'addition.</div>
+    <div><b>3 Martensite et soudage</b>Traitements thermiques, t<sub>8/5</sub>, fissuration à froid.</div>
+    <div class="here"><b>4 Cristaux, dislocations, durcissement</b>Glissement, écrouissage, recristallisation.</div>
+    <div><b>5 De l'aciérie au certificat</b>Élaborer, désigner, certifier.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Cristaux et glissement</b><p>Des plans denses qui glissent, et la loi de Schmid.</p></li>
+    <li><span class="dot">2</span><b>Les dislocations</b><p>Le défaut qui rend le glissement facile.</p></li>
+    <li><span class="dot">3</span><b>Écrouir et durcir</b><p>Gêner les dislocations : la loi d'Hollomon et les quatre leviers.</p></li>
+    <li><span class="dot">4</span><b>Restaurer, recristalliser, grossir</b><p>Ce que la chaleur fait d'un métal écroui.</p></li>
+    <li><span class="dot">5</span><b>À chaud et dans la ZAT</b><p>Travail à chaud, fibrage, et le métal sous la flamme du soudage.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Cristaux et glissement</h2><p>Des plans denses qui glissent, et la loi de Schmid</p></div>
+    <div class="c-img"><span class="ico">🃏</span><span><small>Image à retenir</small>Le jeu de cartes : pousse un paquet de biais, les cartes glissent les unes sur les autres ; un cristal fait de même avec ses plans les plus denses, et glisse le mieux quand on le tire à 45°</span></div>
+  </div>
+
+  <p>Tire sur un fil de cuivre : il s'allonge et ne revient pas. À l'échelle des atomes, rien ne s'est étiré durablement ; des tranches du <span class="gam">cristal</span> ont <span class="frc">glissé</span> les unes sur les autres, comme les cartes d'un paquet poussé de biais. Elles glissent sur les plans où les atomes sont le plus serrés, et dans les directions où ils se touchent.</p>
+
+  <div class="def"><b>📖 Systèmes de glissement.</b> Un <b>système de glissement</b> associe un plan dense et une direction dense contenue dans ce plan. Réseau <b>cubique à faces centrées</b> (cfc : fer γ, aluminium, cuivre, nickel, inox austénitiques) : plans {111}, directions &lt;110&gt;, 12 systèmes. <b>Cubique centré</b> (cc : fer α, ferrite, chrome, molybdène) : plans {110}, directions &lt;111&gt;, 12 systèmes, et d'autres plans moins denses, jusqu'à 48. <b>Hexagonal compact</b> (hc : zinc, magnésium, titane α) : surtout le plan de base, 3 systèmes. Une traction σ ne pousse un système qu'à travers sa <b>cission résolue</b> τ, la part de la contrainte qui agit dans le plan et dans la direction de glissement. Le glissement démarre quand τ atteint la <b>cission critique</b> τ<sub>c</sub>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">τ</span> = <span class="frc">σ</span>·cos <span class="mat">φ</span>·cos <span class="mat">λ</span> = <span class="eps">m</span>·<span class="frc">σ</span></span></div><p class="cap">Loi de Schmid. <span class="mat">φ</span> angle entre l'axe de traction et la normale au plan ; <span class="mat">λ</span> angle entre l'axe et la direction de glissement ; <span class="eps">m</span> facteur de Schmid, au plus 0,5, atteint à φ = λ = 45°.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : le jeu de cartes</p>
+    <p class="lab-sub">Fais tourner le plan de glissement d'un monocristal tiré : la courbe donne le facteur de Schmid, la lecture la contrainte qu'il faut pour le faire glisser. Compare ensuite au polycristal.<span class="predict">🔮 Prédis d'abord : un plan perpendiculaire à l'effort (φ = 0°) glisse-t-il facilement ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="mono" type="button">Monocristal</button>
+      <button class="btn" data-g="poly" type="button">Polycristal</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Tourner le plan</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1p">Angle <span class="mat">φ</span></label><input type="range" id="m1p" min="0" max="90" step="1" value="30"><output id="m1po"></output></div>
+    <svg id="m1svg" role="img" aria-label="Monocristal tiré avec son plan de glissement, et facteur de Schmid selon l'angle"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> À φ = 30° et λ = 60° : m = cos 30° × cos 60° = 0,866 × 0,5 = 0,433 ; le cristal glisse quand σ = τ<sub>c</sub>/0,433 = 2,31 τ<sub>c</sub>. À 45°, il suffit de 2 τ<sub>c</sub>. Un <b>polycristal</b> est plus dur : chaque grain, orienté au hasard, doit se déformer avec ses voisins et activer plusieurs systèmes ; en moyenne, σ<sub>y</sub> ≈ 3,06 τ<sub>c</sub> (facteur de Taylor des cfc). Le nombre de systèmes compte aussi : les cfc en ont beaucoup qui restent faciles à froid, d'où leur ductilité à toute température ; dans les cc, la cission critique monte fortement quand la température baisse, d'où la transition ductile-fragile des aciers ferritiques.</p>
+
+  <div class="warn"><b>⚠️ Piège : φ et λ ne sont pas complémentaires en général.</b> φ + λ = 90° seulement quand l'axe, la normale et la direction sont dans un même plan, comme dans la manipulation. Sinon, on calcule les deux cosinus séparément.</div>
+  <div class="weld"><b>🔥 Pour le soudeur</b>, c'est la raison de l'essai de résilience des aciers non austénitiques : la ferrite cc peut devenir fragile au froid, l'austénite cfc des inox 304L, non.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : solutions solides et réseau</summary>
+    <p>Un atome étranger change le réseau localement. Petit, il se loge dans un interstice (carbone, azote, hydrogène) ; de taille voisine, il remplace un atome du réseau (manganèse, nickel, chrome) ; au-delà d'environ 15 % d'écart de rayon, sa solubilité devient faible. Dans les deux cas, il déforme le réseau autour de lui et gêne le glissement : c'est le durcissement par solution solide du chapitre 3. Les adresses de chaque élément dans l'acier sont détaillées dans Éléments d'alliage, cours 1.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Glissement sur plans et directions denses : cfc {111}&lt;110&gt;, cc {110}&lt;111&gt;.</li>
+      <li>τ = σ·cos φ·cos λ ; m au plus 0,5, à 45°.</li>
+      <li>Polycristal : σ<sub>y</sub> ≈ 3 τ<sub>c</sub> ; cc : transition ductile-fragile, cfc : non.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Les dislocations</h2><p>Le défaut qui rend le glissement facile</p></div>
+    <div class="c-img"><span class="ico">🐛</span><span><small>Image à retenir</small>La chenille : elle n'avance pas tout son corps à la fois, elle fait courir une bosse de la tête à la queue ; la dislocation fait de même avec un demi-plan d'atomes</span></div>
+  </div>
+
+  <p>Faire glisser d'un coup tout un plan d'atomes sur son voisin demanderait de rompre toutes les liaisons en même temps. Le calcul donne pour le fer une cission de l'ordre du <span class="frc">dixième du module de cisaillement</span>, plus de dix gigapascals ; le fer réel cède vers quelques dizaines de mégapascals. L'écart s'explique par un défaut linéaire du cristal, la <span class="tau">dislocation</span> : elle fait glisser le plan rangée par rangée, comme la bosse d'une chenille.</p>
+
+  <div class="def"><b>📖 Dislocation et vecteur de Burgers.</b> Une <b>dislocation coin</b> est le bord d'un demi-plan d'atomes en trop, inséré dans le cristal ; une <b>dislocation vis</b> tord les plans en hélice autour de sa ligne ; une dislocation <b>mixte</b> est entre les deux. Le <b>vecteur de Burgers b</b> mesure le décalage qu'elle produit : un circuit d'atomes qui l'entoure ne se referme pas, il manque b. b est parallèle à la direction de glissement ; il est perpendiculaire à la ligne pour une coin, parallèle pour une vis. Le passage complet d'une dislocation décale le cristal de b. Les plans les plus denses, les plus espacés, et les directions où b est le plus court, sont ceux où la <b>cission de Peierls</b>, le frottement du réseau, est la plus faible.</div>
+
+  <div class="fx"><div class="row big"><span><span class="frc">τ<sub>th</sub></span> ≈ <span class="eps">μ</span>/2π · <span class="tau">E</span> ≈ <span class="eps">μ</span>·<span class="tau">b</span>²/2 · <span class="tau">τ<sub>FR</sub></span> ≈ <span class="eps">μ</span>·<span class="tau">b</span>/L</span></div><p class="cap">Cission théorique d'un cristal parfait ; énergie d'une dislocation par unité de longueur ; cission qui active une source de Frank-Read de longueur L, qui multiplie les dislocations. Fer : μ ≈ 80 GPa, b = 0,248 nm.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la chenille</p>
+    <p class="lab-sub">Sous la cission τ, une dislocation coin (⊥) traverse le cristal de gauche à droite : suis le demi-plan en trop, puis regarde les faces à la fin.<span class="predict">🔮 Prédis d'abord : quand la dislocation est sortie, de combien le haut du cristal a-t-il glissé ?</span></p>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Faire avancer la dislocation</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2x">Avancée</label><input type="range" id="m2x" min="0" max="100" step="5" value="0"><output id="m2xo"></output></div>
+    <svg id="m2svg" role="img" aria-label="Réseau d'atomes traversé par une dislocation coin le long du plan de glissement"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Pour le fer, μ ≈ 80 GPa : τ<sub>th</sub> ≈ 80 / 2π ≈ 13 GPa, environ 250 fois la limite d'élasticité observée du fer pur. Dans le fer cc, b = a√3/2 = 0,287 × 0,866 ≈ 0,248 nm ; une marche de glissement de 1 µm visible au microscope représente donc environ 1 000 / 0,248 ≈ 4 000 dislocations sorties par le même plan. Un métal bien recuit contient de l'ordre de 10<sup>10</sup> à 10<sup>12</sup> m de dislocations par m³ ; un métal très écroui, 10<sup>15</sup> à 10<sup>16</sup> m<sup>−2</sup> : les sources de Frank-Read les multiplient pendant la déformation.</p>
+
+  <div class="warn"><b>⚠️ Piège : le sens de déplacement de la vis.</b> Une dislocation coin avance dans la direction de b ; une dislocation vis avance perpendiculairement à b. Le cristal glisse pourtant toujours de b dans la direction de glissement.</div>
+  <div class="mnemo"><b>🧠 Moyen mnémotechnique :</b> coin, b ⊥ ligne ; vis, b ∥ ligne, comme l'axe d'une vis.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : interactions et montée</summary>
+    <p>Autour d'une dislocation coin, le réseau est comprimé au-dessus du plan de glissement et tendu en dessous. Deux dislocations de signes opposés sur le même plan s'attirent et s'annihilent ; de même signe, elles se repoussent. Les atomes étrangers se logent dans ces zones déformées et ancrent les dislocations : c'est l'origine du palier de limite d'élasticité des aciers doux. À chaud, une dislocation coin peut aussi « monter » hors de son plan en absorbant des lacunes, ce qui lui permet de contourner un obstacle : c'est un ressort de la restauration.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Sans dislocations, il faudrait μ/2π : des gigapascals.</li>
+      <li>Coin : b ⊥ ligne ; vis : b ∥ ligne ; chaque passage décale de b.</li>
+      <li>ρ : 10<sup>10</sup> à 10<sup>12</sup> m<sup>−2</sup> recuit, 10<sup>15</sup> à 10<sup>16</sup> écroui.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Écrouir et durcir</h2><p>Gêner les dislocations : la loi d'Hollomon et les quatre leviers</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>L'embouteillage : plus les dislocations sont nombreuses, plus elles se croisent et se bloquent ; le métal durcit à mesure qu'on le déforme</span></div>
+  </div>
+
+  <p>Plie un fil de cuivre recuit : la première fois, c'est facile ; au même endroit, la deuxième fois, il résiste. En se déformant, le métal a multiplié ses <span class="tau">dislocations</span> : elles se croisent, s'accrochent, s'empilent, comme des voitures dans un <span class="eps">embouteillage</span>. C'est l'<span class="mat">écrouissage</span>. Durcir un métal, c'est toujours gêner les dislocations ; l'écrouissage le fait avec d'autres dislocations, mais il existe trois autres obstacles.</p>
+
+  <div class="def"><b>📖 Écrouissage et mécanismes de durcissement.</b> L'augmentation de la contrainte d'écoulement avec la densité de dislocations suit la <b>loi de Taylor</b>. Sur la courbe de traction vraie, le domaine plastique suit souvent la <b>loi d'Hollomon</b>, de coefficient d'écrouissage n. Quatre obstacles freinent les dislocations, et leurs effets s'additionnent : les autres <b>dislocations</b> (écrouissage) ; les atomes en <b>solution solide</b> ; les <b>joints de grains</b> (loi de Hall-Petch : plus le grain est fin, plus R<sub>e</sub> monte) ; les <b>précipités</b>, cisaillés s'ils sont petits et cohérents, contournés sinon (mécanisme d'Orowan), avec un maximum entre les deux. Leur emploi dans les aciers est détaillé dans Éléments d'alliage, cours 1.</div>
+
+  <div class="fx"><div class="row big"><span>Δ<span class="eps">σ</span> = α·M·<span class="eps">μ</span>·<span class="tau">b</span>·√<span class="tau">ρ</span> · <span class="frc">σ</span> = K·<span class="mat">ε</span><sup>n</sup> · striction à <span class="mat">ε</span> = n</span></div><p class="cap">Taylor : α ≈ 0,3, M ≈ 3 (facteur de Taylor). Hollomon : σ et ε vraies ; K coefficient de résistance, n coefficient d'écrouissage. En traction, la striction commence quand ε vraie = n (critère de Considère).</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : l'embouteillage</p>
+    <p class="lab-sub">Choisis un métal et fais monter la déformation : la courbe d'Hollomon donne la contrainte d'écoulement, la loi de Taylor la densité de dislocations, et le point violet le début de la striction.<span class="predict">🔮 Prédis d'abord : lequel s'écrouit le plus, l'acier doux ou l'inox 304 ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn on" data-g="acier" type="button">Acier doux</button>
+      <button class="btn" data-g="inox" type="button">Inox 304</button>
+      <button class="btn" data-g="cuivre" type="button">Cuivre</button>
+      <button class="btn" data-g="alu" type="button">Aluminium 1100</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Déformer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3e">Déformation vraie <span class="mat">ε</span></label><input type="range" id="m3e" min="0.01" max="0.6" step="0.01" value="0.2"><output id="m3eo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Courbes d'écrouissage d'Hollomon de quatre métaux"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Acier doux recuit, K ≈ 530 MPa, n ≈ 0,26 : à ε = 0,2, σ = 530 × 0,2<sup>0,26</sup> ≈ 349 MPa, et la striction commence à ε = 0,26. L'inox 304 recuit (K ≈ 1 275 MPa, n ≈ 0,45) s'écrouit beaucoup plus : 618 MPa à ε = 0,2, striction tardive. D'où sa grande ductilité, mais aussi les outils qui chauffent quand on l'usine. Par la loi de Taylor, 349 MPa dans l'acier correspondent à environ 4 × 10<sup>14</sup> m<sup>−2</sup> de dislocations, ordre de grandeur d'un métal moyennement écroui.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'écrouissage n'est pas gratuit.</b> Chaque mégapascal gagné par écrouissage est payé en ductilité, et il disparaît au premier chauffage un peu fort, celui d'un cordon par exemple (chapitre 4).</div>
+  <div class="weld"><b>🔥 Seul le grain fin</b> durcit sans faire perdre de ténacité ; c'est pourquoi les aciers de construction modernes misent sur lui, et pourquoi le grain grossi de la ZAT est un point faible.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : énergie stockée</summary>
+    <p>La plus grande part du travail de déformation part en chaleur ; seuls 5 à 15 % restent stockés sous forme de dislocations et de lacunes. Cette énergie, de l'ordre de μb²ρ/2 par unité de volume, est faible mais suffit à rendre l'état écroui instable : chauffé, le métal la libère par restauration puis par recristallisation.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Écrouissage : Δσ ∝ √ρ ; Hollomon σ = K·ε<sup>n</sup>, striction à ε = n.</li>
+      <li>Quatre obstacles : dislocations, solutés, joints de grains, précipités ; ils s'additionnent.</li>
+      <li>Grain fin : seul levier qui durcit sans fragiliser.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Restaurer, recristalliser, grossir</h2><p>Ce que la chaleur fait d'un métal écroui</p></div>
+    <div class="c-img"><span class="ico">🌱</span><span><small>Image à retenir</small>La forêt qui repousse : chauffé, le métal écroui range d'abord ses dislocations, puis fait naître de jeunes grains sans dislocations qui envahissent tout, et les plus grands finissent par étouffer les petits</span></div>
+  </div>
+
+  <p>Un métal écroui garde en lui l'énergie de ses dislocations. Tant qu'il reste froid, rien ne bouge. Chauffé, il s'en débarrasse en trois temps. La <span class="eps">restauration</span> range et annihile une partie des dislocations. La <span class="gam">recristallisation</span> fait naître de nouveaux grains sans dislocations, qui dévorent le métal écroui. Enfin le <span class="sig">grossissement</span> des grains : les plus gros mangent les plus petits pour réduire la surface de leurs joints.</p>
+
+  <div class="def"><b>📖 Les trois étapes.</b> <b>Restauration</b> : à température modérée, sans incubation ; annihilation de dislocations, élimination de lacunes, arrangement en parois (polygonisation) ; la dureté baisse un peu, les grains restent étirés. <b>Recristallisation</b> : germination sur les joints et les bandes de glissement, après une incubation, puis croissance ; les propriétés du métal recuit reviennent. La <b>température de recristallisation</b> (recristallisation complète en une heure environ) vaut de l'ordre de 0,3 à 0,5 T<sub>f</sub> (en kelvins) pour un métal pur, 0,5 à 0,7 T<sub>f</sub> pour un alliage ; elle baisse quand l'écrouissage augmente. En dessous d'un <b>écrouissage critique</b> de quelques pour cent, pas de recristallisation ; juste au-dessus, peu de germes, donc de très gros grains. <b>Grossissement</b> : sans écrouissage préalable, à haute température ou longtemps ; des particules fines l'épinglent (effet Zener).</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">T<sub>rx</sub></span> ≈ 0,3 à 0,5 <span class="sig">T<sub>f</sub></span> (pur) · d<sup>2</sup> − d<sub>0</sub><sup>2</sup> ≈ k·t</span></div><p class="cap">Recristallisation d'un métal pur en une heure, températures en kelvins ; grossissement parabolique du grain de taille d, à partir de d<sub>0</sub>, à température donnée (k croît très vite avec la température).</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : la forêt qui repousse</p>
+    <p class="lab-sub">Choisis le métal et son écrouissage, puis monte la température d'un recuit d'une heure : regarde les grains, la dureté et l'état.<span class="predict">🔮 Prédis d'abord : un fer écroui de 6 % seulement, recuit à 700 °C, aura-t-il un grain plus fin ou plus gros qu'au départ ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn on" data-g="fer" type="button">Fer</button>
+      <button class="btn" data-g="cuivre" type="button">Cuivre</button>
+      <button class="btn" data-g="alu" type="button">Aluminium</button>
+    </div>
+    <div class="btns" id="m4pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Chauffer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m4e">Écrouissage <span class="mat">ε</span></label><input type="range" id="m4e" min="0" max="60" step="1" value="50"><output id="m4eo"></output></div>
+    <div class="ctrl"><label for="m4t">Recuit 1 h à <span class="sig">T</span></label><input type="range" id="m4t" min="20" max="900" step="10" value="20"><output id="m4to"></output></div>
+    <svg id="m4svg" role="img" aria-label="Microstructure, dureté et état d'un métal écroui puis recuit"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Fer commercialement pur écroui à 50 % : environ 165 HV. Recuit à 300 °C, il se restaure (≈ 150 HV, grains toujours étirés) ; à 450 °C, il recristallise, retombe à 80 HV, avec des grains d'environ 20 µm ; au-delà de 600 °C environ, les grains grossissent. Pour le fer, T<sub>f</sub> = 1 811 K : 0,38 T<sub>f</sub> ≈ 690 K, soit environ 415 °C. Écroui à 6 % seulement, il recristallise plus haut, vers 610 °C, et donne des grains de l'ordre de 230 µm : c'est l'effet de l'écrouissage critique.</p>
+
+  <div class="warn"><b>⚠️ Piège : recristalliser n'est pas changer de phase.</b> La recristallisation crée de nouveaux grains de la même phase, sans transformation α ⇄ γ ; elle n'a rien à voir avec la normalisation, qui passe par l'austénite.</div>
+  <div class="weld"><b>🔥 Un pli léger</b>, une pièce dressée à la presse, puis un cordon ou un recuit : de quoi tomber sur l'écrouissage critique et faire pousser de gros grains, moins tenaces.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : cinétique d'Avrami</summary>
+    <p>À température donnée, la fraction recristallisée suit une courbe en S : X = 1 − exp(−k·t<sup>n</sup>), loi de Johnson-Mehl-Avrami-Kolmogorov. Le temps pour atteindre 50 % suit une loi d'Arrhenius : il est divisé par un grand facteur pour quelques dizaines de degrés de plus. Les impuretés, même à quelques ppm, retardent la recristallisation et peuvent la décaler de plus de cent degrés dans un aluminium très pur.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Restauration, recristallisation, grossissement : trois étapes à température croissante.</li>
+      <li>T<sub>rx</sub> ≈ 0,3 à 0,5 T<sub>f</sub> (pur) ; plus d'écrouissage, plus bas et plus fin.</li>
+      <li>Écrouissage critique : pas de germes, ou très gros grains.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>À chaud et dans la ZAT</h2><p>Travail à chaud, fibrage, et le métal sous la chaleur du soudage</p></div>
+    <div class="c-img"><span class="ico">🔨</span><span><small>Image à retenir</small>Le forgeron : il frappe le métal rouge, qui se répare entre deux coups ; la pièce reste malléable et à grain fin, mais ses inclusions s'étirent en fibres, comme le bois</span></div>
+  </div>
+
+  <p>Au-dessus d'environ la moitié de sa température de fusion, un métal se <span class="eps">restaure</span> et <span class="gam">recristallise</span> pendant qu'on le déforme : c'est le travail à chaud. Les dislocations créées par chaque passe de laminage ou chaque coup de forge disparaissent aussitôt ; le métal reste malléable, et les efforts restent modestes. Les grains se reforment fins, mais les <span class="tau">inclusions</span>, elles, s'allongent dans le sens de la déformation.</p>
+
+  <div class="def"><b>📖 Mécanismes dynamiques et corroyage.</b> <b>Restauration dynamique</b> : la contrainte d'écoulement se stabilise, les dislocations se rangent en sous-grains ; c'est le cas des métaux à forte énergie de faute d'empilement, ferrite et aluminium. <b>Recristallisation dynamique</b> : la contrainte monte, puis chute quand de nouveaux grains naissent, parfois en oscillant ; c'est le cas de l'austénite, du cuivre, du nickel. Températures de forgeage typiques : jusqu'à 1 250 °C environ pour l'acier, 300 à 460 °C pour l'aluminium, 750 à 1 040 °C pour le titane. Le <b>corroyage</b>, rapport des sections avant et après mise en forme, referme les porosités et affine le grain, mais aligne les inclusions (sulfures de manganèse étirés) : c'est le <b>fibrage</b>, qui rend la tôle moins ductile dans son épaisseur.</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">T</span> &gt; 0,5 <span class="sig">T<sub>f</sub></span> : travail à chaud · <span class="sig">T</span> &lt; 0,3 <span class="sig">T<sub>f</sub></span> : travail à froid (écrouissage)</span></div><p class="cap">Températures en kelvins. Le plomb, qui fond à 327 °C, est « à chaud » dès l'ambiante ; le tungstène doit dépasser 1 500 °C environ.</p></div>
+
+  <p><b>Exploitation : ce que le soudage fait de tout cela.</b> Un cordon parcourt dans la ZAT toute l'échelle de température. Sur un métal <span class="mat">écroui</span>, la zone portée au-delà de la température de recristallisation s'adoucit : un aluminium écroui y revient à l'état recuit (Non-ferreux, cours 2), un acier formé à froid y perd son écrouissage. Près de la ligne de fusion, au-delà de 1 100 °C environ, le grain d'austénite <span class="sig">grossit</span> en quelques secondes, d'autant plus que l'énergie est forte : c'est la zone à gros grains, la moins tenace de la ZAT (Soudabilité, cours 1). Des précipités stables comme le nitrure de titane l'épinglent (Éléments d'alliage, cours 1). Enfin, le fibrage d'une tôle laminée prépare l'arrachement lamellaire sous un cordon en T (Soudabilité, cours 3).</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Métal</th><th>T<sub>f</sub></th><th>0,5 T<sub>f</sub></th><th>À l'ambiante, il est travaillé…</th></tr></thead>
+    <tbody>
+      <tr><td>Plomb</td><td>600 K</td><td>300 K (27 °C)</td><td>à chaud</td></tr>
+      <tr><td>Aluminium</td><td>933 K</td><td>467 K (194 °C)</td><td>à froid</td></tr>
+      <tr><td>Cuivre</td><td>1 358 K</td><td>679 K (406 °C)</td><td>à froid</td></tr>
+      <tr><td>Fer</td><td>1 811 K</td><td>906 K (633 °C)</td><td>à froid</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="warn"><b>⚠️ Piège : « à chaud » ne veut pas dire « rouge ».</b> Le critère est le rapport T/T<sub>f</sub> en kelvins, pas la couleur : un plomb est déformé à chaud à 20 °C, un acier à 200 °C l'est encore à froid.</div>
+  <div class="weld"><b>🔥 Sur une pièce formée à froid</b>, souder dans le pli ou juste à côté, c'est cumuler écrouissage, vieillissement et ZAT : les règles de conception limitent souvent ces cas.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : laminage contrôlé et thermomécanique</summary>
+    <p>En réglant températures et réductions des dernières passes, le laminage contrôlé laisse l'austénite écrouie juste avant sa transformation : elle donne une ferrite très fine. C'est le principe des aciers thermomécaniques (état M), qui gagnent en limite d'élasticité et en ténacité avec moins de carbone, donc une meilleure soudabilité. Un recuit ou une normalisation après soudage efface cet avantage dans les zones chauffées.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>À chaud (T &gt; 0,5 T<sub>f</sub>) : le métal se restaure ou recristallise pendant la déformation.</li>
+      <li>Corroyage : grain fin, porosités refermées, mais inclusions étirées (fibrage).</li>
+      <li>ZAT : écrouissage effacé, gros grain près de la ligne de fusion.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : faire glisser un monocristal et compter les dislocations d'une marche, puis écrouir et recuire une tôle de fer</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction. Le premier exercice se vérifie dans les manipulations 1 et 2 ; le second se rejoue dans les manipulations 3 et 4.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : un monocristal qui glisse <span class="lvtag">★ application · chapitres 1 et 2</span></h4>
+    <p>Un monocristal de cuivre, de cission critique τ<sub>c</sub> = 0,6 MPa, est tiré selon un axe qui fait φ = 30° avec la normale au plan de glissement le plus favorable et λ = 60° avec la direction de glissement.</p>
+    <p class="q"><b>a)</b> Calcule le facteur de Schmid et la contrainte de traction qui fait glisser le cristal.</p>
+    <p class="q"><b>b)</b> Quelle contrainte suffirait dans l'orientation la plus favorable ? Et pour un polycristal de cuivre de même pureté ?</p>
+    <p class="q"><b>c)</b> Dans le fer cc, a = 0,287 nm. Calcule b, puis le nombre de dislocations qui ont dû sortir par un même plan pour former une marche de glissement de 1 µm.</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> m = cos 30° × cos 60° = 0,866 × 0,5 = 0,433. Le glissement démarre quand m·σ = τ<sub>c</sub> : σ = 0,6 / 0,433 ≈ 1,39 MPa.</p>
+      <p><b>b)</b> À 45°, m = 0,5 : σ = 0,6 / 0,5 = 1,2 MPa. Un polycristal demande environ 3,06 τ<sub>c</sub> ≈ 1,84 MPa (facteur de Taylor), car ses grains doivent se déformer ensemble.</p>
+      <p><b>c)</b> b = a√3/2 = 0,287 × 0,866 ≈ 0,248 nm. Chaque dislocation sortie décale de b : 1 000 nm / 0,248 nm ≈ 4 000 dislocations.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : écrouir puis recuire une tôle <span class="lvtag">★★ synthèse · chapitres 3 et 4</span></h4>
+    <p>Une bande d'acier doux recuit (K ≈ 530 MPa, n ≈ 0,26) est déformée à froid. Une tôle de fer commercialement pur, laminée à froid de 50 %, doit ensuite être recuite une heure.</p>
+    <p class="q"><b>a)</b> Quelle est la contrainte d'écoulement de la bande à ε = 0,2 ? Jusqu'à quelle déformation vraie peut-on l'étirer en traction avant la striction ?</p>
+    <p class="q"><b>b)</b> Quel est l'état de la tôle de fer après un recuit à 300 °C, puis à 450 °C ? Donne la dureté et la taille de grain.</p>
+    <p class="q"><b>c)</b> Une autre pièce n'a été dressée qu'à 6 % avant un recuit à 700 °C. Que craindre ?</p>
+    <p class="q"><b>d)</b> On soude la tôle laminée à 50 % sans recuit. Que devient la ZAT ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> σ = 530 × 0,2<sup>0,26</sup> ≈ 349 MPa (manipulation 3). La striction commence à ε = n = 0,26.</p>
+      <p><b>b)</b> À 300 °C, restauration : environ 150 HV, grains toujours étirés. À 450 °C, recristallisation : 80 HV, grains neufs d'environ 20 µm (manipulation 4, fer, 50 %).</p>
+      <p><b>c)</b> 6 % est juste au-dessus de l'écrouissage critique : peu de germes, donc des grains très gros, de l'ordre de 230 µm, et une ténacité dégradée (manipulation 4, fer, 6 %, 700 °C).</p>
+      <p><b>d)</b> La zone portée au-delà de 450 °C environ recristallise et perd son écrouissage : bande adoucie de part et d'autre du cordon ; près de la ligne de fusion, le grain grossit. Le calcul doit retenir les propriétés de l'état recuit dans la ZAT.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 5</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 4</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🐛</span><span><small>Image à retenir</small>La chenille : un métal ne glisse pas d'un bloc, il fait passer des dislocations rangée par rangée ; les multiplier le durcit, les effacer par la chaleur l'adoucit</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🃏</div><h4>Le jeu de cartes</h4><div class="f">cfc {111}&lt;110&gt; · cc {110}&lt;111&gt; · hc base</div><p>Glissement sur plans et directions denses ; cfc ductile à froid, cc : transition.</p></div>
+    <div><div class="ic">📐</div><h4>Schmid</h4><div class="f"><span class="eps">τ</span> = <span class="frc">σ</span>·cos φ·cos λ</div><p>m ≤ 0,5 à 45° ; polycristal : σ<sub>y</sub> ≈ 3,06 τ<sub>c</sub>.</p></div>
+    <div><div class="ic">🐛</div><h4>La chenille</h4><div class="f">τ<sub>th</sub> ≈ μ/2π ≈ 13 GPa (fer)</div><p>La dislocation glisse rangée par rangée : quelques dizaines de MPa suffisent.</p></div>
+    <div><div class="ic">↗️</div><h4>Burgers</h4><div class="f">coin : b ⊥ ligne · vis : b ∥ ligne</div><p>Chaque passage décale de b ; fer : b = 0,248 nm.</p></div>
+    <div><div class="ic">🚦</div><h4>L'embouteillage</h4><div class="f">Δσ = α·M·μ·b·√ρ</div><p>ρ : 10<sup>10</sup> à 10<sup>12</sup> m<sup>−2</sup> recuit, 10<sup>15</sup> à 10<sup>16</sup> écroui.</p></div>
+    <div><div class="ic">📈</div><h4>Hollomon</h4><div class="f">σ = K·ε<sup>n</sup> · striction à ε = n</div><p>Acier doux n ≈ 0,26 ; inox 304 n ≈ 0,45 : s'écrouit beaucoup.</p></div>
+    <div><div class="ic">🧱</div><h4>Quatre obstacles</h4><div class="f">dislocations · solutés · joints · précipités</div><p>Ils s'additionnent ; seul le grain fin durcit sans fragiliser.</p></div>
+    <div><div class="ic">🌱</div><h4>La forêt qui repousse</h4><div class="f">T<sub>rx</sub> ≈ 0,3 à 0,5 T<sub>f</sub> (pur)</div><p>Restauration, recristallisation, grossissement ; écrouissage critique : gros grains.</p></div>
+    <div><div class="ic">🔨</div><h4>Le forgeron</h4><div class="f">à chaud : T &gt; 0,5 T<sub>f</sub></div><p>Restauration ou recristallisation dynamiques ; fibrage ; ZAT : écrouissage effacé, gros grain.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🔬 Fun fact : trois inventeurs, vingt-deux ans d'attente</span>En 1934, trois chercheurs, Geoffrey Ingram Taylor, Egon Orowan et Michael Polanyi, publient chacun de leur côté la même idée : un défaut linéaire, la dislocation, explique pourquoi les métaux se déforment si facilement. On ne la voit d'abord que par ses effets. Les premières images arrivent vers 1950, par décoration dans des cristaux d'halogénure d'argent, puis en 1956 au microscope électronique, où Hirsch, Horne et Whelan filment des dislocations en mouvement : la chenille du <a href="#c2">chapitre 2</a> existe vraiment.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Cission critique</dt><dd>Cission résolue à partir de laquelle un système de glissement s'active (τ<sub>c</sub>).</dd>
+    <dt>Corroyage</dt><dd>Mise en forme par déformation (laminage, forgeage) ; aussi le rapport des sections avant et après.</dd>
+    <dt>Densité de dislocations</dt><dd>Longueur de dislocations par unité de volume (m<sup>−2</sup>).</dd>
+    <dt>Dislocation coin, vis</dt><dd>Défauts linéaires du cristal : bord d'un demi-plan en trop (coin), ou plans tordus en hélice (vis).</dd>
+    <dt>Écrouissage</dt><dd>Durcissement d'un métal par déformation à froid, dû à l'augmentation de la densité de dislocations.</dd>
+    <dt>Écrouissage critique</dt><dd>Déformation minimale, de quelques pour cent, en dessous de laquelle un recuit ne fait pas recristalliser.</dd>
+    <dt>Facteur de Schmid</dt><dd>m = cos φ·cos λ : part d'une traction transmise en cission dans un système de glissement.</dd>
+    <dt>Facteur de Taylor</dt><dd>Rapport moyen, environ 3, entre la limite d'élasticité d'un polycristal et la cission critique.</dd>
+    <dt>Fibrage</dt><dd>Alignement des inclusions et des grains dans le sens de la déformation, qui rend le métal anisotrope.</dd>
+    <dt>Grossissement du grain</dt><dd>Croissance des gros grains aux dépens des petits, à haute température, qui réduit la surface des joints.</dd>
+    <dt>Loi de Hall-Petch</dt><dd>Hausse de la limite d'élasticité quand la taille de grain diminue (en 1/√d).</dd>
+    <dt>Loi d'Hollomon</dt><dd>σ = K·ε<sup>n</sup> entre contrainte et déformation vraies dans le domaine plastique.</dd>
+    <dt>Recristallisation</dt><dd>Naissance et croissance de grains neufs sans dislocations dans un métal écroui chauffé.</dd>
+    <dt>Recristallisation dynamique</dt><dd>Recristallisation qui se produit pendant la déformation à chaud.</dd>
+    <dt>Restauration</dt><dd>Annihilation et réarrangement des dislocations sans nouveaux grains ; adoucissement partiel.</dd>
+    <dt>Source de Frank-Read</dt><dd>Segment de dislocation ancré qui, sous cission, émet des boucles successives.</dd>
+    <dt>Système de glissement</dt><dd>Couple plan dense et direction dense où se fait le glissement.</dd>
+    <dt>Vecteur de Burgers</dt><dd>Décalage produit par le passage d'une dislocation, mesuré par un circuit d'atomes qui l'entoure.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais citer les structures cc, cfc et hc des métaux usuels et leurs systèmes de glissement.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais calculer un facteur de Schmid et dire pourquoi 45° est l'orientation la plus favorable.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais pourquoi les métaux cubiques centrés ont une transition ductile-fragile, et pas les cfc.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais expliquer pourquoi la limite d'élasticité réelle est des centaines de fois plus faible que la valeur théorique.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais distinguer dislocation coin et dislocation vis, et définir le vecteur de Burgers.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais relier l'écrouissage à la densité de dislocations (loi de Taylor) et lire une loi d'Hollomon.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais citer les quatre mécanismes de durcissement et dire qu'ils se cumulent.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais distinguer restauration, recristallisation et grossissement du grain, avec leurs ordres de température.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais ce qu'est l'écrouissage critique et pourquoi il donne de gros grains.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais ce que le travail à chaud et la chaleur du soudage font d'un métal écroui.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 5 : de l'aciérie au certificat.</b> Élaborer, affiner et couler l'acier, le mettre en forme, puis le classer, le désigner et le certifier.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 4 de la série « Métallurgie » (sujet 2.1 du planning, « Structures et propriétés des métaux »). Vocabulaire aligné sur le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Métallurgie 4 — fonctions pures, schémas pédagogiques */
+/* M1 : loi de Schmid (cas où axe, normale et direction sont coplanaires : λ = 90° − φ) */
+const rad=d=>d*Math.PI/180;
+function schmid(phi,lam){return Math.cos(rad(phi))*Math.cos(rad(lam));}
+const TAYLOR=3.06;
+/* M2 : la dislocation coin qui glisse ; déplacement du demi-cristal supérieur */
+function deplacement(x,xc,b,w){return b*(0.5-Math.atan((x-xc)/w)/Math.PI);}
+const MU_FE=80e9,B_FE=0.248e-9;
+function tauTheorique(mu){return mu/(2*Math.PI);}
+/* M3 : écrouissage, loi d'Hollomon σ = K·ε^n et densité de dislocations (Taylor) */
+const HOLL={acier:{n:"acier doux recuit",K:530,nn:0.26,mu:80e9,b:0.248e-9},inox:{n:"inox 304 recuit",K:1275,nn:0.45,mu:77e9,b:0.255e-9},cuivre:{n:"cuivre recuit",K:315,nn:0.54,mu:48e9,b:0.256e-9},alu:{n:"aluminium 1100-O",K:180,nn:0.20,mu:26e9,b:0.286e-9}};
+function hollomon(m,eps){const h=HOLL[m];return h.K*Math.pow(Math.max(eps,1e-4),h.nn);}
+function densite(m,sig){const h=HOLL[m];return Math.pow(sig*1e6/(0.3*TAYLOR*h.mu*h.b),2);}
+/* M4 : restauration, recristallisation, grossissement (métaux commercialement purs, recuit d'une heure) */
+const METAL={fer:{n:"fer",Tf:1811,H0:80,d0:30},cuivre:{n:"cuivre",Tf:1358,H0:45,d0:30},alu:{n:"aluminium",Tf:933,H0:25,d0:30}};
+const EPS_C=0.05;
+function Trx(m,eps){const M=METAL[m];return M.Tf*(0.38+0.12*Math.exp(-(eps-EPS_C)/0.10));}
+function recuit(m,eps,T){const M=METAL[m],TK=T+273,Hw=M.H0*(1+1.5*Math.sqrt(eps)),Tr=0.2*M.Tf;
+  if(eps<=EPS_C){/* sous l'écrouissage critique : pas de recristallisation, seulement restauration puis grossissement */
+    let H=TK>Tr?Hw-0.25*(Hw-M.H0)*Math.min(1,(TK-Tr)/(0.1*M.Tf)):Hw,d=M.d0;const Tg=0.55*M.Tf;if(TK>Tg)d=M.d0*(1+3*(TK-Tg)/(0.1*M.Tf));
+    return {etat:TK>0.55*M.Tf?"grains grossis":TK>Tr?"restauré":"écroui",H:H,d:d,Trx:null};}
+  const Tx=Trx(m,eps),drx=10+60*Math.pow(EPS_C/(eps-EPS_C),0.8);
+  if(TK<Tr)return {etat:"écroui",H:Hw,d:M.d0,Trx:Tx};
+  if(TK<Tx)return {etat:"restauré",H:Hw-0.25*(Hw-M.H0)*Math.min(1,(TK-Tr)/(Tx-Tr)),d:M.d0,Trx:Tx};
+  const Tg=Tx+0.1*M.Tf;let d=drx;if(TK>Tg)d=drx*(1+3*(TK-Tg)/(0.1*M.Tf));
+  return {etat:TK>Tg?"grains grossis":"recristallisé",H:M.H0,d:d,Trx:Tx};}
+
+/* =========================================================
+   M1 : le jeu de cartes (loi de Schmid)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sP=$("#m1p"),ro=$("#m1r"),msg=$("#m1msg");
+  let poly=false;
+  function draw(){
+    const W=svgW(svg),n=W<560,phi=+sP.value,m=schmid(phi,90-phi);clear(svg);
+    $("#m1po").textContent=nf(phi,0)+NB+"°";
+    /* éprouvette monocristalline */
+    const cx=n?W*0.22:W*0.2,cy=n?120:130,hw=n?34:42,hh=n?80:92;
+    el("rect",{x:cx-hw,y:cy-hh,width:2*hw,height:2*hh,rx:6,fill:mixc("var(--muted)",18),stroke:"var(--ink)"},svg);
+    arrow(svg,cx,cy-hh-4,cx,cy-hh-30,"var(--frc)",2.4,8);arrow(svg,cx,cy+hh+4,cx,cy+hh+30,"var(--frc)",2.4,8);
+    lbl(svg,cx+8,cy-hh-18,"σ",{fs:13,fill:"var(--frc)","font-weight":"700"});
+    if(!poly){const a=rad(90-phi),L=hw*1.9;/* trace du plan de glissement : normale à φ de l'axe */
+      for(let k=-2;k<=2;k++){const ox=0,oy=k*hh*0.32;
+        el("line",{x1:cx-L*Math.cos(a)+ox,y1:cy+oy+L*Math.sin(a),x2:cx+L*Math.cos(a)+ox,y2:cy+oy-L*Math.sin(a),stroke:k===0?"var(--mat)":mixc("var(--mat)",50),"stroke-width":k===0?2.2:1},svg);}
+      arrow(svg,cx-14*Math.cos(a),cy+14*Math.sin(a)+6,cx+30*Math.cos(a),cy-30*Math.sin(a)+6,"var(--eps)",2,7);
+      const c=el("clipPath",{id:"m1clip"},el("defs",null,svg));el("rect",{x:cx-hw,y:cy-hh,width:2*hw,height:2*hh},c);}
+    else{const R=rng(3);for(let i=0;i<14;i++){const yy=cy-hh+8+i*(2*hh-16)/13,ang=R()*180;el("line",{x1:cx-hw+4,y1:yy,x2:cx+hw-4,y2:yy-Math.tan(rad(ang-90))*0.15*hw,stroke:mixc("var(--mat)",60),"stroke-width":1},svg);}}
+    lbl(svg,cx,cy+hh+46,poly?"polycristal":"monocristal",{fs:11,"text-anchor":"middle"});
+    /* courbe m(φ) */
+    const x0=n?W*0.48:W*0.45,x1=W-14,y0=26,y1=n?196:214;
+    const A=axes(svg,x0,x1,y0,y1,0,90,0,0.5,"angle φ entre l'axe et la normale (°)","facteur de Schmid m",15,0.1,v=>nf(v,0),v=>nf(v,1));
+    const P=[];for(let p=0;p<=90;p+=1)P.push([A.X(p),A.Y(schmid(p,90-p))]);el("polyline",{points:pts(P),fill:"none",stroke:"var(--eps)","stroke-width":2.2},svg);
+    if(poly){el("line",{x1:A.X(0),y1:A.Y(1/TAYLOR),x2:A.X(90),y2:A.Y(1/TAYLOR),stroke:"var(--sig)","stroke-dasharray":"6 4"},svg);
+      const t=lbl(svg,A.X(90)-4,A.Y(1/TAYLOR)-5,"polycristal : 1/3,06",{fs:10.5,"text-anchor":"end",fill:"var(--sig)"});halo(t,svg);}
+    el("circle",{cx:A.X(phi),cy:A.Y(m),r:5,fill:"var(--eps)",stroke:"var(--card)","stroke-width":1.5},svg);
+    setVB(svg,W,Math.max(y1+38,cy+hh+54));
+    const fac=poly?TAYLOR:(m>0.005?1/m:Infinity);
+    ro.innerHTML=nbsp(poly?"<span>un grain à "+nf(phi,0)+" ° : m = "+nf(m,3)+"</span><span>polycristal : σ<sub>y</sub> ≈ <b>3,06 τ<sub>c</sub></b></span>":"<span>m = cos φ · cos λ = <b class='eps'>"+nf(m,3)+"</b></span><span>σ<sub>y</sub> = "+(isFinite(fac)?nf(fac,2)+" τ<sub>c</sub>":"infinie")+"</span>");
+    let st;
+    if(poly)st="Dans un polycristal, chaque grain a son orientation et doit suivre ses voisins : il faut activer plusieurs systèmes. En moyenne, la limite d'élasticité vaut environ 3 fois la cission critique, le facteur de Taylor.";
+    else if(m<0.01)st="À φ = "+nf(phi,0)+" °, la contrainte est "+(phi<1?"normale au plan":"parallèle au plan")+" : aucune cission dans la direction de glissement, le cristal ne glisse pas ; il casse ou glisse sur un autre système.";
+    else st="À φ = "+nf(phi,0)+" ° (et λ = "+nf(90-phi,0)+" °), le facteur de Schmid vaut "+nf(m,3)+" : le cristal glisse quand σ atteint "+nf(1/m,2)+" fois la cission critique."+(Math.abs(phi-45)<1?" C'est l'orientation la plus favorable.":"");
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> τ = σ·cos φ·cos λ ; le glissement est le plus facile à 45°, m = 0,5.";
+  }
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{poly=b.dataset.g==="poly";setOn("#m1g",b);draw();}));
+  sP.addEventListener("input",draw);
+  player("m1pl",{get:()=>+sP.value/90,set:v=>{sP.value=Math.round(v*90);draw();},dur:6000,steps:18});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : la chenille (glissement d'une dislocation coin)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sX=$("#m2x"),ro=$("#m2r"),msg=$("#m2msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,t=+sX.value/100;clear(svg);
+    $("#m2xo").textContent=nf(100*t,0)+NB+"%";
+    const N=n?9:13,a=Math.min(34,(W-60)/(N+1.5)),rows=6,x0=(W-(N-1)*a)/2,y0=40,r=a*0.2;
+    const xc=x0-1.5*a+t*((N+2)*a),w=a*0.9;
+    for(let j=0;j<rows;j++){const top=j<rows/2,y=y0+j*a*0.9;
+      for(let i=0;i<N;i++){let x=x0+i*a;if(top)x+=deplacement(x,xc,a,w)-a*0.5*0;
+        el("circle",{cx:x,cy:y,r:r,fill:top?mixc("var(--gam)",55):mixc("var(--muted)",45),stroke:"var(--ink)","stroke-width":0.5},svg);}}
+    const ys=y0+(rows/2-0.5)*a*0.9;
+    el("line",{x1:x0-a,y1:ys,x2:x0+N*a,y2:ys,stroke:"var(--mat)","stroke-dasharray":"6 4"},svg);
+    {const tt=lbl(svg,x0-a*0.6,ys+4,n?"plan":"plan de glissement",{fs:10,fill:"var(--mat)","text-anchor":"end"});fitSize(tt,Math.max(20,x0-a*0.6-4),7);}
+    if(xc>x0-a*0.6&&xc<x0+(N-1)*a+a*0.6){el("text",{x:xc,y:ys+5,"text-anchor":"middle","font-size":a*0.9,fill:"var(--sig)","font-weight":"700"},svg).textContent="⊥";}
+    arrow(svg,x0+N*a*0.3,y0-22,x0+N*a*0.7,y0-22,"var(--frc)",2.2,8);arrow(svg,x0+N*a*0.6,y0+rows*a*0.9+8,x0+N*a*0.2,y0+rows*a*0.9+8,"var(--frc)",2.2,8);
+    lbl(svg,x0+N*a*0.72,y0-18,"τ",{fs:13,fill:"var(--frc)","font-weight":"700"});
+    setVB(svg,W,y0+rows*a*0.9+24);
+    const fini=t>=0.99;
+    ro.innerHTML=nbsp("<span>avancée : "+nf(100*t,0)+" %</span><span>glissement : <b>"+(fini?"b":t>0.01?"en cours":"0")+"</b></span><span>τ<sub>th</sub> ≈ μ/2π ≈ "+nf(tauTheorique(MU_FE)/1e9,1)+" GPa (fer)</span>");
+    let st;
+    if(t<0.02)st="Un demi-plan d'atomes en trop est entré par la gauche, au-dessus du plan de glissement : c'est la dislocation coin, repérée par ⊥.";
+    else if(!fini)st="Sous la cission τ, la dislocation avance d'une rangée à la fois : seules quelques liaisons basculent à chaque pas, comme la bosse d'une chenille. C'est pourquoi le fer cède vers quelques dizaines de mégapascals, et non vers les "+nf(tauTheorique(MU_FE)/1e9,1)+" GPa qu'exigerait le glissement d'un bloc entier.";
+    else st="La dislocation est sortie à droite : tout le demi-cristal supérieur a glissé d'un vecteur de Burgers b, et une marche apparaît sur chaque face. La déformation plastique est la somme de milliards de ces pas.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> une dislocation fait glisser le cristal rangée par rangée ; chaque passage décale de b.";
+  }
+  sX.addEventListener("input",draw);
+  player("m2pl",{get:()=>+sX.value/100,set:v=>{sX.value=Math.round(v*100);draw();},dur:6000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : l'embouteillage (écrouissage, loi d'Hollomon)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sE=$("#m3e"),ro=$("#m3r"),msg=$("#m3msg");
+  let mat="acier";
+  function draw(){
+    const W=svgW(svg),n=W<560,e=+sE.value,h=HOLL[mat],s=hollomon(mat,e),rho=densite(mat,s);clear(svg);
+    $("#m3eo").textContent=nf(e,2);
+    const x0=n?46:58,x1=W-14,y0=26,y1=n?190:214;
+    const A=axes(svg,x0,x1,y0,y1,0,0.6,0,1000,"déformation vraie ε","contrainte vraie σ (MPa)",0.1,200);
+    Object.keys(HOLL).forEach(k=>{const P=[];for(let u=0.005;u<=0.6;u+=0.005)P.push([A.X(u),A.Y(Math.min(1000,hollomon(k,u)))]);
+      el("polyline",{points:pts(P),fill:"none",stroke:k===mat?"var(--eps)":mixc("var(--muted)",60),"stroke-width":k===mat?2.6:1.2},svg);
+      const q=HOLL[k],yn=A.Y(Math.min(1000,hollomon(k,q.nn)));el("circle",{cx:A.X(q.nn),cy:yn,r:k===mat?5:3,fill:k===mat?"var(--tau)":mixc("var(--tau)",50)},svg);
+      const t=lbl(svg,A.X(0.6)-2,A.Y(Math.min(1000,hollomon(k,0.6)))-5,q.n,{fs:10,"text-anchor":"end",fill:k===mat?"var(--eps)":"var(--muted)"});halo(t,svg);});
+    el("circle",{cx:A.X(e),cy:A.Y(Math.min(1000,s)),r:5.5,fill:"var(--eps)",stroke:"var(--card)","stroke-width":1.5},svg);
+    const yl=legend(svg,x0,y1+40,[["var(--tau)","striction : ε = n","o"]],x1);
+    setVB(svg,W,yl+4);
+    ro.innerHTML=nbsp("<span>σ = "+nf(h.K,0)+"·ε<sup>"+nf(h.nn,2)+"</sup> = <b class='eps'>"+nf(s,0)+" MPa</b></span><span>ρ ≈ "+sci(rho,1)+" m<sup>−2</sup></span><span>striction à ε = "+nf(h.nn,2)+"</span>");
+    let st=h.n+" : à ε = "+nf(e,2)+", la contrainte d'écoulement atteint "+nf(s,0)+" MPa et les dislocations, environ "+sci(rho,1)+" par m², se gênent comme dans un embouteillage.";
+    st+=e>=h.nn?" La déformation a dépassé n = "+nf(h.nn,2)+" : en traction, la striction a commencé, l'écrouissage ne compense plus la perte de section.":" La striction n'arrivera qu'à ε = n = "+nf(h.nn,2)+".";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> plus n est grand, plus le métal durcit en se déformant et plus la striction est tardive.";
+  }
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{mat=b.dataset.g;setOn("#m3g",b);draw();}));
+  sE.addEventListener("input",draw);
+  player("m3pl",{get:()=>(+sE.value-0.01)/0.59,set:v=>{sE.value=Math.round((0.01+0.59*v)*100)/100;draw();},dur:6000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : la forêt qui repousse (restauration, recristallisation, grossissement)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sE=$("#m4e"),sT=$("#m4t"),ro=$("#m4r"),msg=$("#m4msg");
+  let met="fer";
+  function draw(){
+    const W=svgW(svg),n=W<560,e=+sE.value/100,T=+sT.value,M=METAL[met],r=recuit(met,e,T);clear(svg);
+    $("#m4eo").textContent=nf(100*e,0)+NB+"%";$("#m4to").textContent=nf(T,0)+NB+"°C";
+    const R={x0:10,y0:12,x1:n?W-10:W*0.58,y1:n?190:220},g=clipG(svg,"m4c",R);
+    const nouveau=r.etat==="recristallisé"||(r.etat==="grains grossis"&&r.Trx!==null);
+    const dpx=Math.max(6,Math.min(140,(nouveau?r.d:r.d)*1.2*(n?0.8:1)));
+    const sx=nouveau?1:(1+1.2*e),sy=nouveau?1:1/(1+1.2*e);
+    const seeds=seedsGrid(R.x0-20,R.y0-20,R.x1+20,R.y1+20,dpx,nouveau?11:7).map(p=>[R.x0+(p[0]-R.x0)*1,p[1]]);
+    const cells=voronoi(seeds,R.x0-40,R.y0-40,R.x1+40,R.y1+40);
+    const cxm=(R.x0+R.x1)/2,cym=(R.y0+R.y1)/2;
+    cells.forEach((P,i)=>{if(!P.length)return;const Q=P.map(q=>[cxm+(q[0]-cxm)*sx,cym+(q[1]-cym)*sy]);
+      el("polygon",{points:pts(Q),fill:nouveau?mixc("var(--gam)",16+(i%3)*6):mixc("var(--muted)",14+(i%3)*5),stroke:"var(--ink)","stroke-width":0.8},g);});
+    if(!nouveau&&e>0.01){const Rr=rng(9),nd=Math.round((r.etat==="restauré"?120:260)*Math.sqrt(e));
+      for(let i=0;i<nd;i++){const x=R.x0+Rr()*(R.x1-R.x0),y=R.y0+Rr()*(R.y1-R.y0);el("text",{x:x,y:y,"font-size":8,fill:r.etat==="restauré"?mixc("var(--sig)",50):"var(--sig)"},g).textContent="⊥";}}
+    frame(svg,R);
+    /* dureté */
+    const bx=n?R.x0:R.x1+24,by=n?R.y1+34:R.y0+20,bw=n?W-20:W-R.x1-36,Hm=200;
+    lbl(svg,bx,by-8,"dureté (HV)",{fs:11});
+    el("rect",{x:bx,y:by,width:bw,height:16,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+    el("rect",{x:bx,y:by,width:bw*Math.min(1,r.H/Hm),height:16,fill:"var(--eps)"},svg);
+    lbl(svg,bx+bw,by+32,nf(r.H,0)+" HV",{fs:11,"text-anchor":"end","font-weight":"700",fill:"var(--eps)"});
+    {const t=lbl(svg,bx,by+56,"état : "+r.etat,{fs:12,"font-weight":"700",fill:nouveau?"var(--gam)":"var(--sig)"});fitSize(t,bw,8);}
+    {const t=lbl(svg,bx,by+76,"grain ≈ "+nf(r.d,0)+" µm",{fs:11.5});fitSize(t,bw,8);}
+    if(r.Trx!==null){const t=lbl(svg,bx,by+96,"T de recristallisation ≈ "+nf(r.Trx-273,0)+" °C",{fs:11});fitSize(t,bw,8);}
+    setVB(svg,W,n?by+104:R.y1+14);
+    ro.innerHTML=nbsp("<span>"+M.n+", écroui à "+nf(100*e,0)+" %</span><span>recuit 1 h à "+nf(T,0)+" °C</span><span><b>"+r.etat+"</b>, "+nf(r.H,0)+" HV</span>");
+    let st;
+    if(r.etat==="écroui")st="Trop froid pour que l'énergie stockée se libère : le métal reste écroui, avec ses grains étirés et ses dislocations (⊥).";
+    else if(r.etat==="restauré")st=(r.Trx===null?"Sous l'écrouissage critique (environ 5 %), l'énergie stockée ne suffit pas à faire naître de nouveaux grains : seule la restauration agit. ":"")+"Les dislocations s'annihilent et se rangent en parois : la dureté baisse un peu ("+nf(r.H,0)+" HV), les grains restent étirés.";
+    else if(r.etat==="recristallisé")st="Au-dessus d'environ "+nf(r.Trx-273,0)+" °C, de nouveaux grains sans dislocations naissent et dévorent la matière écrouie : la dureté retombe à "+nf(M.H0,0)+" HV. Grain d'environ "+nf(r.d,0)+" µm"+(e<0.1?" : juste au-dessus de l'écrouissage critique, peu de germes, donc de gros grains.":".");
+    else st="Trop chaud ou trop longtemps : les gros grains mangent les petits pour réduire la surface de leurs joints. Le grain atteint "+nf(r.d,0)+" µm, et la ténacité baisse.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> restauration, puis recristallisation (au-delà d'un écrouissage critique), puis grossissement.";
+  }
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{met=b.dataset.g;setOn("#m4g",b);draw();}));
+  [sE,sT].forEach(x=>x.addEventListener("input",draw));
+  player("m4pl",{get:()=>(+sT.value-20)/880,set:v=>{sT.value=Math.round((20+880*v)/10)*10;draw();},dur:7000,steps:22});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Combien de systèmes de glissement {111}&lt;110&gt; compte le réseau cubique à faces centrées ?",o:["3","8","12","48"],c:2,e:"4 plans {111} × 3 directions &lt;110&gt; = <b>12 systèmes</b>."},
+    {q:"Pour quelle orientation de l'axe de traction le facteur de Schmid est-il maximal ?",o:["φ = λ = 45°","φ = 0°, axe normal au plan","φ = 90°, axe dans le plan","toute orientation donne la même valeur"],c:0,e:"m = cos φ·cos λ vaut au plus <b>0,5</b>, à φ = λ = 45°."},
+    {q:"Pourquoi les aciers ferritiques ont-ils une transition ductile-fragile, et pas les inox austénitiques ?",o:["parce que la ferrite contient plus de carbone","parce que l'austénite est plus dure","parce que la cission critique du réseau cubique centré monte fortement au froid","parce que la ferrite n'a aucun système de glissement"],c:2,e:"Dans le <b>cc</b>, le frottement du réseau croît vite quand la température baisse ; le <b>cfc</b> reste ductile."},
+    {q:"La limite d'élasticité réelle d'un métal est des centaines de fois plus faible que la valeur théorique parce que :",o:["les dislocations font glisser le cristal rangée par rangée","les métaux contiennent des fissures","les grains sont désorientés","les atomes de carbone lubrifient les plans"],c:0,e:"Une <b>dislocation</b> ne rompt que quelques liaisons à la fois, comme la bosse d'une chenille."},
+    {q:"Le vecteur de Burgers d'une dislocation coin est :",o:["perpendiculaire à sa ligne","parallèle à sa ligne","perpendiculaire au plan de glissement","nul"],c:0,e:"Coin : <b>b ⊥ ligne</b> ; vis : b ∥ ligne. Dans les deux cas, b est dans la direction de glissement."},
+    {q:"Le glissement se fait de préférence :",o:["sur les plans les moins denses","sur les plans les plus denses, dans les directions les plus denses","perpendiculairement aux joints de grains","dans la direction de la traction"],c:1,e:"Plans denses donc espacés, vecteur de Burgers court : la <b>cission de Peierls</b> y est la plus faible."},
+    {q:"L'écrouissage durcit un métal parce que :",o:["les grains deviennent plus fins","la densité de dislocations augmente et elles se gênent","des précipités se forment","le métal change de phase"],c:1,e:"Loi de Taylor : Δσ ∝ <b>√ρ</b> ; les dislocations se croisent et se bloquent."},
+    {q:"Dans un métal qui suit la loi d'Hollomon σ = K·ε<sup>n</sup>, la striction commence en traction quand :",o:["ε = 0,2 %","σ = K","σ = R<sub>e</sub>","ε = n"],c:3,e:"Critère de Considère : la striction démarre quand la déformation vraie atteint <b>n</b>."},
+    {q:"Que se passe-t-il si l'on recuit un métal écroui juste au-dessus de l'écrouissage critique ?",o:["il ne se passe rien","il recristallise avec des grains très fins","il durcit davantage","il recristallise avec de très gros grains"],c:3,e:"Peu de germes : quelques grains seulement envahissent tout, d'où des <b>grains très gros</b>."},
+    {q:"Pour un métal pur, la température de recristallisation en une heure vaut de l'ordre de :",o:["0,1 T<sub>f</sub>","0,8 T<sub>f</sub>","0,3 à 0,5 T<sub>f</sub>","T<sub>f</sub>"],c:2,e:"Environ <b>0,3 à 0,5 T<sub>f</sub></b> en kelvins ; plus haut pour un alliage, plus bas après un fort écrouissage."},
+    {q:"La restauration se distingue de la recristallisation parce qu'elle :",o:["fait naître de nouveaux grains","demande un temps d'incubation","se produit au-dessus de la fusion","range et annihile des dislocations sans créer de grains neufs"],c:3,e:"Restauration : <b>pas de nouveaux grains</b>, adoucissement partiel, sans incubation."},
+    {q:"Un plomb déformé à 20 °C ne s'écrouit pas parce que :",o:["le plomb n'a pas de dislocations","à 20 °C, il est déjà vers 0,5 T<sub>f</sub> : il se restaure et recristallise en cours de déformation","il est cubique centré","il fond à 20 °C"],c:1,e:"T<sub>f</sub> = 600 K : 293 K ≈ <b>0,49 T<sub>f</sub></b>, à la limite du travail à chaud."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 5":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="metallurgie-cours4-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 5 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="metallurgie-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

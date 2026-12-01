@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soudabilité, cours 3 : fissuration à chaud, au réchauffage et arrachement lamellaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:1rem 0}
+.atlas figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:6px 8px 8px}
+.atlas svg{display:block;width:100%;height:auto;color:var(--ink)}
+.atlas figcaption{font-size:.86rem;line-height:1.3;color:var(--muted)}
+.atlas figcaption b{display:block;font-family:var(--font-head);font-size:1.02rem;font-weight:600;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Soudabilité des aciers</p>
+        <h1>Fissuration à chaud, au réchauffage et arrachement lamellaire : la carte des fissures et le diagnostic</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>3 sur 4 : les autres fissures</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>cours 1 et 2 de la série (solidification et ségrégation, fissuration à froid) ; fissuration à chaud des inox (Inox, cours 3) ; fissuration au réchauffage des Cr-Mo (Cr-Mo, cours 3) ; sulfures et qualités Z (Aciers de construction, cours 1)</b></div>
+      <div><small>À la fin tu sais</small><b>situer chaque famille de fissures dans le joint, dans le temps et en température ; expliquer la fissuration à la solidification des aciers et calculer son indice UCS ; distinguer liquation, perte de ductilité et fissuration au réchauffage, et citer les essais qui les mesurent ; expliquer l'arrachement lamellaire, lire une qualité Z et choisir ses parades ; diagnostiquer une fissure par sa position, son moment et son faciès, et la nommer selon l'ISO 6520-1</b></div>
+    </div>
+  </div>
+  <p class="lede">La fissure à froid attend que le joint refroidisse ; les autres naissent ailleurs et à d'autres moments. Les unes s'ouvrent dans le dernier liquide du bain, d'autres le long de joints de grains fondus ou fragilisés, pendant un traitement thermique, ou dans l'épaisseur même d'une tôle laminée. Ce cours les place sur une carte, détaille la fissuration à la solidification des aciers et l'arrachement lamellaire, puis apprend à mener l'enquête. Les manipulations font défiler la vie d'un joint, calculent l'indice UCS, ouvrent le feuilleté d'une tôle et diagnostiquent une fissure.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur et les ennemis en rouge et violet, les réglages en vert, les effets mesurés en bleu et les zones en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">T<sub>p</sub></span><span class="tau">fissure</span><span class="tau">zone fragile</span></div><p><span class="sig">rouge</span> : la chaleur et les températures (pic, fusion, Ac<sub>1</sub>, Ac<sub>3</sub>) ; <span class="tau">violet</span> : les ennemis (fissures, gros grains, îlots fragiles, ségrégation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">Q</span><span class="mat">k</span><span class="mat">v</span><span class="mat">T<sub>0</sub></span></div><p>en <span class="mat">vert</span> : ce qu'on règle (énergie, rendement du procédé, vitesse, préchauffage, préparation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">t<sub>8/5</sub></span><span class="eps">D</span><span class="eps">HV</span><span class="gam">ZAT</span><span class="gam">MF</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (temps de refroidissement, dilution, composition, dureté) ; <span class="gam">bleu-vert</span> : les zones et les structures (métal fondu, ZAT, grains, phases)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit et se déplace (l'arc, la source qui avance, le flux de chaleur, le retrait).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, épaisseur d, chanfreins, passes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier et le chantier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 La carte</a>
+    <a href="#c2">2 Solidification</a>
+    <a href="#c3">3 Liquation, réchauffage</a>
+    <a href="#c4">4 Arrachement</a>
+    <a href="#c5">5 Diagnostic</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="tau">S</span>, <span class="tau">P</span> → dernier liquide</div>À la solidification, le soufre et le phosphore sont rejetés devant le front et s'accumulent là où le métal se solidifie en dernier : l'axe d'un bain en goutte d'eau (cours 1).</div>
+    <div><div class="f"><span class="eps">X<sub>MF</sub></span> = D·X<sub>MB</sub> + (1 − D)·X<sub>MA</sub></div>Plus la dilution est forte, plus le métal fondu hérite du carbone et du soufre de la tôle : les passes de racine et les bords droits sont les plus chargés (cours 1).</div>
+    <div><div class="f">sulfures étirés → <span class="tau">feuilleté</span></div>Laminés, les sulfures s'aplatissent : la tôle est faible dans son épaisseur ; la qualité Z garantit sa striction en travers court (Aciers de construction, cours 1).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.6 « Fissuration »</b>, dans le domaine « Aciers et leur soudabilité » du référentiel de l'IIW. Attendus de l'IWE : expliquer les mécanismes de la fissuration à chaud, au réchauffage, de l'arrachement lamellaire et leurs facteurs ; choisir matériaux, produits d'apport, conception et mode opératoire pour les éviter ; reconnaître une fissure et en déduire sa cause.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1011-2:2001</b> : annexe E (fissuration à la solidification, indice UCS) et annexe F (arrachement lamellaire) ; <b>EN 10164</b> : aciers à caractéristiques garanties dans le sens de l'épaisseur (qualités Z) ; <b>ISO 6520-1</b> : classification des défauts, dont les fissures ; <b>ISO 17641-1 à -3</b> : essais de fissuration à chaud. <b>UCS</b> (en français USF) : unités de sensibilité à la fissuration ; <b>BTR</b> : intervalle de température de fragilité ; <b>ZPF</b> : zone partiellement fondue ; <b>TTAS</b> : traitement thermique après soudage ; <b>Z</b> : striction en travers court, en %. Teneurs en % massique. Les manipulations sont des modèles pédagogiques ; la norme et le mode opératoire qualifié font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Devant une fissure, la première question du coordinateur est « laquelle ? » : la réponse décide de la réparation, du changement de produit d'apport, de préparation ou de tôle. Se tromper de famille, c'est réparer à l'identique et voir la fissure revenir.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div><b>1 Le cycle thermique et la structure du joint</b>Énergie, t<sub>8/5</sub>, bain, dilution, solidification, ZAT et multipasse.</div>
+    <div><b>2 La fissuration à froid et le préchauffage</b>Hydrogène, dureté, carbone équivalent, méthodes de l'EN 1011-2.</div>
+    <div class="here"><b>3 Fissuration à chaud, au réchauffage, arrachement lamellaire</b>Les autres fissures : où, quand, pourquoi, comment les éviter.</div>
+    <div><b>4 Les traitements thermiques après soudage</b>Détente, revenu, normalisation : quand, comment, à quel prix.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>La carte des fissures</b><p>Où, quand, à quelle température.</p></li>
+    <li><span class="dot">2</span><b>La fissuration à la solidification</b><p>Le dernier liquide, l'indice UCS et la forme du cordon.</p></li>
+    <li><span class="dot">3</span><b>Liquation, perte de ductilité, réchauffage</b><p>Trois fissures de la ZAT et du métal réchauffé, et leurs essais.</p></li>
+    <li><span class="dot">4</span><b>L'arrachement lamellaire</b><p>La tôle qui s'ouvre comme un feuilleté.</p></li>
+    <li><span class="dot">5</span><b>Diagnostiquer une fissure</b><p>Position, moment, faciès : l'enquête.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>La carte des fissures</h2><p>Où, quand, à quelle température</p></div>
+    <div class="c-img"><span class="ico">🗺️</span><span><small>Image à retenir</small>La carte : chaque fissure a son quartier dans le joint, son heure dans la vie de la soudure et sa température</span></div>
+  </div>
+
+  <p>Un enquêteur ne cherche pas un pickpocket dans une banque fermée la nuit. Chaque famille de fissures a de même son <span class="gam">quartier</span> (métal fondu, ZAT, tôle), son <span class="frc">heure</span> (pendant le soudage, des heures après, pendant le traitement thermique) et sa <span class="sig">température</span>. Avec ces trois coordonnées, on sait déjà de quoi l'on parle avant d'ouvrir la fissure au microscope.</p>
+
+  <div class="def"><b>📖 Six familles</b>, selon l'annexe de l'ISO 6520-1. Les <b>fissures à chaud</b> naissent pendant le soudage, à haute température : <b>de solidification</b>, dans le dernier liquide du métal fondu ; <b>par liquation</b>, aux joints de grains à demi fondus de la ZAT ; <b>par perte de ductilité</b>, dans un métal réchauffé, sans liquide. La <b>fissure au réchauffage</b> s'ouvre pendant le TTAS, entre 500 et 700 °C environ. La <b>fissure à froid</b> (cours 2) attend l'ambiante. L'<b>arrachement lamellaire</b> déchire la tôle dans son épaisseur, en fin de refroidissement.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="solid" viewBox="0 0 160 84" role="img" aria-label="Fissure de solidification dans l'axe du cordon"></svg><figcaption><b>Solidification</b>Axe du cordon, cratère ; au-dessus de 1 300 °C ; interdendritique.</figcaption></figure>
+    <figure><svg data-atlas="liqu" viewBox="0 0 160 84" role="img" aria-label="Fissure par liquation au bord de la zone fondue"></svg><figcaption><b>Liquation</b>ZAT contre la ligne de fusion ; près du solidus ; intergranulaire.</figcaption></figure>
+    <figure><svg data-atlas="ddc" viewBox="0 0 160 84" role="img" aria-label="Fissure par perte de ductilité dans une passe réchauffée"></svg><figcaption><b>Perte de ductilité</b>Passe réchauffée, alliages de nickel et inox ; vers 0,5 à 0,7 T<sub>f</sub>.</figcaption></figure>
+    <figure><svg data-atlas="rech" viewBox="0 0 160 84" role="img" aria-label="Fissure au réchauffage dans la zone à gros grains"></svg><figcaption><b>Réchauffage</b>ZAT à gros grains, pendant le TTAS ; 500 à 700 °C ; aciers au vanadium.</figcaption></figure>
+    <figure><svg data-atlas="froid" viewBox="0 0 160 84" role="img" aria-label="Fissure à froid sous cordon et au raccordement"></svg><figcaption><b>À froid</b>Sous cordon, raccordement, racine ; sous 150 °C ; différée.</figcaption></figure>
+    <figure><svg data-atlas="lamel" viewBox="0 0 160 84" role="img" aria-label="Arrachement lamellaire en marches dans la tôle sous un joint en T"></svg><figcaption><b>Arrachement lamellaire</b>Tôle sous un T, parallèle à la peau ; fin de refroidissement ; en marches.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : la vie d'un joint</p>
+    <p class="lab-sub">La frise suit la température d'un point du joint, du bain au TTAS ; chaque fenêtre traversée allume sa fissure dans la coupe.<span class="predict">🔮 Prédis d'abord : la fissure au réchauffage peut-elle exister le soir du soudage ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn" data-g="solid" type="button">Solidification</button>
+      <button class="btn" data-g="liqu" type="button">Liquation</button>
+      <button class="btn" data-g="ddc" type="button">Perte de ductilité</button>
+      <button class="btn" data-g="lamel" type="button">Arrachement</button>
+      <button class="btn" data-g="froid" type="button">À froid</button>
+      <button class="btn" data-g="rech" type="button">Réchauffage</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Vivre le joint</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <svg id="m1svg" role="img" aria-label="Frise température-temps d'un joint et coupe où s'allument les fissures possibles"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Les trois coordonnées.</b> Une fissure dans l'axe du cordon, visible dès l'enlèvement du laitier, oxydée : solidification. Une fissure sous cordon apparue le lendemain, nette : à froid. Une fissure dans la zone à gros grains d'un acier au vanadium découverte après traitement : réchauffage. Une fissure parallèle à la peau d'une semelle, en marches, sous un joint en T : arrachement lamellaire. Le chapitre 5 en fait une méthode.</p>
+
+  <div class="warn"><b>⚠️ Piège : « fissure à chaud » ne veut pas dire « fissure trouvée à chaud ».</b> Le nom désigne la température où elle naît, pas celle où on la voit : une fissure de solidification se découvre souvent froide, au contrôle.</div>
+  <div class="mnemo"><b>🧠 « Liquide, joint, épaisseur ».</b> À chaud, il faut un liquide (ou un joint de grains fragilisé) ; au réchauffage, des joints affaiblis ; dans l'arrachement, une tôle tirée dans son épaisseur.</div>
+  <div class="weld"><b>🔥 Nommer la fissure</b> (ISO 6520-1) : 101 longitudinale (1011 dans le métal fondu, 1012 à la liaison, 1013 dans la ZAT, 1014 dans le métal de base), 102 transversale, 103 rayonnante, 104 de cratère, 105 en réseau, 106 ramifiée. Le PV dit où elle est ; l'enquête dit pourquoi.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi ces températures</summary>
+    <p>Au-dessus du solidus, un film liquide mouille les joints : aucune résistance, le moindre retrait les ouvre. Vers la moitié de la température de fusion, certains alliages austénitiques perdent leur ductilité aux joints, sans liquide. Entre 500 et 700 °C, les précipités durcissent l'intérieur des grains pendant que les contraintes se relâchent par fluage : la déformation se concentre aux joints. Sous 150 °C, l'hydrogène diffuse et fragilise la martensite. Chaque fenêtre combine une faiblesse locale et une déformation imposée.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>À chaud : solidification, liquation, perte de ductilité, pendant le soudage.</li>
+      <li>Réchauffage pendant le TTAS ; à froid près de l'ambiante, différée.</li>
+      <li>Arrachement lamellaire : dans la tôle, parallèle à la peau, sous un T.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>La fissuration à la solidification</h2><p>Le dernier liquide, l'indice UCS et la forme du cordon</p></div>
+    <div class="c-img"><span class="ico">🍯</span><span><small>Image à retenir</small>Le miel entre deux tartines : tant qu'un film liquide les colle, on les écarte sans effort ; le dernier liquide du cordon est ce miel</span></div>
+  </div>
+
+  <p>En fin de solidification, les grains colonnaires se touchent presque, séparés par un mince film du dernier liquide, chargé de soufre et de phosphore. Le cordon se contracte en refroidissant ; si la tôle l'en empêche, ce retrait tire sur le film. Deux tartines collées au <span class="tau">miel</span> se séparent sans effort : la fissure s'ouvre entre les grains, dans l'axe du cordon, là où le dernier liquide s'est réfugié.</p>
+
+  <div class="def"><b>📖 La fissure de solidification</b> est interdendritique et longitudinale, dans l'axe du cordon, souvent dans les passes de racine. Elle est débouchante, ou masquée sous une fine peau saine d'environ 0,5 mm. Dans les aciers au carbone-manganèse, on la rencontre surtout sous flux. Facteurs : soufre et phosphore, carbone (notamment repris à la tôle par la dilution), niobium ; le manganèse et le silicium la combattent ; un cordon profond et étroit, une vitesse élevée et le bridage l'aggravent.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">UCS</span> = 230·C + 190·<span class="tau">S</span> + 75·<span class="tau">P</span> + 45·Nb − 12,3·Si − 5,4·<span class="mat">Mn</span> − 1</span></div><p class="cap">EN 1011-2:2001, annexe E, pour le métal fondu d'aciers au carbone et au carbone-manganèse (établie sous flux, utile pour les autres procédés) ; C compté à 0,08 au moins. Sous 10 : grande résistance ; au-delà de 30 : faible. Seuils indicatifs : environ 20 pour un cordon d'angle de rapport profondeur/largeur voisin de 1, environ 25 pour un bout à bout ; passer ce rapport de 1,0 à 0,8 admet environ 9 unités de plus.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : l'indice UCS et la forme du cordon</p>
+    <p class="lab-sub">Règle la composition du métal fondu et choisis la forme du joint : la jauge place l'UCS face au seuil, la coupe montre où le dernier liquide se loge.<span class="predict">🔮 Prédis d'abord : pour sauver une racine à UCS 26, vaut-il mieux monter le manganèse ou élargir le cordon ?</span></p>
+    <div class="btns" id="m2g">
+      <button class="btn on" data-g="angle10" type="button">Angle, P/L ≈ 1</button>
+      <button class="btn" data-g="angle08" type="button">Angle, P/L ≈ 0,8</button>
+      <button class="btn" data-g="bout" type="button">Bout à bout</button>
+    </div>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Diluer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2c">Carbone du métal fondu</label><input type="range" id="m2c" min="0.08" max="0.20" step="0.01" value="0.10"><output id="m2co"></output></div>
+    <div class="ctrl"><label for="m2s">Soufre <span class="tau">S</span></label><input type="range" id="m2s" min="0.010" max="0.050" step="0.001" value="0.020"><output id="m2so"></output></div>
+    <div class="ctrl"><label for="m2m">Manganèse <span class="mat">Mn</span></label><input type="range" id="m2m" min="0.45" max="1.60" step="0.05" value="1.00"><output id="m2mo"></output></div>
+    <svg id="m2svg" role="img" aria-label="Jauge de l'indice UCS face au seuil du joint, et coupe du cordon"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (P = 0,020 ; Si = 0,35 ; sans niobium, sauf mention). Une passe de racine sous flux très diluée, à 0,14 % C, 0,025 % S, 1,00 % Mn et 0,02 % Nb : <span class="m">UCS = 32,2 + 4,75 + 1,5 + 0,9 − 4,3 − 5,4 − 1 ≈ 28,6</span>, au-delà du seuil d'un bout à bout. Un remplissage MAG à 0,08 % C, 0,010 % S, 0,012 % P, 0,50 % Si et 1,40 % Mn : <span class="m">UCS ≈ 6,5</span>, très résistant. Sur un métal à 0,12 % C, 0,030 % S, 0,30 % Si et 0,80 % Mn (UCS ≈ 25,8), monter le manganèse à 1,40 % ramène l'indice à 22,6 ; baisser le soufre à 0,015 %, à 22,9.</p>
+
+  <p><b>Les parades</b> : produits d'apport à bas carbone, bas soufre et manganèse relativement élevé ; dilution limitée en racine (chanfrein plutôt que bords droits, énergie modérée) ; cordon plus large que profond, ni trop creux ni à pénétration incomplète ; vitesse modérée pour éviter le bain en goutte d'eau ; cratères remplis ; bridage et accostage maîtrisés.</p>
+
+  <div class="warn"><b>⚠️ Piège : la peau saine.</b> Une fissure de solidification peut rester cachée sous 0,5 mm de métal sain : un examen visuel conforme ne l'exclut pas. Ressuage après meulage, ou magnétoscopie, la révèlent.</div>
+  <div class="mnemo"><b>🧠 « Soufre et carbone ouvrent, manganèse ferme ».</b> Les deux plus gros coefficients de l'UCS sont le carbone et le soufre ; le manganèse les retranche.</div>
+  <div class="weld"><b>🔥 Sous flux :</b> la passe de racine sur bords droits cumule tout, forte dilution, cordon profond, grande vitesse. On ouvre un chanfrein, on baisse l'intensité de la racine, on choisit un fil plus riche en manganèse.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : inox, alliages de nickel, domaine de l'UCS</summary>
+    <p><b>Les inox austénitiques et les alliages de nickel</b> sont bien plus sensibles : leur intervalle de solidification est large, et l'austénite dissout mal le soufre et le phosphore. Un métal fondu qui se solidifie d'abord en ferrite (mode FA, quelques FN de ferrite) les protège ; un métal entièrement austénitique (310, 904L) ou base nickel exige S + P très bas et une énergie modérée. Le détail est dans Inox, cours 3.</p>
+    <p><b>Domaine de l'UCS</b> (tableau E.1) : C 0,03 à 0,23, S 0,010 à 0,050, P 0,010 à 0,045, Si 0,15 à 0,65, Mn 0,45 à 1,6, Nb jusqu'à 0,07 ; les autres éléments sous des plafonds (Ni ≤ 1 %, Cr ≤ 0,5 %, Mo ≤ 0,4 %, etc.). Au-delà de 1 % de nickel, la sensibilité peut croître.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Film du dernier liquide (S, P) ouvert par le retrait : fissure axiale interdendritique.</li>
+      <li>UCS = 230C + 190S + 75P + 45Nb − 12,3Si − 5,4Mn − 1 ; &lt; 10 sûr, &gt; 30 risqué.</li>
+      <li>Parades : peu de C et S, du Mn, faible dilution, cordon large, vitesse modérée.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Liquation, perte de ductilité, réchauffage</h2><p>Trois fissures de la ZAT et du métal réchauffé, et leurs essais</p></div>
+    <div class="c-img"><span class="ico">🧱</span><span><small>Image à retenir</small>Le mur dont le mortier lâche : les grains tiennent, ce sont leurs joints qui cèdent, fondus, fragilisés ou trop faibles face à des grains durcis</span></div>
+  </div>
+
+  <p>Ces trois fissures ont un point commun : elles suivent les <span class="gam">joints de grains</span>, comme une fissure suit le mortier d'un mur sans casser les briques. Ce qui affaiblit le mortier change : un film liquide (liquation), une chute de ductilité sans liquide, ou des grains devenus plus durs que leurs joints pendant un traitement thermique (réchauffage).</p>
+
+  <div class="def"><b>📖 Les trois mécanismes.</b> <b>Liquation</b> : dans la zone partiellement fondue, contre la ligne de fusion, les joints chargés d'impuretés ou de précipités à bas point de fusion fondent avant les grains ; le retrait les ouvre. <b>Perte de ductilité</b> (en anglais <i>ductility-dip cracking</i>) : vers 0,5 à 0,7 fois la température de fusion, sans liquide, les joints de certains alliages austénitiques et de nickel perdent leur ductilité ; les passes réchauffées d'un multipasse fissurent. <b>Réchauffage</b> : pendant le TTAS, entre 500 et 700 °C environ, des carbures fins de vanadium, molybdène, niobium ou titane durcissent l'intérieur des grains de la zone à gros grains, tandis que la relaxation des contraintes concentre la déformation sur des joints affaiblis par P, S, Sn, Sb.</div>
+
+  <div class="fx"><div class="row"><span>fissure ⇔ <span class="gam">joints de grains affaiblis</span> + <span class="frc">déformation imposée</span> dans une <span class="sig">fenêtre de température</span></span></div><p class="cap">Liquation : près du solidus, pendant le soudage. Perte de ductilité : vers 0,5 à 0,7 T<sub>f</sub>, au réchauffage des passes. Réchauffage : 500 à 700 °C, pendant le TTAS ou en service à chaud.</p></div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Fissure</th><th>Où</th><th>Quand</th><th>Matériaux exposés</th><th>Parades</th></tr></thead>
+    <tbody>
+      <tr><td>Liquation</td><td>ZAT contre la ligne de fusion ; métal fondu réchauffé</td><td>pendant le soudage</td><td>inox austénitiques (Nb, Ti), alliages de nickel, aciers à soufre élevé, alliages d'aluminium</td><td>tôle propre (S, P, B bas), énergie modérée, peu de bridage</td></tr>
+      <tr><td>Perte de ductilité</td><td>passes réchauffées, ZAT</td><td>multipasse</td><td>alliages de nickel, inox entièrement austénitiques</td><td>apport adapté, énergie et nombre de passes maîtrisés</td></tr>
+      <tr><td>Réchauffage</td><td>ZAT à gros grains, raccordements</td><td>pendant le TTAS</td><td>aciers au vanadium (14MoV6-3, 2,25Cr-1Mo-0,25V), certains HLE micro-alliés</td><td>composition (V, Nb, Ti, impuretés), raccordements meulés, ZAT affinée, montée en température maîtrisée</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>Les essais de fissuration à chaud</b> (ISO 17641) évaluent surtout les métaux fondus d'inox et d'alliages de nickel. Éprouvettes autobridées (partie 2) : assemblage en T, traction du métal fondu, pliage longitudinal. Charge extérieure (partie 3) : traction à chaud sur simulateur thermomécanique, qui trace la ductilité en fonction de la température ; <b>Varestraint</b> (déformation dans le sens du cordon, pour les trois fissures à chaud) et <b>Transvarestraint</b> (en travers, surtout pour la solidification), où l'on plie brusquement l'éprouvette pendant le soudage pour imposer une déformation connue au bain, puis l'on mesure la longueur des fissures.</p>
+
+  <p><b>Exemple de lecture.</b> Varestraint : l'éprouvette d'épaisseur t est plaquée sur une matrice de rayon R ; la déformation imposée en surface vaut <span class="m">ε ≈ t/(2R)</span>, soit 1 % pour t = 10 mm et R = 500 mm. On répète à plusieurs rayons : le seuil de déformation qui fait apparaître les premières fissures, et leur longueur maximale, classent les métaux fondus entre eux.</p>
+
+  <div class="warn"><b>⚠️ Piège : la fissure au réchauffage n'est pas une fissure à froid trouvée tard.</b> Elle est intergranulaire, dans la zone à gros grains, et n'existait pas avant le TTAS : le contrôle avant traitement ne l'a pas vue, celui d'après la trouve.</div>
+  <div class="weld"><b>🔥 Pour les aciers au vanadium :</b> indices de composition (ΔG, P<sub>SR</sub>), raccordements adoucis par meulage ou par cordon de revenu, ZAT affinée par le multipasse, contrôle après TTAS. Le détail est dans Cr-Mo, cours 3.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : liquation constitutionnelle, ductilité de relaxation</summary>
+    <p><b>Liquation constitutionnelle.</b> Chauffé très vite, un carbure ou un sulfure (NbC, TiC, MnS) n'a pas le temps de se dissoudre : il réagit avec la matrice et forme un liquide local bien en dessous du solidus de l'alliage. Les inox stabilisés au niobium (347) y sont sensibles.</p>
+    <p><b>Ductilité de relaxation.</b> Pendant le TTAS, les contraintes résiduelles, proches de la limite d'élasticité, se relâchent en transformant une déformation élastique en déformation de fluage, de quelques dixièmes de pour cent. Si la zone à gros grains ne peut encaisser ces quelques dixièmes aux joints, elle fissure.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Liquation : joints de la ZAT fondus près du solidus, pendant le soudage.</li>
+      <li>Perte de ductilité : vers 0,5-0,7 T<sub>f</sub>, alliages de nickel et inox austénitiques.</li>
+      <li>Réchauffage : pendant le TTAS, ZAT à gros grains des aciers au vanadium.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>L'arrachement lamellaire</h2><p>La tôle qui s'ouvre comme un feuilleté</p></div>
+    <div class="c-img"><span class="ico">🥐</span><span><small>Image à retenir</small>Le feuilleté : tiré dans son épaisseur, il s'ouvre en couches, et les couches se rejoignent par de petites marches</span></div>
+  </div>
+
+  <p>Un croissant se déchire facilement en couches, difficilement en travers. Une tôle laminée aussi : ses sulfures de manganèse, aplatis au laminage, forment des <span class="tau">feuillets</span> parallèles à la peau. Sous un joint en T ou en croix, le retrait du cordon tire la semelle dans son épaisseur ; les feuillets se décollent, puis se rejoignent par des cisaillements : une fissure en <span class="tau">marches</span> d'escalier, parallèle à la surface, juste sous la ZAT.</p>
+
+  <div class="def"><b>📖 L'arrachement lamellaire</b> est une fissure du métal de base, dans la tôle tirée dans son épaisseur (le travers court), en paliers parallèles à la peau reliés par des marches. Il naît surtout pendant la fabrication, rarement en service sous des charges répétées ou des chocs. Deux facteurs : la <b>sensibilité de la tôle</b>, fixée par la quantité et la forme des inclusions, et la <b>déformation dans l'épaisseur</b>, fixée par le joint et son bridage. On mesure la sensibilité par la <b>striction en travers court Z</b>, sur éprouvette prélevée dans l'épaisseur (EN 10164).</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">Z</span> = (S<sub>0</sub> − S<sub>u</sub>)/S<sub>0</sub> · 100 ≥ 15 · 25 · 35 % (Z15 · Z25 · Z35)</span></div><p class="cap">S<sub>0</sub> : section initiale de l'éprouvette ; S<sub>u</sub> : section minimale après rupture. EN 10164:2018 : moyenne de trois essais au moins égale à 15, 25 ou 35 %, aucune valeur individuelle sous 10, 15 ou 25 %. L'EN 1011-2 considère comme résistantes les tôles de striction supérieure à 20 %.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le feuilleté qui s'ouvre</p>
+    <p class="lab-sub">Coupe de la semelle sous un joint en T : la lecture tire la tôle dans son épaisseur ; les feuillets se décollent puis se relient en marches.<span class="predict">🔮 Prédis d'abord : un beurrage suffit-il à sauver une tôle courante sous un nœud fortement bridé ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn" data-g="faible" type="button">Bridage faible</button>
+      <button class="btn on" data-g="modere" type="button">Bridage modéré</button>
+      <button class="btn" data-g="fort" type="button">Bridage fort</button>
+      <button class="btn" data-g="beurre" type="button">Beurrage</button>
+      <button class="btn" data-g="ca" type="button">Calcium</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Tirer dans l'épaisseur</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3s">Soufre de la tôle <span class="tau">S</span></label><input type="range" id="m3s" min="0.002" max="0.030" step="0.001" value="0.020"><output id="m3so"></output></div>
+    <svg id="m3svg" role="img" aria-label="Coupe d'une semelle sous un joint en T, avec ses inclusions qui se décollent en paliers et marches"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle d'Aciers de construction, cours 1). À 0,020 % de soufre, la striction en travers court tombe vers 15 % : à peine Z15. À 0,007 %, environ 31 % (Z25) ; à 0,005 %, environ 37 % (Z35) ; un traitement au calcium, qui rend les sulfures globulaires, gagne encore. Le modèle de la manipulation demande environ 10 % sous un bridage faible, 15 % sous un bridage modéré, 20 % sous un bridage fort, et 5 % de moins avec un beurrage : des repères pédagogiques cohérents avec l'EN 1011-2, pas des valeurs de calcul.</p>
+
+  <p><b>Les parades</b> (EN 1011-2, annexe F) : choisir une tôle à caractéristiques garanties dans l'épaisseur (Z25, Z35) ; agrandir la surface soudée sur la tôle sensible ; réduire le retrait (moins de métal déposé, moins de passes, séquence équilibrée) ; placer le chanfrein pour que le métal fondu attaque la tranche plutôt que la peau ; beurrer la tôle d'un métal doux avant d'assembler ; limiter le bridage dans l'épaisseur. Un bas hydrogène aide aussi.</p>
+
+  <div class="warn"><b>⚠️ Piège : les ultrasons ne mesurent pas la sensibilité.</b> Le contrôle de la tôle (EN 10160) trouve les dédoublures, pas l'aptitude à l'arrachement : seule la striction en travers court la mesure.</div>
+  <div class="mnemo"><b>🧠 « Paliers et marches ».</b> Un faciès en escalier, parallèle à la peau, sous un T : c'est l'arrachement lamellaire, et la tôle qu'il faut changer ou protéger.</div>
+  <div class="weld"><b>🔥 Nœud de charpente épais :</b> semelle commandée en Z25 ou Z35, contrôlée aux ultrasons avant soudage, joint dessiné pour solliciter le moins possible l'épaisseur (Conception, cours 1), beurrage si le doute persiste, séquence équilibrée.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : choisir la qualité Z par le calcul</summary>
+    <p>L'EN 1993-1-10 additionne, pour un assemblage donné, des contributions liées à la gorge du cordon, à la forme et à la position du joint, à l'épaisseur, au bridage et au préchauffage ; leur somme, Z<sub>Ed</sub>, se compare à la classe Z de la tôle. L'idée est celle de la manipulation : la tôle doit offrir plus de striction que le joint n'en exige.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Sulfures aplatis + traction dans l'épaisseur : fissure en paliers et marches.</li>
+      <li>Z15, Z25, Z35 : striction en travers court garantie (EN 10164).</li>
+      <li>Parades : tôle Z, moins de retrait, beurrage, chanfrein côté tranche.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Diagnostiquer une fissure</h2><p>Position, moment, faciès : l'enquête</p></div>
+    <div class="c-img"><span class="ico">🔎</span><span><small>Image à retenir</small>L'enquête : un lieu, une heure, une empreinte ; trois indices concordants désignent le coupable</span></div>
+  </div>
+
+  <p>Devant une fissure, on mène une <span class="eps">enquête</span>. Le <b>lieu</b> : axe du métal fondu, ligne de fusion, ZAT, tôle ? L'<b>heure</b> : pendant le soudage, le lendemain, après le traitement thermique ? L'<b>empreinte</b> : le faciès de la rupture, ouverte en laboratoire. Un indice seul trompe ; trois indices concordants désignent le coupable, et donc le remède.</p>
+
+  <div class="def"><b>📖 Les indices.</b> <b>Position et orientation</b> : codes de l'ISO 6520-1 (1011 à 1014 longitudinales, 1021 à 1024 transversales, 104 de cratère). <b>Moment</b> : la fissure à chaud existe dès le soudage ; la fissure à froid apparaît après un délai ; la fissure au réchauffage après le TTAS. <b>Faciès</b> : interdendritique, aux dendrites lisses et souvent oxydées (bleuies), pour la solidification ; intergranulaire pour la liquation, le réchauffage et souvent la fissure à froid en zone à gros grains ; transgranulaire ou quasi-clivage pour certaines fissures à froid ; en paliers fibreux reliés par des marches pour l'arrachement lamellaire.</div>
+
+  <div class="fx"><div class="row big"><span>diagnostic = <span class="gam">lieu</span> ∩ <span class="frc">moment</span> ∩ <span class="eps">faciès</span> (+ matériau)</span></div><p class="cap">On retient la famille qui satisfait les trois indices, puis on la confirme par la composition (S, P, CET, V), le procédé, l'hydrogène et l'historique thermique.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : l'enquête</p>
+    <p class="lab-sub">Choisis un lieu, un moment et un faciès : chaque famille marque un point par indice concordant, la coupe montre la fissure du suspect principal.<span class="predict">🔮 Prédis d'abord : une fissure intergranulaire en ZAT trouvée après TTAS, est-ce à coup sûr une fissure au réchauffage ?</span></p>
+    <div class="btns" id="m4p">
+      <button class="btn on" data-g="axe" type="button">Axe du MF</button>
+      <button class="btn" data-g="trav" type="button">MF en travers</button>
+      <button class="btn" data-g="lig" type="button">Contre la ligne de fusion</button>
+      <button class="btn" data-g="sous" type="button">ZAT sous cordon</button>
+      <button class="btn" data-g="rac" type="button">ZAT au raccordement</button>
+      <button class="btn" data-g="tole" type="button">Tôle, parallèle à la peau</button>
+    </div>
+    <div class="btns" id="m4m">
+      <button class="btn on" data-g="pend" type="button">Pendant le soudage</button>
+      <button class="btn" data-g="apres" type="button">Heures après</button>
+      <button class="btn" data-g="ttas" type="button">Après le TTAS</button>
+    </div>
+    <div class="btns" id="m4f">
+      <button class="btn on" data-g="dend" type="button">Interdendritique oxydé</button>
+      <button class="btn" data-g="inter" type="button">Intergranulaire</button>
+      <button class="btn" data-g="cliv" type="button">Quasi-clivage</button>
+      <button class="btn" data-g="marche" type="button">Paliers et marches</button>
+    </div>
+    <svg id="m4svg" role="img" aria-label="Score de chaque famille de fissures selon les indices, et coupe du joint avec la fissure du suspect principal"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemples.</b> Axe du métal fondu, pendant le soudage, interdendritique oxydé : solidification, trois indices sur trois (1011). ZAT sous cordon, le lendemain, intergranulaire : fissure à froid, trois sur trois (1013) ; le réchauffage n'en marque qu'un. ZAT au raccordement, après TTAS, intergranulaire : réchauffage, trois sur trois, mais la fissure à froid en marque deux : il faut savoir si le contrôle d'avant traitement était propre.</p>
+
+  <p><b>Du diagnostic au remède.</b> Solidification : composition du métal fondu, dilution, forme du cordon. Liquation et perte de ductilité : tôle et apport plus propres, énergie, bridage. Réchauffage : composition, raccordements, conduite du TTAS. À froid : hydrogène, préchauffage, énergie. Arrachement lamellaire : tôle Z, conception, beurrage. Réparer à l'identique, c'est retrouver la même fissure.</p>
+
+  <div class="warn"><b>⚠️ Piège : le contrôle qui arrive trop tard ou trop tôt.</b> Une fissure vue après TTAS n'a pas forcément été créée par le TTAS ; une fissure à froid ne se voit pas si l'on contrôle trop tôt. D'où les contrôles avant et après traitement, et les délais avant contrôle final.</div>
+  <div class="weld"><b>🔥 L'enquête sur le terrain :</b> repérer et coder la fissure (ISO 6520-1), noter quand et comment elle a été trouvée, prélever une coupe et ouvrir la fissure (macrographie, microscope, faciès au microscope électronique), analyser le métal fondu et la tôle, relire le DMOS, le PV de qualification, les certificats des produits d'apport et les enregistrements du TTAS.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les couleurs de la fissure</summary>
+    <p>Une surface de rupture ouverte à haute température s'oxyde : les dendrites d'une fissure de solidification sont souvent bleuies ou brunies, et peuvent porter des traces de laitier. Une fissure à froid, née près de l'ambiante, reste métallique, sauf si elle débouche et rouille ensuite. Une fissure au réchauffage, ouverte entre 500 et 700 °C, montre une oxydation de revenu sur des facettes intergranulaires.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Trois indices : lieu, moment, faciès ; un seul indice trompe.</li>
+      <li>Interdendritique oxydé dans l'axe : solidification ; paliers et marches : arrachement.</li>
+      <li>Le bon diagnostic fixe le remède ; réparer à l'identique la refait.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : sauver une passe sous flux de la fissuration à chaud, puis mener l'enquête sur trois fissures</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (teneurs en %, dilution en fraction). Le premier exercice se vérifie dans la manipulation 2 ; le second se rejoue dans la manipulation 4.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : sauver une racine sous flux <span class="lvtag">★ application · chapitre 2</span></h4>
+    <p>Une passe de racine sous flux sur bords droits, dans une S355 (C 0,18 ; S 0,025 ; P 0,020 ; Si 0,30 ; Mn 1,40), avec un fil à C 0,08 ; S 0,010 ; P 0,015 ; Si 0,40 ; Mn 1,60. La dilution vaut 65 %.</p>
+    <p class="q"><b>a)</b> Calcule la composition du métal fondu.</p>
+    <p class="q"><b>b)</b> Calcule son indice UCS et compare-le au seuil d'un bout à bout.</p>
+    <p class="q"><b>c)</b> Un chanfrein ramène la dilution à 40 %. Que devient l'UCS ?</p>
+    <p class="q"><b>d)</b> Cite trois autres leviers contre la fissuration de cette racine.</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">X<sub>MF</sub> = 0,65·X<sub>MB</sub> + 0,35·X<sub>MA</sub></span> : C ≈ 0,145 ; S ≈ 0,020 ; P ≈ 0,018 ; Si ≈ 0,34 ; Mn ≈ 1,47 %.</p>
+      <p><b>b)</b> <span class="m">UCS = 230 × 0,145 + 190 × 0,0198 + 75 × 0,0183 − 12,3 × 0,335 − 5,4 × 1,47 − 1</span> <span class="m">≈ 33,4 + 3,8 + 1,4 − 4,1 − 7,9 − 1 ≈ 25,4</span>. C'est le seuil critique d'un bout à bout (environ 25) : la racine risque de fissurer dans l'axe.</p>
+      <p><b>c)</b> À 40 % : C 0,12 ; S 0,016 ; P 0,017 ; Si 0,36 ; Mn 1,52 %, d'où <span class="m">UCS ≈ 27,6 + 3,0 + 1,3 − 4,4 − 8,2 − 1 ≈ 18,3</span>. Le carbone de la tôle pèse le plus : moins de dilution, c'est moins de carbone dans le bain.</p>
+      <p><b>d)</b> Un cordon plus large que profond, avec une intensité de racine plus basse ; une vitesse plus modérée (bain moins en goutte d'eau) ; un fil plus riche en manganèse et plus pauvre en carbone ; des cratères remplis ; un bridage et un accostage maîtrisés.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : quatre fissures, quatre enquêtes <span class="lvtag">★★ synthèse · chapitres 1 à 5</span></h4>
+    <p>Pour chaque fissure, donne la famille, le code de l'ISO 6520-1 et deux remèdes. Rejoue chaque cas dans la manipulation 4.</p>
+    <p class="q"><b>a)</b> Racine d'un bout à bout sous flux en acier C-Mn, bords droits : fissure longitudinale dans l'axe, aux dendrites bleuies, vue au décrassage.</p>
+    <p class="q"><b>b)</b> Âme d'une poutre en S690Q soudée à l'électrode rutile sans préchauffage : fissure transversale dans le métal fondu, apparue 20 h après, faciès de quasi-clivage.</p>
+    <p class="q"><b>c)</b> Tubulure en 14MoV6-3 : fissures intergranulaires dans la zone à gros grains, au raccordement, trouvées après TTAS ; le contrôle d'avant traitement était propre.</p>
+    <p class="q"><b>d)</b> Semelle de 60 mm en S355J2 d'un nœud soudé en croix à pleine pénétration : indication parallèle à la peau, à quelques millimètres sous la ZAT, trouvée aux ultrasons à la fin du soudage ; la coupe montre des paliers reliés par des marches.</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <b>Solidification</b>, 1011 (longitudinale dans le métal fondu) : axe, pendant le soudage, interdendritique oxydé, trois indices sur trois. Remèdes : chanfrein pour baisser la dilution, cordon plus large, fil plus riche en manganèse (exercice 1).</p>
+      <p><b>b)</b> <b>À froid</b>, 1021 (transversale dans le métal fondu) : un HLE dont le métal fondu, plus allié que la tôle, trempe le dernier et piège l'hydrogène d'une électrode rutile (classe A). Remèdes : électrodes basiques H5 étuvées, préchauffage calculé sur le CET du métal fondu, apport sous-assorti si le calcul le permet.</p>
+      <p><b>c)</b> <b>Réchauffage</b>, 1013 (dans la ZAT) : zone à gros grains d'un acier au vanadium, après TTAS, intergranulaire. La fissure à froid aurait marqué deux indices, mais le contrôle propre avant traitement l'écarte. Remèdes : raccordements meulés ou cordons de revenu, montée en température maîtrisée, composition et impuretés surveillées (Cr-Mo, cours 3).</p>
+      <p><b>d)</b> <b>Arrachement lamellaire</b>, 1014 (dans le métal de base) : tôle tirée dans son épaisseur par un nœud fortement bridé, faciès en marches. Remèdes : semelle en Z35 (ou au moins Z25), beurrage, chanfrein qui attaque la tranche, moins de métal déposé, séquence équilibrée.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 4</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 3</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🗺️</span><span><small>Image à retenir</small>La carte : chaque fissure a son quartier dans le joint, son heure dans la vie de la soudure et sa température</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🗺️</div><h4>La carte</h4><div class="f">lieu · moment · température</div><p>À chaud (solidification, liquation, perte de ductilité), réchauffage, à froid, arrachement lamellaire.</p></div>
+    <div><div class="ic">🍯</div><h4>Le miel</h4><div class="f">film du dernier liquide (S, P) + retrait</div><p>Fissure de solidification : axe du cordon, interdendritique, oxydée, parfois sous 0,5 mm de peau saine.</p></div>
+    <div><div class="ic">🧮</div><h4>L'UCS</h4><div class="f"><span class="eps">UCS</span> = 230C + 190S + 75P + 45Nb − 12,3Si − 5,4Mn − 1</div><p>&lt; 10 sûr, &gt; 30 risqué ; seuils ≈ 20 (angle, P/L 1), ≈ 25 (bout à bout) ; P/L 0,8 : + 9.</p></div>
+    <div><div class="ic">🛠️</div><h4>Contre la solidification</h4><div class="f">peu de C et S, du Mn, faible dilution</div><p>Cordon plus large que profond, vitesse modérée, cratères remplis, bridage maîtrisé.</p></div>
+    <div><div class="ic">🧱</div><h4>Le mortier</h4><div class="f">liquation · perte de ductilité · réchauffage</div><p>Joints de grains fondus près du solidus ; fragiles vers 0,5-0,7 T<sub>f</sub> ; trop faibles pendant le TTAS (V, Nb, Ti).</p></div>
+    <div><div class="ic">🧪</div><h4>Les essais</h4><div class="f">ISO 17641 : T, Varestraint, ε ≈ t/(2R)</div><p>Autobridés (T, traction du MF, pliage) ; chargés (traction à chaud, Varestraint, Transvarestraint).</p></div>
+    <div><div class="ic">🥐</div><h4>Le feuilleté</h4><div class="f"><span class="eps">Z</span> = (S<sub>0</sub> − S<sub>u</sub>)/S<sub>0</sub> ≥ 15 · 25 · 35 %</div><p>Sulfures aplatis + traction dans l'épaisseur : paliers et marches. Résistante au-delà de 20 %.</p></div>
+    <div><div class="ic">🛡️</div><h4>Contre l'arrachement</h4><div class="f">tôle Z · beurrage · moins de retrait</div><p>Surface soudée agrandie, chanfrein côté tranche, séquence équilibrée, bas hydrogène.</p></div>
+    <div><div class="ic">🔎</div><h4>L'enquête</h4><div class="f">lieu ∩ moment ∩ faciès</div><p>ISO 6520-1 : 1011 MF, 1012 liaison, 1013 ZAT, 1014 MB ; 102x en travers ; 104 cratère.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🗼 Fun fact : un petit cordon d'angle et 123 morts</span>Le 27 mars 1980, en mer du Nord, la plate-forme d'hébergement <i>Alexander L. Kielland</i> chavire : 123 morts. Une entretoise a cédé par fatigue, à partir du double cordon d'angle qui fixait un support d'hydrophone. Ce cordon était fissuré dès la construction, en partie par arrachement lamellaire : la ductilité dans l'épaisseur du tube du support n'avait pas été spécifiée, et elle était mauvaise. La leçon du <a href="#c4">chapitre 4</a> : une tôle tirée dans son épaisseur, cela se spécifie.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Arrachement lamellaire</dt><dd>Fissure du métal de base, parallèle à la peau d'une tôle tirée dans son épaisseur, en paliers reliés par des marches.</dd>
+    <dt>Beurrage</dt><dd>Dépôt préalable d'une ou plusieurs couches de métal, souvent plus doux, sur la face à souder, pour protéger la tôle ou assurer une transition.</dd>
+    <dt>BTR</dt><dd>Intervalle de température de fragilité : plage, sous le liquidus, où le métal à demi solide ne supporte presque aucune déformation.</dd>
+    <dt>Faciès</dt><dd>Aspect de la surface de rupture, observée à la loupe ou au microscope : interdendritique, intergranulaire, transgranulaire, en marches.</dd>
+    <dt>Fissure à chaud</dt><dd>Fissure née à haute température pendant le soudage : de solidification, par liquation, par perte de ductilité.</dd>
+    <dt>Fissure au réchauffage</dt><dd>Fissure intergranulaire de la zone à gros grains, ouverte pendant le TTAS (500 à 700 °C environ), surtout dans les aciers au vanadium.</dd>
+    <dt>Fissure de solidification</dt><dd>Fissure interdendritique du métal fondu, dans l'axe du cordon, ouverte dans le dernier liquide par le retrait.</dd>
+    <dt>Liquation</dt><dd>Fusion locale des joints de grains de la zone partiellement fondue, chargés d'impuretés ou de précipités à bas point de fusion.</dd>
+    <dt>Perte de ductilité (DDC)</dt><dd>Fissuration intergranulaire, sans liquide, vers 0,5 à 0,7 fois la température de fusion, dans les passes réchauffées des alliages de nickel et des inox austénitiques.</dd>
+    <dt>Qualité Z</dt><dd>Garantie de striction en travers court d'une tôle : Z15, Z25, Z35 (EN 10164).</dd>
+    <dt>Travers court</dt><dd>Direction de l'épaisseur d'une tôle laminée, la plus faible.</dd>
+    <dt>UCS (USF)</dt><dd>Unités de sensibilité à la fissuration à la solidification, calculées sur la composition du métal fondu (EN 1011-2, annexe E).</dd>
+    <dt>Varestraint, Transvarestraint</dt><dd>Essais de fissuration à chaud où l'on plie l'éprouvette pendant le soudage, dans le sens du cordon ou en travers (ISO/TR 17641-3).</dd>
+    <dt>ZPF</dt><dd>Zone partiellement fondue : bande étroite, entre la zone fondue et la ZAT, chauffée entre solidus et liquidus.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais placer les six familles de fissures dans le joint, dans le temps et en température.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais expliquer pourquoi la fissure de solidification s'ouvre dans l'axe du cordon, dans le dernier liquide.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais calculer l'indice UCS d'un métal fondu et le comparer aux seuils de l'EN 1011-2.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais dire comment la dilution, le carbone, le soufre, le manganèse, la forme du cordon et la vitesse jouent sur la fissuration à chaud.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais distinguer liquation, perte de ductilité et fissuration au réchauffage : lieu, moment, matériaux.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais citer les essais de fissuration à chaud (ISO 17641) et ce qu'ils mesurent.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais expliquer l'arrachement lamellaire : inclusions étirées, effort dans l'épaisseur, faciès en marches.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais lire une qualité Z15, Z25, Z35 (EN 10164) et citer les parades de conception et de soudage.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais diagnostiquer une fissure par sa position, son orientation, son moment et son faciès.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais nommer une fissure selon l'ISO 6520-1 (101x, 102x, 104 ; fissure à chaud, à froid, arrachement lamellaire).</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 4 : les traitements thermiques après soudage.</b> Détendre, revenir, régénérer : ce que fait un TTAS, ce qu'il coûte, quand il est exigé, et comment le conduire sans fissurer au réchauffage.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 3 sur 4 de la série « Soudabilité des aciers » (sujet 2.6 du planning, « Fissuration »). Vocabulaire aligné sur l'EN 1011-2, l'EN 10164, l'ISO 6520-1, l'ISO 17641 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Soudabilité 3 — fonctions pures */
+/* UCS (EN 1011-2:2001, annexe E) : C pris à 0,08 au moins ; domaine du tableau E.1 */
+function UCS(c){const C=Math.max(0.08,c.C||0);return 230*C+190*(c.S||0)+75*(c.P||0)+45*(c.Nb||0)-12.3*(c.Si||0)-5.4*(c.Mn||0)-1;}
+function horsDomaineUCS(c){const m=[];const R={C:[0.03,0.23],S:[0.010,0.050],P:[0.010,0.045],Si:[0.15,0.65],Mn:[0.45,1.6],Nb:[0,0.07]};
+  for(const k in R){const v=c[k]||0;if(v<R[k][0]-1e-9||v>R[k][1]+1e-9)m.push(k);}return m;}
+/* seuils indicatifs de l'annexe E selon le joint et le rapport profondeur/largeur */
+const SEUILS_UCS={angle10:20,angle08:29,bout:25};
+/* striction en travers court selon le soufre (modèle d'Aciers de construction, cours 1 ; le calcium divise le soufre effectif par 2,5) */
+function strictionZ(S,ca){const se=S*(ca?0.4:1);return 70/(1+se/0.0055);}
+function classeZ(z){return z>=35?"Z35":z>=25?"Z25":z>=15?"Z15":"aucune";}
+/* exigence du modèle selon le bridage ; le beurrage la réduit (EN 1011-2, F.2 : au-delà de 20 %, tôle considérée comme résistante) */
+const BRIDAGE={faible:10,modere:15,fort:20};
+function exigenceZ(br,beurre){return BRIDAGE[br]-(beurre?5:0);}
+/* =========================================================
+   Joint en T commun (atlas, M1, M4) : boîte 300 × 156, fissures par famille
+   ========================================================= */
+const FAM={solid:{n:"solidification",code:"1011"},liqu:{n:"liquation",code:"1012 ou 1013"},ddc:{n:"perte de ductilité",code:"1011 ou 1021"},
+  rech:{n:"réchauffage",code:"1013"},froid:{n:"à froid",code:"1013, 1021"},lamel:{n:"arrachement lamellaire",code:"1014"}};
+const FISS={solid:[[128,96],[124,88],[127,80],[121,70]],liqu:[[96,103],[104,105],[112,103],[120,105],[132,103]],ddc:[[135,93],[131,86],[134,80],[130,73]],
+  rech:[[89,101],[85,107],[88,112],[84,117]],froid:[[100,111],[110,109],[120,112],[130,109],[137,111]],lamel:[[78,122],[110,122],[110,129],[150,129],[150,124],[200,124]]};
+function joint(svg,ox,oy,s,cracks,act){/* cracks : liste de familles à dessiner ; act : famille mise en avant */
+  const g=el("g",{transform:"translate("+ox.toFixed(1)+","+oy.toFixed(1)+") scale("+s.toFixed(4)+")"},svg);
+  const ns={"vector-effect":"non-scaling-stroke"};
+  el("rect",Object.assign({x:0,y:100,width:300,height:56,fill:mixc("var(--ink)",9),stroke:"var(--line)"},ns),g);
+  el("rect",Object.assign({x:140,y:0,width:30,height:100,fill:mixc("var(--ink)",9),stroke:"var(--line)"},ns),g);
+  el("polygon",Object.assign({points:"80,100 80,108 140,108 148,100 148,40 140,40",fill:mixc("var(--tau)",14)},ns),g);
+  el("polygon",Object.assign({points:"205,100 205,106 170,106 162,100 162,60 170,60",fill:mixc("var(--tau)",14)},ns),g);
+  el("polygon",Object.assign({points:"140,100 88,100 140,48",fill:mixc("var(--gam)",40),stroke:"var(--gam)"},ns),g);
+  el("polygon",Object.assign({points:"170,100 200,100 170,68",fill:mixc("var(--gam)",40),stroke:"var(--gam)"},ns),g);
+  [[96,100,140,64],[110,100,140,82]].forEach(q=>el("line",Object.assign({x1:q[0],y1:q[1],x2:q[2],y2:q[3],stroke:mixc("var(--gam)",70),"stroke-width":0.8,"stroke-dasharray":"2 2"},ns),g));
+  for(let y=118;y<152;y+=8)el("line",Object.assign({x1:20,y1:y,x2:280,y2:y,stroke:mixc("var(--ink)",14),"stroke-width":0.7},ns),g);
+  (cracks||[]).forEach(k=>{const P=FISS[k],on=!act||k===act;
+    el("path",Object.assign({d:"M"+P.map(p=>p.join(" ")).join(" L"),fill:"none",stroke:on?"var(--tau)":mixc("var(--tau)",35),"stroke-width":on?3:1.6,"stroke-linejoin":"round"},ns),g);});
+  return g;}
+/* atlas */
+$$("svg[data-atlas]").forEach(svg=>{const k=svg.dataset.atlas;svg.setAttribute("style","display:block;width:100%;height:auto");joint(svg,-60.7,-37.3,0.933,[k],k);});
+
+/* =========================================================
+   M1 : la vie d'un joint (frise température-temps, fenêtres de fissuration)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const ro=$("#m1r"),msg=$("#m1msg");
+  let tau=0,sel=null;
+  function T(t){if(t<0.3)return 1500-1480*t/0.3;if(t<0.5)return 20;if(t<0.62)return 20+580*(t-0.5)/0.12;if(t<0.73)return 600;if(t<0.85)return 600-580*(t-0.73)/0.12;return 20;}
+  const WIN={solid:[0,0.03,"métal fondu, axe"],liqu:[0.01,0.04,"ZAT contre la ligne de fusion"],ddc:[0.10,0.16,"passes réchauffées (Ni, inox)"],lamel:[0.25,0.36,"tôle sous le T"],froid:[0.26,0.5,"ZAT sous cordon, raccordement"],rech:[0.6,0.75,"ZAT à gros grains"]};
+  const ORD=["solid","liqu","ddc","lamel","froid","rech"];
+  const phase=t=>t<0.3?"soudage et refroidissement":t<0.5?"attente, jusqu'à 48 h":t<0.85?"traitement thermique après soudage":"service";
+  function draw(){
+    const W=svgW(svg),n=W<560;clear(svg);
+    const x0=n?44:50,x1=W-10,y0=22,y1=y0+(n?100:115),X=t=>x0+(x1-x0)*t,Y=v=>y1-(y1-y0)*(v-20)/1480;
+    [[0,0.3,"soudage"],[0.3,0.5,"attente"],[0.5,0.85,"TTAS"],[0.85,1,"service"]].forEach((q,i)=>{el("rect",{x:X(q[0]),y:y0,width:X(q[1])-X(q[0]),height:y1-y0,fill:i%2?mixc("var(--muted)",6):"none"},svg);
+      const t=tx(svg,(X(q[0])+X(q[1]))/2,y0-6,q[2],{class:"lbl","text-anchor":"middle"});t.style.fontSize="10.5px";fitSize(t,X(q[1])-X(q[0])-2,7);});
+    [20,500,1000,1500].forEach(v=>{el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-4,Y(v)+4,nf(v,0),{class:"lbl","text-anchor":"end"});});
+    let d="";for(let j=0;j<=400;j++){const t=j/400;d+=(d?"L":"M")+X(t).toFixed(1)+" "+Y(T(t)).toFixed(1)+" ";}
+    el("path",{d:d,fill:"none",stroke:"var(--sig)","stroke-width":2.4},svg);
+    /* fenêtres */
+    const yw=y1+8,hw=n?11:12;
+    ORD.forEach((k,i)=>{const w=WIN[k],yy=yw+i*(hw+3),act=tau>=w[0]&&tau<=w[1],past=tau>w[1],x=X(w[0]),ww=Math.max(6,X(w[1])-X(w[0]));
+      el("rect",{x:x,y:yy,width:ww,height:hw,fill:act||sel===k?"var(--tau)":past?mixc("var(--tau)",40):mixc("var(--tau)",15),rx:2},svg);
+      const t=tx(svg,x+ww+4,yy+hw-2,FAM[k].n,{class:"lbl"});t.style.fontSize="10px";if(x+ww+4+70>x1){t.setAttribute("text-anchor","end");t.setAttribute("x",x-4);}});
+    const yb=yw+ORD.length*(hw+3);
+    el("line",{x1:X(tau),y1:y0,x2:X(tau),y2:yb,stroke:"var(--frc)","stroke-width":1.5,"stroke-dasharray":"3 3"},svg);
+    el("circle",{cx:X(tau),cy:Y(T(tau)),r:5,fill:"var(--frc)"},svg);
+    /* coupe */
+    const actives=ORD.filter(k=>tau>=WIN[k][0]&&tau<=WIN[k][1]),passees=ORD.filter(k=>tau>WIN[k][1]),cr=sel?[sel]:passees.concat(actives);
+    const s=Math.min((x1-x0)/300,n?1.0:1.3),ox=(W-300*s)/2;
+    joint(svg,ox,yb+12,s,cr,sel||actives[0]||null);
+    setVB(svg,W,yb+12+156*s+6);
+    ro.innerHTML=nbsp("<span>T ≈ "+nf(T(tau),0)+" °C</span><span>"+phase(tau)+"</span><span>fenêtre : "+(actives.length?actives.map(k=>FAM[k].n).join(", "):"aucune")+"</span>");
+    let st;
+    if(sel)st="Fissure "+FAM[sel].n+" : "+WIN[sel][2]+", pendant la phase « "+phase((WIN[sel][0]+WIN[sel][1])/2)+" ».";
+    else if(actives.length)st="Fenêtre ouverte : "+actives.map(k=>FAM[k].n+" ("+WIN[k][2]+")").join(" ; ")+".";
+    else st=passees.length?"Aucune fenêtre ouverte. Déjà traversées : "+passees.map(k=>FAM[k].n).join(", ")+".":"Le bain vient de se former : lance la lecture.";
+    if(tau>0.85)st+=" Le joint a traversé toutes les fenêtres : chaque fissure possible a eu son heure.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> chaque fissure a son lieu, son heure et sa température ; la fissure au réchauffage n'existe pas avant le TTAS.";
+  }
+  player("m1pl",{get:()=>tau,set:v=>{tau=v;sel=null;setOn("#m1g",null);draw();},dur:10000,steps:40});
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{sel=b.dataset.g;const w=WIN[sel];tau=(w[0]+w[1])/2;setOn("#m1g",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : l'indice UCS et la forme du cordon (EN 1011-2, annexe E)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sC=$("#m2c"),sS=$("#m2s"),sM=$("#m2m"),ro=$("#m2r"),msg=$("#m2msg");
+  let k="angle10";
+  const NOM={angle10:"cordon d'angle, P/L ≈ 1",angle08:"cordon d'angle, P/L ≈ 0,8",bout:"bout à bout"};
+  function draw(){
+    const W=svgW(svg),n=W<560,c={C:+sC.value,S:+sS.value,P:0.020,Si:0.35,Mn:+sM.value,Nb:0},u=UCS(c),th=SEUILS_UCS[k],hors=horsDomaineUCS(c);clear(svg);
+    $("#m2co").textContent=nf(c.C,2)+NB+"%";$("#m2so").textContent=nf(c.S,3)+NB+"%";$("#m2mo").textContent=nf(c.Mn,2)+NB+"%";
+    /* jauge */
+    const x0=n?14:20,x1=W-14,gy=34,gh=22,X=v=>x0+(x1-x0)*clamp(v,0,45)/45;
+    {const t=tx(svg,x0,gy-10,"indice UCS du métal fondu (P = 0,020 ; Si = 0,35 ; Nb = 0)",{class:"lbl"});fitSize(t,x1-x0,8);}
+    [[0,10,mixc("var(--mat)",30)],[10,30,mixc("var(--muted)",12)],[30,45,mixc("var(--tau)",30)]].forEach(q=>el("rect",{x:X(q[0]),y:gy,width:X(q[1])-X(q[0]),height:gh,fill:q[2]},svg));
+    [0,10,20,30,40].forEach(v=>{const t=tx(svg,X(v),gy+gh+14,nf(v,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="10.5px";});
+    el("line",{x1:X(th),y1:gy-6,x2:X(th),y2:gy+gh+4,stroke:"var(--sig)","stroke-width":2.5},svg);
+    {const t=tx(svg,X(th),gy+gh+28,"seuil ≈ "+th,{class:"lbl","text-anchor":"middle",fill:"var(--sig)","font-weight":"700"});t.style.fontSize="10.5px";fitText(t,x0,x1);}
+    const xu=X(u);el("polygon",{points:pts([[xu,gy+gh],[xu-7,gy+gh+10],[xu+7,gy+gh+10]]),fill:"var(--eps)"},svg);el("rect",{x:xu-2,y:gy-4,width:4,height:gh+8,fill:"var(--eps)"},svg);
+    /* coupe du cordon */
+    const cy=gy+gh+50,s=n?1.7:2.1,cx=W/2,shape=k==="angle10"?[18,18]:k==="angle08"?[22,17.6]:[0,0];
+    const g=el("g",{},svg);
+    if(k==="bout"){const e=20*s,hb=22*s;el("rect",{x:cx-75*s,y:cy,width:73*s,height:e,fill:mixc("var(--ink)",10),stroke:"var(--line)"},g);el("rect",{x:cx+2*s,y:cy,width:73*s,height:e,fill:mixc("var(--ink)",10),stroke:"var(--line)"},g);
+      el("polygon",{points:pts([[cx-12*s,cy],[cx+12*s,cy],[cx+3*s,cy+e],[cx-3*s,cy+e]]),fill:mixc("var(--gam)",45),stroke:"var(--gam)"},g);
+      if(u>th)el("path",{d:"M"+cx+" "+(cy+2*s)+" L"+(cx+1.5*s)+" "+(cy+8*s)+" L"+(cx-1*s)+" "+(cy+14*s)+" L"+cx+" "+(cy+e-2*s),fill:"none",stroke:"var(--tau)","stroke-width":2.6},g);
+      setVB(svg,W,cy+e+12);}
+    else{const L=shape[0]*s,P=shape[1]*s,yb=cy+P;el("rect",{x:cx-70*s,y:yb,width:140*s,height:14*s,fill:mixc("var(--ink)",10),stroke:"var(--line)"},g);
+      el("rect",{x:cx-6*s,y:cy-14*s,width:12*s,height:P+14*s,fill:mixc("var(--ink)",10),stroke:"var(--line)"},g);
+      el("polygon",{points:pts([[cx-6*s,yb],[cx-6*s-L,yb],[cx-6*s,yb-P]]),fill:mixc("var(--gam)",45),stroke:"var(--gam)"},g);
+      const mx=cx-6*s-L*0.3,my=yb-P*0.3;
+      if(u>th)el("path",{d:"M"+(cx-6*s-1)+" "+(yb-1)+" L"+(mx+2)+" "+(my+3)+" L"+(mx-3)+" "+(my-2)+" L"+(cx-6*s-L*0.55)+" "+(yb-P*0.55),fill:"none",stroke:"var(--tau)","stroke-width":2.6},g);
+      {const t=tx(svg,cx+12*s,yb-P/2,"P/L ≈ "+nf(P/L,1),{class:"lbl"});t.style.fontSize="11px";}
+      setVB(svg,W,yb+14*s+10);}
+    ro.innerHTML=nbsp("<span>UCS ≈ <b class='eps'>"+nf(u,1)+"</b></span><span>seuil ≈ "+th+"</span><span>"+(u>th?"fissure probable":"marge "+nf(th-u,1))+"</span>"+(hors.length?"<span>hors domaine : "+hors.join(", ")+"</span>":""));
+    let st=NOM[k]+" : UCS ≈ "+nf(u,1)+" pour un seuil d'environ "+th+". ";
+    st+=u<10?"Très résistant.":u>th?"Fissure de solidification probable dans l'axe : moins de carbone et de soufre, plus de manganèse, ou un cordon plus large.":"Sous le seuil : la marge vaut "+nf(th-u,1)+" unités.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> carbone et soufre ouvrent, manganèse ferme ; un cordon plus large que profond admet plus.";
+  }
+  player("m2pl",{get:()=>(+sC.value-0.08)/0.12,set:v=>{sC.value=(0.08+0.12*v).toFixed(2);draw();},dur:7000,steps:12});
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.g;setOn("#m2g",b);draw();}));
+  [sC,sS,sM].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le feuilleté qui s'ouvre (arrachement lamellaire, modèle)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sS=$("#m3s"),ro=$("#m3r"),msg=$("#m3msg");
+  let br="modere",beurre=false,ca=false,tau=0;
+  const NOMB={faible:"bridage faible",modere:"bridage modéré",fort:"bridage fort"};
+  function maj(){$$("#m3g .btn").forEach(b=>{const g=b.dataset.g;b.classList.toggle("on",g===br||(g==="beurre"&&beurre)||(g==="ca"&&ca));});}
+  function draw(){
+    const W=svgW(svg),n=W<560,S=+sS.value,Z=strictionZ(S,ca),req=exigenceZ(br,beurre),rho=tau*req/Z;clear(svg);
+    $("#m3so").textContent=nf(S,3)+NB+"%";
+    const x0=8,x1=W-8,cx=W/2,yt=n?70:84,ht=n?110:130,ww=n?22:28;
+    el("rect",{x:x0,y:yt,width:x1-x0,height:ht,fill:mixc("var(--ink)",9),stroke:"var(--line)"},svg);
+    el("rect",{x:cx-ww/2,y:yt-(n?62:76),width:ww,height:n?62:76,fill:mixc("var(--ink)",9),stroke:"var(--line)"},svg);
+    const fw=n?30:40;[-1,1].forEach(sg=>{el("polygon",{points:pts([[cx+sg*ww/2,yt],[cx+sg*(ww/2+fw),yt],[cx+sg*ww/2,yt-fw]]),fill:mixc("var(--gam)",45),stroke:"var(--gam)"},svg);});
+    if(beurre)el("rect",{x:cx-ww/2-fw-6,y:yt,width:ww+2*fw+12,height:6,fill:mixc("var(--weld)",55)},svg);
+    /* inclusions */
+    const r=rng(5),se=S*(ca?0.4:1),N=Math.round(12+900*se),L=ca?4:8+400*S,zone=[cx-(n?110:170),cx+(n?110:170)],I=[];
+    for(let i=0;i<N;i++){const x=zone[0]+(zone[1]-zone[0])*r(),y=yt+12+(ht-24)*r(),u=0.5+r(),near=1-Math.min(1,Math.abs(x-cx)/((zone[1]-zone[0])/2));I.push({x,y,u:u/(0.4+0.6*near),open:false});}
+    I.forEach(q=>{q.open=rho>q.u;el("ellipse",{cx:q.x,cy:q.y,rx:L/2,ry:q.open?2.6:1.1,fill:q.open?"var(--tau)":mixc("var(--tau)",55)},svg);});
+    /* marches entre inclusions ouvertes voisines */
+    const O=I.filter(q=>q.open).sort((a,b)=>a.x-b.x);let marches=0;
+    for(let i=0;i<O.length;i++)for(let j=i+1;j<O.length;j++){const a=O[i],b=O[j];if(Math.abs(a.x-b.x)<L*0.9+6&&Math.abs(a.y-b.y)>3&&Math.abs(a.y-b.y)<16){marches++;
+      el("path",{d:"M"+a.x+" "+a.y+" L"+(a.x+b.x)/2+" "+a.y+" L"+(a.x+b.x)/2+" "+b.y+" L"+b.x+" "+b.y,fill:"none",stroke:"var(--sig)","stroke-width":1.8},svg);}}
+    /* flèches de traction dans l'épaisseur */
+    if(tau>0){const a=6+20*tau;arrow(svg,x1-26,yt+ht/2,x1-26,yt+ht/2-a,"var(--frc)",2,8);arrow(svg,x1-26,yt+ht/2+4,x1-26,yt+ht/2+4+a,"var(--frc)",2,8);}
+    const yl=legend(svg,x0,yt+ht+8,[[mixc("var(--tau)",55),"sulfures"],["var(--tau)","feuillets décollés"],["var(--sig)","marches"]].concat(beurre?[[mixc("var(--weld)",55),"beurrage"]]:[]),x1);
+    setVB(svg,W,yl+6);
+    const nO=O.length,frac=nO/N,fiss=rho>=1&&frac>0.35;
+    ro.innerHTML=nbsp("<span>Z ≈ <b class='eps'>"+nf(Z,0)+" %</b> ("+classeZ(Z)+")</span><span>exigence ≈ "+req+" %</span><span>décollés "+nf(100*frac,0)+" %</span>");
+    let st;
+    if(tau===0)st="Tôle à "+nf(S,3)+" % de soufre"+(ca?" traitée au calcium":"")+" : striction en travers court d'environ "+nf(Z,0)+" %. Lance la lecture pour tirer dans l'épaisseur.";
+    else if(fiss)st="Les feuillets se décollent et se relient en marches : arrachement lamellaire. La tôle offre "+nf(Z,0)+" % de striction, le "+NOMB[br]+(beurre?" avec beurrage":"")+" en demande environ "+req+" %.";
+    else if(tau<1)st="La déformation dans l'épaisseur monte : "+nO+" feuillets sur "+N+" décollés.";
+    else st="Quelques feuillets se décollent, sans se relier : la tôle tient. Elle offre "+nf(Z,0)+" % de striction pour environ "+req+" % demandés.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> moins de soufre, du calcium, un beurrage et moins de bridage éloignent l'arrachement lamellaire.";
+  }
+  player("m3pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:6000,steps:20});
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.g;if(g==="beurre")beurre=!beurre;else if(g==="ca")ca=!ca;else br=g;maj();draw();}));
+  sS.addEventListener("input",draw);
+  maj();redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : l'enquête (lieu, moment, faciès → famille, ISO 6520-1)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const ro=$("#m4r"),msg=$("#m4msg");
+  let pos="axe",mom="pend",fac="dend";
+  const PROF={solid:{p:["axe"],m:["pend"],f:["dend"],r:"composition du métal fondu (C, S, Mn), dilution, forme du cordon, vitesse"},
+    liqu:{p:["lig"],m:["pend"],f:["inter"],r:"tôle et apport plus propres (S, P, B), énergie modérée, bridage limité"},
+    ddc:{p:["trav"],m:["pend"],f:["inter"],r:"apport adapté, énergie et nombre de passes maîtrisés"},
+    rech:{p:["rac","lig"],m:["ttas"],f:["inter"],r:"composition (V, Nb, Ti, impuretés), raccordements meulés, ZAT affinée, TTAS maîtrisé"},
+    froid:{p:["sous","rac","trav"],m:["apres"],f:["inter","cliv"],r:"bas hydrogène, préchauffage, énergie, délai avant contrôle"},
+    lamel:{p:["tole"],m:["pend","apres"],f:["marche"],r:"tôle Z, beurrage, chanfrein côté tranche, moins de retrait"}};
+  const ORD=["solid","liqu","ddc","rech","froid","lamel"];
+  function draw(){
+    const W=svgW(svg),n=W<560;clear(svg);
+    const sc=ORD.map(k=>{const p=PROF[k];return {k:k,s:(p.p.includes(pos)?1:0)+(p.m.includes(mom)?1:0)+(p.f.includes(fac)?1:0)};});
+    const best=Math.max(...sc.map(q=>q.s)),top=sc.filter(q=>q.s===best);
+    const x0=n?118:150,x1=n?W-10:Math.round(W*0.55),y0=14,bh=n?15:17;
+    sc.forEach((q,i)=>{const y=y0+i*(bh+5),w=(x1-x0)*q.s/3;
+      const t=tx(svg,x0-6,y+bh-4,FAM[q.k].n,{"text-anchor":"end","font-weight":q.s===best?"700":"400"});t.style.fontSize="12px";fitSize(t,x0-10,8);
+      el("rect",{x:x0,y:y,width:x1-x0,height:bh,fill:mixc("var(--muted)",8)},svg);
+      if(w>0)el("rect",{x:x0,y:y,width:w,height:bh,fill:q.s===best?"var(--eps)":mixc("var(--eps)",35)},svg);
+      const v=tx(svg,x0+w+4,y+bh-4,q.s+"/3",{class:"lbl"});v.style.fontSize="10.5px";if(x0+w+30>x1){v.setAttribute("x",x0+w-4);v.setAttribute("text-anchor","end");v.style.fill="var(--card)";}});
+    const yb=y0+6*(bh+5);
+    const s=n?Math.min((W-20)/300,1):Math.min((W-x1-20)/300,1.05),ox=n?(W-300*s)/2:x1+12,oy=n?yb+8:y0;
+    joint(svg,ox,oy,s,best>=2?top.map(q=>q.k):[],top[0].k);
+    setVB(svg,W,Math.max(yb,oy+156*s)+8);
+    const nomTop=top.map(q=>FAM[q.k].n).join(" ou ");
+    ro.innerHTML=nbsp("<span>suspect : <b class='eps'>"+nomTop+"</b></span><span>"+best+" indice"+(best>1?"s":"")+" sur 3</span><span>ISO 6520-1 : "+top.map(q=>FAM[q.k].code).join(" / ")+"</span>");
+    let st;
+    if(best===3&&top.length===1){const sec=sc.filter(q=>q.s===2);st="Trois indices concordants : "+FAM[top[0].k].n+". Remède : "+PROF[top[0].k].r+"."+(sec.length?" À écarter par un indice de plus : "+sec.map(q=>FAM[q.k].n).join(", ")+" (deux indices).":"");}
+    else if(best===3)st="Plusieurs familles marquent trois indices : "+nomTop+". Il faut un indice de plus (matériau, composition, historique).";
+    else st="Aucune famille ne réunit les trois indices : "+nomTop+" en marque "+best+". Vérifie le lieu, le moment ou le faciès, ou cherche un mécanisme combiné.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> lieu, moment et faciès ensemble désignent la famille ; un seul indice trompe.";
+  }
+  [["#m4p",v=>pos=v],["#m4m",v=>mom=v],["#m4f",v=>fac=v]].forEach(q=>$$(q[0]+" .btn").forEach(b=>b.addEventListener("click",()=>{q[1](b.dataset.g);setOn(q[0],b);draw();})));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Une fissure longitudinale dans l'axe du cordon, aux dendrites oxydées, visible au décrassage, est d'abord :",o:["une fissure à froid","une fissure de solidification","un arrachement lamellaire","une fissure au réchauffage"],c:1,e:"Axe du métal fondu, pendant le soudage, faciès interdendritique oxydé : <b>fissure de solidification</b>."},
+    {q:"La fissure au réchauffage apparaît :",o:["dans le bain, pendant la solidification","à l'ambiante, des heures après le soudage","dans la tôle, parallèlement à la peau","pendant le traitement thermique après soudage, dans la zone à gros grains"],c:3,e:"Entre 500 et 700 °C environ, pendant le <b>TTAS</b> : les grains durcis par des carbures fins concentrent la relaxation sur leurs joints."},
+    {q:"Dans la formule UCS de l'EN 1011-2, quel élément diminue la sensibilité à la fissuration à la solidification ?",o:["le manganèse","le soufre","le phosphore","le niobium"],c:0,e:"UCS = 230C + 190S + 75P + 45Nb − 12,3Si − <b>5,4Mn</b> − 1 : le manganèse (et le silicium) se retranchent."},
+    {q:"Un métal fondu à 0,14 % C, 0,025 % S, 0,020 % P, 0,35 % Si, 1,00 % Mn et 0,02 % Nb a un UCS d'environ :",o:["6","15","29","45"],c:2,e:"<span class='m'>32,2 + 4,75 + 1,5 + 0,9 − 4,3 − 5,4 − 1 ≈ 28,6</span> : au-delà du seuil d'environ 25 d'un bout à bout."},
+    {q:"Pour une soudure d'angle, ramener le rapport profondeur/largeur de 1,0 à 0,8 :",o:["n'a aucun effet","double le risque","impose un préchauffage","admet environ 9 unités UCS de plus"],c:3,e:"Un cordon plus large que profond garde le dernier liquide moins concentré dans l'axe : environ <b>9 UCS</b> admissibles de plus (EN 1011-2)."},
+    {q:"Pourquoi la passe de racine sous flux sur bords droits est-elle la plus exposée à la fissuration à chaud ?",o:["parce qu'elle refroidit trop lentement","parce qu'elle contient trop d'hydrogène","parce que sa forte dilution y apporte le carbone et le soufre de la tôle, dans un cordon profond","parce qu'elle subit le TTAS"],c:2,e:"Forte dilution (carbone, soufre de la tôle) et cordon profond et étroit : tout ce que l'UCS et la forme du cordon pénalisent."},
+    {q:"La fissuration par liquation se loge :",o:["dans l'axe du métal fondu","dans la tôle, parallèlement à la peau","au pied du cordon, des heures après","dans la zone partiellement fondue, contre la ligne de fusion"],c:3,e:"Les joints de grains de la <b>zone partiellement fondue</b> fondent avant les grains, près du solidus."},
+    {q:"Les nuances les plus sensibles à la fissuration au réchauffage contiennent surtout :",o:["du nickel","du vanadium","du silicium","du cuivre"],c:1,e:"Le <b>vanadium</b> (14MoV6-3, 2,25Cr-1Mo-0,25V) forme des carbures fins qui durcissent les grains pendant le TTAS."},
+    {q:"La qualité Z25 d'une tôle selon l'EN 10164 garantit :",o:["une teneur en soufre de 0,025 %","une striction en travers court d'au moins 25 % en moyenne","une résilience de 25 J","une épaisseur maximale de 25 mm"],c:1,e:"Striction en travers court : moyenne de trois essais d'au moins <b>25 %</b>, aucune valeur sous 15 %."},
+    {q:"Un faciès en paliers parallèles à la peau, reliés par des marches, sous un joint en T épais, signe :",o:["un arrachement lamellaire","une fissure de solidification","une fissure de cratère","une perte de ductilité"],c:0,e:"Les sulfures aplatis se décollent en <b>paliers</b>, reliés par des <b>marches</b> de cisaillement : arrachement lamellaire."},
+    {q:"Le contrôle aux ultrasons d'une tôle avant soudage :",o:["trouve les dédoublures, sans mesurer la sensibilité à l'arrachement lamellaire","mesure sa striction en travers court","remplace la qualité Z","détecte l'hydrogène diffusible"],c:0,e:"Les ultrasons trouvent les dédoublures ; seule la <b>striction en travers court</b> mesure l'aptitude à résister à l'arrachement."},
+    {q:"Selon l'ISO 6520-1, une fissure longitudinale située dans la ZAT porte le code :",o:["1011","1012","1013","1014"],c:2,e:"<b>1013</b> : longitudinale dans la ZAT. 1011 dans le métal fondu, 1012 à la liaison, 1014 dans le métal de base."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 4":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="soudabilite-cours3-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 4 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="soudabilite-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soudabilité, cours 4 : les traitements thermiques après soudage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Soudabilité des aciers</p>
+        <h1>Les traitements thermiques après soudage : détendre, revenir, et savoir quand s'arrêter</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>4 sur 4 : le dernier passage au four</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>cours 1 à 3 de la série (ZAT, fissuration à froid, fissuration au réchauffage) ; recuit, normalisation, trempe et revenu, paramètre de Hollomon-Jaffe (Métallurgie, cours 3) ; TTAS des Cr-Mo (Cr-Mo, cours 4)</b></div>
+      <div><small>À la fin tu sais</small><b>situer les traitements thermiques du soudage sur l'échelle des températures ; expliquer comment un TTAS relâche les contraintes et revient la ZAT ; calculer un paramètre de Hollomon-Jaffe et le cumul de plusieurs cycles ; dire quand un TTAS est exigé et en tirer température, durée et vitesses (EN 13445-4) ; choisir une méthode de chauffage, une bande locale et des thermocouples (ISO 17663), et préparer la qualification</b></div>
+    </div>
+  </div>
+  <p class="lede">Le soudage laisse dans le joint des contraintes de l'ordre de la limite d'élasticité et une ZAT parfois trempée. Le traitement thermique après soudage, le TTAS, les relâche et revient la ZAT, mais il coûte des heures de four, peut sur-revenir l'acier ou le faire fissurer. Ce cours dit ce que fait un TTAS, ce qu'il défait, quand le code l'exige et comment le conduire. Les manipulations montent l'échelle des températures, relâchent les contraintes, comptent le revenu, tracent le cycle selon l'épaisseur et dimensionnent une bande de chauffage locale.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur et les ennemis en rouge et violet, les réglages en vert, les effets mesurés en bleu et les zones en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">T<sub>p</sub></span><span class="tau">fissure</span><span class="tau">zone fragile</span></div><p><span class="sig">rouge</span> : la chaleur et les températures (pic, fusion, Ac<sub>1</sub>, Ac<sub>3</sub>) ; <span class="tau">violet</span> : les ennemis (fissures, gros grains, îlots fragiles, ségrégation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">Q</span><span class="mat">k</span><span class="mat">v</span><span class="mat">T<sub>0</sub></span></div><p>en <span class="mat">vert</span> : ce qu'on règle (énergie, rendement du procédé, vitesse, préchauffage, préparation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">t<sub>8/5</sub></span><span class="eps">D</span><span class="eps">HV</span><span class="gam">ZAT</span><span class="gam">MF</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (temps de refroidissement, dilution, composition, dureté) ; <span class="gam">bleu-vert</span> : les zones et les structures (métal fondu, ZAT, grains, phases)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit et se déplace (l'arc, la source qui avance, le flux de chaleur, le retrait).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, épaisseur d, chanfreins, passes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier et le chantier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 La boîte à outils</a>
+    <a href="#c2">2 Ce que fait un TTAS</a>
+    <a href="#c3">3 Les revers</a>
+    <a href="#c4">4 Quand ?</a>
+    <a href="#c5">5 Chauffer et mesurer</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="sig">Ac<sub>1</sub></span> ≈ 720 °C (C-Mn) · ≈ 800 °C (2,25Cr-1Mo)</div>Sous Ac<sub>1</sub>, un traitement ne fait pas d'austénite : il revient, détend, adoucit (Métallurgie, cours 3 ; Cr-Mo, cours 2).</div>
+    <div><div class="f"><span class="eps">P</span> = T·(20 + lg t)·10<sup>−3</sup></div>Le paramètre de Hollomon-Jaffe résume un revenu : température en kelvins, durée en heures (Métallurgie, cours 3).</div>
+    <div><div class="f"><span class="sig">σ<sub>R</sub></span> ≈ R<sub>e</sub></div>Après soudage, les contraintes résiduelles d'un joint épais et bridé atteignent la limite d'élasticité (cours 1 et 2).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.8 « Traitements thermiques des matériaux »</b>, côté soudage, dans le domaine « Aciers et leur soudabilité » du référentiel de l'IIW. Attendus de l'IWE : expliquer les traitements thermiques liés au soudage et leurs effets sur les propriétés ; décider d'un traitement après soudage selon le matériau, l'épaisseur et le service ; en fixer les paramètres et le contrôle.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 13445-4:2026</b> : fabrication des récipients sous pression non soumis à la flamme, article 11 (traitement thermique après soudage, tableau 11.1-1) ; <b>ISO 17663:2023</b> : exigences de qualité du traitement thermique lié au soudage et au formage ; <b>EN ISO 15614-1</b> : qualification des modes opératoires ; <b>EN 1011-2</b> : post-chauffage. <b>TTAS</b> : traitement thermique après soudage ; <b>P</b> : paramètre de Hollomon-Jaffe, <b>P<sub>crit</sub></b> sa valeur à ne pas dépasser sans essais ; <b>e<sub>n</sub></b> : épaisseur nominale ; <b>R</b> : rayon intérieur ; <b>TC</b> : thermocouple ; <b>CSC</b> : corrosion sous contrainte. Les manipulations sont des modèles pédagogiques ; le code de construction et le mode opératoire qualifié font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Un TTAS mobilise un four, des thermocouples, un enregistrement, et parfois des jours de planning ; oublié ou mal conduit, il rend un récipient non conforme. Le coordinateur décide s'il le faut, le spécifie et en vérifie la trace.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div><b>1 Le cycle thermique et la structure du joint</b>Énergie, t<sub>8/5</sub>, bain, dilution, solidification, ZAT et multipasse.</div>
+    <div><b>2 La fissuration à froid et le préchauffage</b>Hydrogène, dureté, carbone équivalent, méthodes de l'EN 1011-2.</div>
+    <div><b>3 Fissuration à chaud, au réchauffage, arrachement lamellaire</b>Les autres fissures : où, quand, pourquoi, comment les éviter.</div>
+    <div class="here"><b>4 Les traitements thermiques après soudage</b>Détente, revenu, normalisation : quand, comment, à quel prix.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>La boîte à outils</b><p>Chaque traitement à sa température.</p></li>
+    <li><span class="dot">2</span><b>Ce que fait un TTAS</b><p>Le plafond qui descend, le fluage qui finit le travail.</p></li>
+    <li><span class="dot">3</span><b>Les revers</b><p>Sur-revenu, fissures, fragilisation, et le compteur de Hollomon-Jaffe.</p></li>
+    <li><span class="dot">4</span><b>Quand faut-il un TTAS ?</b><p>Le code, le matériau, l'épaisseur, et le cycle qui en découle.</p></li>
+    <li><span class="dot">5</span><b>Chauffer et mesurer</b><p>Four, chauffage local, thermocouples, enregistrement, qualification.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>La boîte à outils</h2><p>Chaque traitement à sa température</p></div>
+    <div class="c-img"><span class="ico">🌡️</span><span><small>Image à retenir</small>L'échelle du thermomètre : chaque barreau porte un traitement ; sous Ac<sub>1</sub>, on détend et on revient ; au-dessus d'Ac<sub>3</sub>, on régénère</span></div>
+  </div>
+
+  <p>Imagine un thermomètre gradué non pas en degrés, mais en <span class="sig">traitements</span>. En bas, le préchauffage et le post-chauffage, qui ne visent que le refroidissement et l'hydrogène. Au milieu, sous Ac<sub>1</sub>, le détensionnement et le revenu, qui ne créent pas d'austénite. En haut, au-delà d'Ac<sub>3</sub>, la normalisation, qui refait toute la structure. Le barreau choisi dit ce que le traitement peut faire, et ce qu'il risque.</p>
+
+  <div class="def"><b>📖 Les traitements liés au soudage.</b> <b>Préchauffage</b> et température entre passes : ralentir le refroidissement (cours 2). <b>Post-chauffage</b> : dégazer l'hydrogène vers 200 à 300 °C, juste après soudage. <b>TTAS de détensionnement</b> : sous Ac<sub>1</sub>, relâcher les contraintes et revenir la ZAT. <b>Revenu</b> : même principe, pour adoucir une martensite (aciers trempés et revenus, Cr-Mo). <b>Normalisation</b> : au-dessus d'Ac<sub>3</sub>, régénérer le grain, souvent suivie d'un revenu. <b>Mise en solution</b> (inox austénitiques) : dissoudre carbures et phase σ vers 1 050 °C, puis refroidir vite.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">P</span> = <span class="mat">T</span>·(20 + lg <span class="mat">t</span>)·10<sup>−3</sup></span></div><p class="cap">Paramètre de Hollomon-Jaffe (EN 13445-4:2026, formule 11.1-1) : T température de maintien en kelvins, t durée de maintien en heures. Deux cycles de même P revient l'acier autant : 1 h à 600 °C équivaut environ à 5 h à 570 °C.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : l'échelle des températures</p>
+    <p class="lab-sub">Choisis un acier : l'échelle place ses points de transformation et la plage de chacun de ses traitements.<span class="predict">🔮 Prédis d'abord : le TTAS d'un 10CrMo9-10 se fait-il plus chaud ou plus froid que celui d'une S355 ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="cmn" type="button">Acier C-Mn (S355)</button>
+      <button class="btn" data-g="crmo" type="button">Cr-Mo (10CrMo9-10)</button>
+      <button class="btn" data-g="inox" type="button">Inox austénitique (304L)</button>
+    </div>
+    <svg id="m1svg" role="img" aria-label="Échelle des températures avec les points de transformation et les plages des traitements thermiques"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Une S355 : préchauffage éventuel de 50 à 150 °C, post-chauffage vers 200 à 300 °C, TTAS de 550 à 600 °C (EN 13445-4, groupe 1.1), largement sous Ac<sub>1</sub> ≈ 720 °C ; une normalisation vers 900 °C, au-dessus d'Ac<sub>3</sub>. Un 10CrMo9-10 : préchauffage de 200 à 300 °C, TTAS de 660 à 720 °C, sous Ac<sub>1</sub> ≈ 800 °C (Cr-Mo, cours 4). Un 304L : pas de transformation ; pas de TTAS en général ; une mise en solution si la structure doit être reconstituée.</p>
+
+  <p><b>L'équivalence temps-température.</b> 1 h à 600 °C donne <span class="m">P = 873 × 20/1 000 ≈ 17,46</span>. Pour le même P à 570 °C (843 K), il faut <span class="m">lg t = 17 463/843 − 20 ≈ 0,71</span>, soit environ 5,1 h ; à 580 °C, environ 2,9 h. Quelques dizaines de degrés valent un facteur de temps.</p>
+
+  <div class="warn"><b>⚠️ Piège : un TTAS n'est pas une normalisation.</b> Sous Ac<sub>1</sub>, il ne régénère pas un grain grossi : il le revient. Seul un passage au-dessus d'Ac<sub>3</sub> refait le grain, au prix d'une nouvelle qualification et souvent d'un revenu.</div>
+  <div class="mnemo"><b>🧠 « Deux, six, neuf ».</b> Vers 200 °C, on dégaze ; vers 600 °C, on détend ; vers 900 °C, on normalise (acier C-Mn).</div>
+  <div class="weld"><b>🔥 Les alliages non ferreux</b> ont leurs propres outils : un alliage d'aluminium à durcissement structural perd sa résistance dans la ZAT, et seul un traitement complet de mise en solution et de vieillissement la rend ; on le prévoit rarement après soudage.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi 20 dans la formule</summary>
+    <p>La dureté d'un acier revenu ne dépend, à peu de chose près, que d'une combinaison T·(C + lg t), avec C de l'ordre de 20 pour les aciers de construction et t en heures. La constante reflète l'énergie d'activation de la diffusion du carbone : le temps et la température s'échangent selon une loi d'Arrhenius. D'autres codes l'écrivent avec t en secondes ou C différent : vérifier toujours la convention.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>200 °C dégazer ; sous Ac<sub>1</sub> détendre et revenir ; au-delà d'Ac<sub>3</sub> normaliser.</li>
+      <li>P = T·(20 + lg t)·10<sup>−3</sup>, T en K, t en h : temps et température s'échangent.</li>
+      <li>Un TTAS revient la ZAT, il ne régénère pas le grain.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Ce que fait un TTAS</h2><p>Le plafond qui descend, le fluage qui finit le travail</p></div>
+    <div class="c-img"><span class="ico">🔥</span><span><small>Image à retenir</small>Le plafond qui descend : en chauffant, la limite d'élasticité baisse et rabote les contraintes ; le maintien finit le travail par fluage</span></div>
+  </div>
+
+  <p>Une contrainte résiduelle ne peut pas dépasser la limite d'élasticité. Or celle-ci baisse quand l'acier chauffe : c'est un <span class="sig">plafond qui descend</span>. À mesure qu'on chauffe, il rabote les contraintes par de petites déformations plastiques. Puis, pendant le maintien, l'acier flue doucement et les contraintes continuent de baisser. Au refroidissement, la limite d'élasticité remonte, mais les contraintes, elles, restent basses.</p>
+
+  <div class="def"><b>📖 Le TTAS de détensionnement</b> chauffe le joint sous Ac<sub>1</sub>, à vitesse contrôlée, le maintient à température, puis le refroidit lentement. Ses effets : <b>relâcher les contraintes résiduelles</b> (limite d'élasticité à chaud, puis fluage) ; <b>revenir la ZAT</b> et le métal fondu (martensite adoucie, dureté abaissée) ; <b>chasser l'hydrogène</b> ; améliorer la <b>stabilité dimensionnelle</b> avant usinage et la tenue à la <b>corrosion sous contrainte</b>. Il baisse un peu la limite d'élasticité et la résistance, et améliore la ductilité.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">σ<sub>R</sub></span> ≤ <span class="eps">R<sub>e</sub></span>(<span class="sig">T</span>) au chauffage, puis <span class="eps">σ<sub>R</sub></span> baisse par fluage pendant le maintien</span></div><p class="cap">σ<sub>R</sub> : contrainte résiduelle ; R<sub>e</sub>(T) : limite d'élasticité à la température T. Sous 450 °C environ, le fluage est trop lent : le chauffage seul rabote un peu, sans finir le travail.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : le plafond qui descend</p>
+    <p class="lab-sub">La lecture déroule le cycle : en haut la contrainte résiduelle face à R<sub>e</sub>(T), en bas son évolution dans le temps.<span class="predict">🔮 Prédis d'abord : un maintien de 1 h à 450 °C suffit-il à détendre une S355 ?</span></p>
+    <div class="btns" id="m2g">
+      <button class="btn on" data-g="355" type="button">S355</button>
+      <button class="btn" data-g="460" type="button">S460</button>
+      <button class="btn" data-g="690" type="button">S690</button>
+    </div>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Lancer le cycle</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2t">Température de maintien <span class="mat">T</span></label><input type="range" id="m2t" min="400" max="700" step="10" value="580"><output id="m2to"></output></div>
+    <div class="ctrl"><label for="m2h">Durée de maintien <span class="mat">t</span></label><input type="range" id="m2h" min="0.5" max="6" step="0.5" value="1"><output id="m2ho"></output></div>
+    <svg id="m2svg" role="img" aria-label="Contrainte résiduelle face à la limite d'élasticité à chaud, et son évolution pendant le cycle"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle de la manipulation, S355 à R<sub>e</sub> = 355 MPa). À 580 °C, la limite d'élasticité tombe vers 178 MPa : les contraintes sont rabotées à ce niveau dès la montée. Pendant 1 h de maintien (P ≈ 17,1), le fluage les ramène vers 95 MPa, un peu plus du quart de leur valeur de départ. À 450 °C, le plafond ne descend qu'à 260 MPa environ et rien ne flue : il reste près des trois quarts des contraintes.</p>
+
+  <p><b>Les autres bénéfices.</b> La martensite de la ZAT revient : la dureté baisse, la ténacité remonte. L'hydrogène diffuse hors du joint. Les pièces à usiner ne bougent plus à l'usinage. Les joints exposés à la corrosion sous contrainte (H<sub>2</sub>S, soude, amines) gagnent en sécurité. Pour les aciers résistant au fluage et les martensitiques à 9 % Cr, le revenu de la ZAT est la raison première du TTAS.</p>
+
+  <div class="warn"><b>⚠️ Piège : le TTAS ne remplace pas le préchauffage.</b> Il arrive après le soudage : une fissure à froid née entre-temps n'est pas réparée par le four. D'où le maintien en température ou le post-chauffage jusqu'au TTAS pour les aciers sensibles.</div>
+  <div class="mnemo"><b>🧠 « Raboter, puis fluer ».</b> Le chauffage rabote au niveau de R<sub>e</sub>(T) ; le maintien fait fluer.</div>
+  <div class="weld"><b>🔥 Une vieille soudure se détend toute seule</b> si elle travaille chaud : à 540 °C, les contraintes résiduelles d'une tuyauterie non traitée s'effacent en quelques dizaines de milliers d'heures. Pour un récipient qui travaille à 200 °C, il faut le four.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le modèle de la manipulation</summary>
+    <p>La limite d'élasticité à chaud y suit <span class="m">R<sub>e</sub>(T) = R<sub>e</sub>(20)/[1 + (T/580)<sup>4</sup>]</span> ; le fluage pendant le maintien réduit la contrainte d'un facteur <span class="m">exp[−0,4·(P − 15,5)]</span> au-delà de P = 15,5. Ces formules donnent les tendances : la relaxation réelle dépend de l'acier, de la géométrie et du bridage, et se mesure.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Chauffer abaisse R<sub>e</sub> : les contraintes sont rabotées à R<sub>e</sub>(T).</li>
+      <li>Le maintien finit par fluage ; sous 450 °C environ, presque rien.</li>
+      <li>Bénéfices : contraintes, ZAT revenue, hydrogène, usinage, corrosion sous contrainte.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Les revers</h2><p>Sur-revenu, fissures, fragilisation, et le compteur de Hollomon-Jaffe</p></div>
+    <div class="c-img"><span class="ico">🧁</span><span><small>Image à retenir</small>Le gâteau trop cuit : chaque passage au four cuit encore un peu ; le compteur additionne les cuissons, et au-delà d'un seuil le gâteau est gâché</span></div>
+  </div>
+
+  <p>Un TTAS n'est jamais gratuit. Chaque passage au four revient encore l'acier, comme un <span class="sig">gâteau</span> qu'on remettrait cuire : une réparation après traitement, c'est un second cycle, qui s'additionne au premier. Le paramètre de Hollomon-Jaffe sert de <span class="eps">compteur</span> ; au-delà de P<sub>crit</sub>, il faut prouver par des essais que l'acier tient encore ses caractéristiques.</p>
+
+  <div class="def"><b>📖 Les revers d'un TTAS.</b> <b>Sur-revenu</b> : limite d'élasticité, résistance et ténacité baissent, surtout pour les aciers trempés et revenus (Q) et thermomécaniques (M), dont la résistance vient du procédé (Aciers de construction, cours 2). <b>Fissuration au réchauffage</b> des aciers au vanadium (cours 3). <b>Fragilisation au revenu</b> des Cr-Mo chargés en P, Sn, Sb, As, lors d'un séjour lent entre 350 et 550 °C environ (Cr-Mo, cours 3). <b>Joints hétérogènes</b> ferritique-austénitique : le carbone migre, on évite le TTAS. <b>Inox austénitiques</b> : sensibilisation et phase σ ; TTAS en général non applicable. Enfin les <b>déformations</b>, l'oxydation et le <b>coût</b>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">P</span><sub>cumul</sub> = T<sub>réf</sub>·(20 + lg Σ t<sub>éq,i</sub>)·10<sup>−3</sup>, avec lg t<sub>éq,i</sub> = 1 000·P<sub>i</sub>/T<sub>réf</sub> − 20</span></div><p class="cap">Chaque cycle i se ramène à une durée équivalente à la température de référence, puis on additionne. EN 13445-4:2026, 11.5 : pour les groupes 1.1 et 1.2 (hors état M), P ≤ 17,5 n'exige rien ; de 17,5 à 18,5, il faut des marges sur le certificat ou des essais ; pour les autres aciers, TTAS au moins 30 °C sous la température de revenu et P ≤ P<sub>crit</sub>, sinon essais.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le compteur de revenu</p>
+    <p class="lab-sub">Règle le cycle de TTAS, puis ajoute des cycles de réparation : le compteur cumule P et le compare à P<sub>crit</sub>.<span class="predict">🔮 Prédis d'abord : une réparation retraitée à 600 °C pendant 1 h fait-elle dépasser 17,5 à un acier non allié déjà traité de même ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn on" data-g="g11" type="button">Non allié 1.1</button>
+      <button class="btn" data-g="g31" type="button">QT 15NiCuMoNb5-6-4</button>
+      <button class="btn" data-g="g52" type="button">10CrMo9-10</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Retirer un cycle">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Ajouter des cycles</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Ajouter un cycle">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3t">Température de maintien <span class="mat">T</span></label><input type="range" id="m3t" min="530" max="740" step="5" value="600"><output id="m3to"></output></div>
+    <div class="ctrl"><label for="m3h">Durée par cycle <span class="mat">t</span></label><input type="range" id="m3h" min="0.5" max="6" step="0.25" value="1"><output id="m3ho"></output></div>
+    <svg id="m3svg" role="img" aria-label="Paramètre de Hollomon-Jaffe cumulé, cycle après cycle, face à la valeur critique"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Acier non allié du groupe 1.1, TTAS de 1 h à 600 °C : <span class="m">P = 873 × (20 + 0)/1 000 ≈ 17,46</span>, juste sous 17,5. Une réparation retraitée de même double la durée équivalente : <span class="m">P = 873 × (20 + lg 2)/1 000 ≈ 17,73</span> : il faut alors vérifier les marges du certificat ou faire des essais. Le même TTAS à 580 °C (P ≈ 17,06) laisse la place de trois cycles (P ≈ 17,47).</p>
+
+  <div class="warn"><b>⚠️ Piège : la réparation après TTAS.</b> Une soudure ajoutée après le traitement impose un nouveau TTAS (EN 13445-4), qui recuit aussi tout le reste : on le prévoit dès la qualification, avec la durée totale cumulée.</div>
+  <div class="weld"><b>🔥 Planifier :</b> qualifier le mode opératoire avec la durée cumulée maximale prévue (TTAS de fabrication + une ou deux réparations), et commander l'acier avec un essai sur TTAS simulé quand P<sub>crit</sub> risque d'être dépassé.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi un acier Q craint le four</summary>
+    <p>Une tôle trempée et revenue tient sa résistance d'une martensite revenue à une température donnée. Un TTAS plus chaud que ce revenu, ou plus long, la revient une seconde fois : la résistance chute. D'où la règle des 30 °C sous la température réelle de revenu. Une tôle thermomécanique (M) tient sa résistance de son laminage : elle se perd aussi à la chaleur, d'où une plage de TTAS plus basse (530 à 580 °C) et un P<sub>crit</sub> de 17,3.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Chaque cycle s'additionne : le compteur P cumulé se compare à P<sub>crit</sub>.</li>
+      <li>Revers : sur-revenu, réchauffage, fragilisation au revenu, joints hétérogènes, coût.</li>
+      <li>Acier Q : TTAS au moins 30 °C sous son revenu ; sinon, essais.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Quand faut-il un TTAS ?</h2><p>Le code, le matériau, l'épaisseur, et le cycle qui en découle</p></div>
+    <div class="c-img"><span class="ico">📏</span><span><small>Image à retenir</small>La toise : le code mesure l'épaisseur et lit le matériau ; au-delà de la marque, le four est obligatoire, et son cycle s'allonge avec l'épaisseur</span></div>
+  </div>
+
+  <p>La décision ne se prend pas au jugé : c'est le <span class="mat">code de construction</span> qui l'impose, d'après le matériau et l'épaisseur, comme une <span class="eps">toise</span>. Plus l'acier est allié, plus la marque est basse ; plus la tôle est épaisse, plus le cycle s'allonge : maintien plus long, montée et descente plus lentes, pour que toute l'épaisseur suive sans gradients dangereux.</p>
+
+  <div class="def"><b>📖 Les règles de l'EN 13445-4:2026</b> (récipients sous pression, tableau 11.1-1). <b>Acier non allié du groupe 1.1</b> : TTAS de 550 à 600 °C, facultatif jusqu'à 35 mm (sauf service avec corrosion sous contrainte ou fissuration par hydrogène), exigé au-delà ; maintien de 30 min, puis e<sub>n</sub> − 5 min jusqu'à 90 mm, puis 40 + 0,5·e<sub>n</sub>. <b>Trempés et revenus, Cr-Mo</b> : exigé dès les faibles épaisseurs, à plus haute température (10CrMo9-10 : 660 à 720 °C). <b>Inox austénitiques</b> : en général non applicable. L'épaisseur à prendre est e<sub>n</sub> : la plus mince de deux pièces bout à bout, la gorge pour une tubulure.</div>
+
+  <div class="fx"><div class="row big"><span>v<sub>max</sub> = 220 °C/h (e<sub>n</sub> ≤ 25) · <b>5 500/e<sub>n</sub></b> °C/h (25 à 100 mm) · 55 °C/h (au-delà)</span></div><p class="cap">Vitesses de montée et de refroidissement au-dessus de la température d'enfournement, qui ne dépasse pas 400 °C (300 °C au-delà de 60 mm ou pour une forme compliquée) ; écart de température sur le récipient ≤ 150 °C sur 4 500 mm jusqu'à 500 °C, ≤ 100 °C au-delà (EN 13445-4:2026, 11.4).</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : le cycle selon l'épaisseur</p>
+    <p class="lab-sub">Choisis l'acier, son épaisseur et la température de maintien : le cycle se trace, avec son maintien, ses vitesses et son P.<span class="predict">🔮 Prédis d'abord : une virole de 50 mm en acier non allié doit-elle passer au four ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn on" data-g="g11" type="button">Non allié 1.1</button>
+      <button class="btn" data-g="g31" type="button">QT 15NiCuMoNb5-6-4</button>
+      <button class="btn" data-g="g51" type="button">13CrMo4-5</button>
+      <button class="btn" data-g="g52" type="button">10CrMo9-10</button>
+    </div>
+    <div class="btns" id="m4pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Dérouler le cycle</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m4e">Épaisseur <b>e<sub>n</sub></b></label><input type="range" id="m4e" min="10" max="150" step="5" value="50"><output id="m4eo"></output></div>
+    <div class="ctrl"><label for="m4t">Température de maintien <span class="mat">T</span></label><input type="range" id="m4t" min="550" max="600" step="5" value="580"><output id="m4to"></output></div>
+    <svg id="m4svg" role="img" aria-label="Cycle de traitement thermique après soudage : enfournement, montée, maintien, refroidissement"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Virole de 50 mm en acier non allié 1.1, TTAS à 580 °C : exigé (50 &gt; 35 mm) ; maintien <span class="m">50 − 5 = 45 min</span> ; vitesse <span class="m">5 500/50 = 110 °C/h</span> au-dessus de 400 °C ; montée de 400 à 580 °C en <span class="m">180/110 ≈ 1,6 h</span>, autant pour descendre : environ 4 h sous contrôle. <span class="m">P = 853 × (20 + lg 0,75)/1 000 ≈ 16,96</span>, sous 17,5. Un 10CrMo9-10 de 50 mm demande 100 min de maintien : à 690 °C, P ≈ 19,48 dépasse P<sub>crit</sub> = 19,2 ; à 670 °C, P ≈ 19,07.</p>
+
+  <p><b>Les autres raisons.</b> Hors code, on traite pour le service : corrosion sous contrainte (H<sub>2</sub>S, soude, amines), stabilité avant usinage précis, revenu de la ZAT d'un acier très trempant. À l'inverse, la charpente métallique et l'offshore moderne s'en passent le plus souvent, grâce à des aciers à bas carbone équivalent et à des modes opératoires qualifiés pour la ténacité.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'épaisseur à prendre.</b> Pour un piquage, c'est la gorge de la soudure, pas l'épaisseur de la virole ; pour deux tôles différentes bout à bout, la plus mince. Se tromper de cote, c'est se tromper de cycle.</div>
+  <div class="weld"><b>🔥 Les Cr-Mo</b> ont leurs règles propres (exemptions pour petits tubes minces, Ac<sub>1</sub> du métal fondu, P<sub>crit</sub> élevé) : voir Cr-Mo, cours 4.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi des vitesses limitées</summary>
+    <p>Une tôle épaisse chauffée vite a une peau chaude et un cœur froid : la différence de dilatation crée des contraintes et des déformations, parfois des fissures. La limite 5 500/e<sub>n</sub> donne environ le même gradient à travers l'épaisseur, quelle qu'elle soit. Au refroidissement, sous 400 ou 300 °C, la pièce peut sortir du four : plus aucune transformation n'est à craindre et les contraintes thermiques restent élastiques.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Le code décide : acier non allié au-delà de 35 mm ; alliés dès les faibles épaisseurs.</li>
+      <li>Maintien selon e<sub>n</sub> ; vitesses ≤ 220, 5 500/e<sub>n</sub>, 55 °C/h.</li>
+      <li>Enfournement et défournement à 400 °C au plus (300 °C au-delà de 60 mm).</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Chauffer et mesurer</h2><p>Four, chauffage local, thermocouples, enregistrement, qualification</p></div>
+    <div class="c-img"><span class="ico">🧣</span><span><small>Image à retenir</small>L'écharpe chauffante : pour une soudure circulaire, on enroule une bande chaude autour du tube, et une écharpe isolante deux fois plus large par-dessus</span></div>
+  </div>
+
+  <p>Le meilleur TTAS se fait d'un bloc, dans un four fermé. Quand la pièce est trop grande, ou la soudure faite sur site, on chauffe seulement une <span class="frc">écharpe</span> autour du joint : assez large pour que la ZAT soit à température et que les gradients restent doux, emballée dans une isolation deux fois plus large. Dans tous les cas, ce sont les <span class="eps">thermocouples</span> posés sur la pièce, et leur enregistrement, qui prouvent le traitement.</p>
+
+  <div class="def"><b>📖 Les méthodes</b> (EN 13445-4:2026, 11.3). <b>Four fermé</b>, d'une seule pièce, de préférence. <b>Par parties</b> dans un four, avec un recouvrement d'au moins 1 500 mm ou 5√(R·e<sub>n</sub>). <b>Chauffage interne</b> du récipient emballé d'isolant. <b>Chauffage local</b> d'une soudure circulaire : bande chauffée d'au moins 5√(R·e<sub>n</sub>), la soudure au milieu, bord à au moins la moitié de la température de maintien, isolation recommandée de 10√(R·e<sub>n</sub>). Résistances électriques, induction ou brûleurs, sans contact direct de la flamme.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">L</span> = 2,5·√[(2<span class="mat">D</span> − 4<span class="mat">t</span>)·<span class="mat">t</span>] ≡ 5·√(R·t)</span></div><p class="cap">ISO 17663:2023, formule (1) : largeur minimale de la zone chauffée d'une soudure circulaire, D diamètre extérieur, t épaisseur au droit de la soudure, R rayon intérieur, en mm. Thermocouples au minimum : 1 sous 170 mm de diamètre, 2 jusqu'à 370 mm (à 180°), 3 jusqu'à 550 mm (à 120°), 4 au-delà (à 90°).</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : l'écharpe chauffante</p>
+    <p class="lab-sub">Règle le diamètre et l'épaisseur du tube : la coupe trace la bande chauffée, l'isolation et les thermocouples à poser.<span class="predict">🔮 Prédis d'abord : doubler l'épaisseur du tube double-t-il la largeur de la bande chauffée ?</span></p>
+    <div class="btns" id="m5g">
+      <button class="btn" data-g="168,10" type="button">Tube 168 × 10</button>
+      <button class="btn on" data-g="273,20" type="button">Tube 273 × 20</button>
+      <button class="btn" data-g="610,30" type="button">Tube 610 × 30</button>
+      <button class="btn" data-g="2100,50" type="button">Virole 2 100 × 50</button>
+    </div>
+    <div class="ctrl"><label for="m5d">Diamètre extérieur <b>D</b></label><input type="range" id="m5d" min="100" max="2200" step="10" value="273"><output id="m5do"></output></div>
+    <div class="ctrl"><label for="m5t">Épaisseur <b>t</b></label><input type="range" id="m5t" min="5" max="80" step="1" value="20"><output id="m5to"></output></div>
+    <svg id="m5svg" role="img" aria-label="Bande de chauffage locale et isolation autour d'une soudure circulaire, avec les thermocouples"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Virole de 2 100 mm de diamètre extérieur et 50 mm d'épaisseur : <span class="m">L = 2,5 × √[(4 200 − 200) × 50] ≈ 1 118 mm</span>, soit environ 560 mm de chaque côté du cordon ; isolation recommandée sur environ 2 236 mm ; 4 thermocouples à 90°. Tube de 273 × 20 : L ≈ 241 mm, 2 thermocouples. Doubler l'épaisseur élargit la bande d'un tiers environ (310 mm pour 273 × 40) : elle suit √(R·t), pas t.</p>
+
+  <p><b>Mesurer et prouver</b> (ISO 17663). Un descriptif écrit fixe le type et la méthode de traitement, les points de mesure, les paramètres (vitesses, maintien, température de défournement) et la zone chauffée. Les thermocouples sont fixés sur la pièce, par exemple par décharge de condensateur ; l'enregistrement est continu, sur appareils validés. Les coupons témoins de production suivent le même cycle. Le rapport de traitement, avec ses courbes, rejoint le dossier de fabrication : un certificat sans enregistrement ne prouve rien.</p>
+
+  <p><b>Qualification et contrôles.</b> Ajouter ou supprimer un TTAS exige une nouvelle qualification (EN ISO 15614-1) : chaque famille de traitement (sous Ac<sub>1</sub>, au-dessus d'Ac<sub>3</sub>, normalisation suivie de revenu, intercritique) se qualifie à part, et en niveau 2 la température de maintien vaut à ± 20 °C. Les contrôles finaux se font après le TTAS, en particulier pour les aciers sensibles à la fissuration au réchauffage.</p>
+
+  <div class="warn"><b>⚠️ Piège : le thermocouple du four n'est pas la pièce.</b> Dans un grand four, l'atmosphère et une tôle épaisse peuvent différer de plusieurs centaines de degrés pendant la montée : c'est la température mesurée sur la pièce qui compte.</div>
+  <div class="mnemo"><b>🧠 « Cinq racines chauffées, dix racines isolées ».</b> Bande chauffée 5√(R·e), isolation 10√(R·e).</div>
+  <div class="weld"><b>🔥 Sur chantier :</b> bande et isolation posées selon le plan, thermocouples intérieur et extérieur face à face pour les fortes épaisseurs, protection contre le vent et la pluie, enregistreur étalonné, et rapport signé avant le contrôle final.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi √(R·t)</summary>
+    <p>Une coque cylindrique chauffée sur une bande se dilate, mais le métal froid de part et d'autre la bride : il naît des contraintes de flexion qui s'amortissent sur une longueur de l'ordre de √(R·t), longueur caractéristique des coques. Une bande de plusieurs √(R·t) laisse cette flexion loin de la soudure, et l'isolation adoucit le gradient au-delà.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Four fermé de préférence ; sinon par parties, interne, ou local.</li>
+      <li>Local : bande ≥ 5√(R·e), isolation 10√(R·e), bord à au moins T/2.</li>
+      <li>Thermocouples sur la pièce, enregistrement continu, TTAS variable de qualification.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : tracer le cycle d'une virole épaisse, puis traiter localement une tuyauterie Cr-Mo réparée</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (températures en °C, en kelvins pour P, durées en heures, épaisseurs et diamètres en mm). Le premier exercice se vérifie dans les manipulations 3 et 4 ; le second se rejoue dans les manipulations 3 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : le cycle d'une virole épaisse <span class="lvtag">★ application · chapitres 1, 3 et 4</span></h4>
+    <p>Une virole de 60 mm en acier non allié du groupe 1.1 (EN 13445-4) est traitée à 590 °C dans un four fermé.</p>
+    <p class="q"><b>a)</b> Le TTAS est-il exigé ? Quelle durée de maintien ?</p>
+    <p class="q"><b>b)</b> Quelle température d'enfournement au plus, quelle vitesse de montée au plus ? Combien de temps sous contrôle, maintien compris ?</p>
+    <p class="q"><b>c)</b> Calcule P. Une réparation retraitée de même fait-elle dépasser 17,5 ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Oui : 60 &gt; 35 mm. Maintien <span class="m">e<sub>n</sub> − 5 = 55 min</span>.</p>
+      <p><b>b)</b> e<sub>n</sub> ≥ 60 mm : enfournement à <b>300 °C</b> au plus. Vitesse <span class="m">5 500/60 ≈ 92 °C/h</span>. Montée de 300 à 590 °C : <span class="m">290/92 ≈ 3,2 h</span>, autant pour redescendre, plus 0,9 h de maintien : environ <b>7,2 h</b>.</p>
+      <p><b>c)</b> <span class="m">P = 863 × (20 + lg 0,917)/1 000 ≈ 17,23</span>. Deux cycles : <span class="m">P = 863 × (20 + lg 1,83)/1 000 ≈ 17,49</span>, juste sous 17,5. Une seconde réparation passerait au-dessus : on la prévoit dans la qualification, ou l'on vérifie les marges du certificat.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : la tuyauterie Cr-Mo réparée sur site <span class="lvtag">★★ synthèse · chapitres 2 à 5</span></h4>
+    <p>Une tuyauterie en 10CrMo9-10 de 273 × 20 mm, déjà traitée en atelier à 680 °C, reçoit une réparation sur site d'une soudure circulaire.</p>
+    <p class="q"><b>a)</b> Le TTAS est-il exigé ? À quelle température et pendant combien de temps (EN 13445-4) ?</p>
+    <p class="q"><b>b)</b> Calcule P pour un cycle à 680 °C, puis le cumul avec le traitement d'atelier. Et à 700 °C ?</p>
+    <p class="q"><b>c)</b> Dimensionne la bande chauffée, l'isolation et les thermocouples (ISO 17663). Rejoue-le dans la manipulation 5.</p>
+    <p class="q"><b>d)</b> Que faut-il vérifier côté qualification et contrôle ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Oui : groupe 5.2, et ni le diamètre (273 &gt; 120 mm) ni l'épaisseur (20 &gt; 13 mm) n'ouvrent l'exemption. Plage de 660 à 720 °C ; maintien <span class="m">2 × e<sub>n</sub> = 40 min</span>.</p>
+      <p><b>b)</b> À 680 °C (953 K), 0,67 h : <span class="m">P = 953 × (20 + lg 0,667)/1 000 ≈ 18,90</span>. Cumul de deux cycles : <span class="m">953 × (20 + lg 1,33)/1 000 ≈ 19,18</span>, à peine sous P<sub>crit</sub> = 19,2. À 700 °C : un cycle ≈ 19,29, déjà au-delà ; deux cycles ≈ 19,59. On reste vers 680 °C, ou l'on prouve les caractéristiques par des essais.</p>
+      <p><b>c)</b> <span class="m">L = 2,5 × √[(546 − 80) × 20] ≈ 241 mm</span>, la soudure au milieu ; isolation recommandée vers 480 mm ; 2 thermocouples à 180° (diamètre entre 170 et 370 mm). Vitesse au plus 220 °C/h (e<sub>n</sub> ≤ 25 mm), bord de bande à au moins la moitié de la température de maintien.</p>
+      <p><b>d)</b> Le mode opératoire de réparation doit être qualifié avec TTAS, sous Ac<sub>1</sub>, à la même famille de traitement ; en niveau 2, 680 °C couvre 660 à 700 °C. La durée cumulée doit rester dans ce qui a été qualifié (ou essais). Contrôles finaux après le TTAS, enregistrement des deux thermocouples joint au dossier.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant la suite</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 4</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🔥</span><span><small>Image à retenir</small>Le plafond qui descend : en chauffant, la limite d'élasticité baisse et rabote les contraintes ; le maintien finit le travail par fluage</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🌡️</div><h4>L'échelle</h4><div class="f">200 °C dégazer · &lt; Ac<sub>1</sub> détendre · &gt; Ac<sub>3</sub> normaliser</div><p>C-Mn : TTAS 550-600 °C ; 10CrMo9-10 : 660-720 °C ; inox austénitique : en général pas de TTAS.</p></div>
+    <div><div class="ic">⏳</div><h4>Hollomon-Jaffe</h4><div class="f"><span class="eps">P</span> = T·(20 + lg t)·10<sup>−3</sup></div><p>T en K, t en h. 1 h à 600 °C ≈ 5 h à 570 °C (P ≈ 17,46).</p></div>
+    <div><div class="ic">🔥</div><h4>Le plafond qui descend</h4><div class="f"><span class="eps">σ<sub>R</sub></span> ≤ R<sub>e</sub>(T), puis fluage</div><p>Chauffer rabote, maintenir fait fluer ; sous 450 °C environ, presque rien.</p></div>
+    <div><div class="ic">✅</div><h4>Les bienfaits</h4><div class="f">contraintes · ZAT revenue · H<sub>2</sub> · usinage · CSC</div><p>Dureté et contraintes en baisse, ductilité en hausse ; R<sub>e</sub> et R<sub>m</sub> un peu en baisse.</p></div>
+    <div><div class="ic">🧁</div><h4>Le gâteau trop cuit</h4><div class="f">P<sub>cumul</sub> ≤ P<sub>crit</sub></div><p>1.1 et 1.2 : ≤ 17,5 libre, 17,5-18,5 marges ou essais ; autres : 30 °C sous le revenu. Réchauffage, fragilisation, hétérogènes.</p></div>
+    <div><div class="ic">📏</div><h4>La toise</h4><div class="f">1.1 : &gt; 35 mm ; maintien 30 · e<sub>n</sub> − 5 · 40 + 0,5e<sub>n</sub> min</div><p>Q et Cr-Mo dès les faibles épaisseurs (2·e<sub>n</sub>…). Épaisseur : la plus mince, ou la gorge d'un piquage.</p></div>
+    <div><div class="ic">🐢</div><h4>Les vitesses</h4><div class="f">220 · 5 500/e<sub>n</sub> · 55 °C/h</div><p>Enfournement ≤ 400 °C (300 °C au-delà de 60 mm) ; écart ≤ 150 °C/4,5 m, ≤ 100 °C au-dessus de 500 °C.</p></div>
+    <div><div class="ic">🧣</div><h4>L'écharpe</h4><div class="f"><span class="eps">L</span> = 2,5·√[(2D − 4t)·t] ≡ 5√(R·t)</div><p>Isolation 10√(R·t), bord ≥ T/2. TC : 1, 2, 3, 4 selon D (170, 370, 550 mm).</p></div>
+    <div><div class="ic">📋</div><h4>Prouver</h4><div class="f">TC sur la pièce + enregistrement continu</div><p>Descriptif ISO 17663, coupons témoins. TTAS ajouté ou retiré : requalifier (± 20 °C en niveau 2).</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">⏳ Fun fact : un nombre de 1945</span>En 1945, J. H. Hollomon et L. D. Jaffe publient dans les <i>Transactions</i> de l'AIME une observation simple : la dureté d'un acier revenu ne dépend que d'une combinaison de la température et du logarithme du temps. Ils proposaient une constante de 19,5 pour les aciers de 0,15 à 0,45 % de carbone. Quatre-vingts ans plus tard, l'EN 13445-4:2026 l'arrondit à 20 et en fait un compteur réglementaire, celui du <a href="#c3">chapitre 3</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Coupon témoin de production</dt><dd>Assemblage soudé représentatif qui subit le même TTAS que l'appareil, pour vérifier ses caractéristiques.</dd>
+    <dt>Détensionnement</dt><dd>TTAS sous Ac<sub>1</sub> destiné à relâcher les contraintes résiduelles.</dd>
+    <dt>e<sub>n</sub></dt><dd>Épaisseur nominale qui fixe le TTAS : la plus mince de deux pièces bout à bout, la gorge pour un piquage (EN 13445-4).</dd>
+    <dt>Enfournement, défournement</dt><dd>Entrée et sortie du four, à 400 °C au plus (300 °C au-delà de 60 mm ou pour une forme compliquée).</dd>
+    <dt>Fragilisation au revenu</dt><dd>Perte de ténacité des Cr-Mo chargés en P, Sn, Sb, As, par ségrégation aux joints lors d'un séjour lent vers 350 à 550 °C.</dd>
+    <dt>Hollomon-Jaffe (P)</dt><dd>P = T·(20 + lg t)·10<sup>−3</sup>, T en K, t en h : mesure d'un revenu, qui se cumule d'un cycle à l'autre.</dd>
+    <dt>Mise en solution</dt><dd>Traitement des inox austénitiques vers 1 050 °C, suivi d'un refroidissement rapide, qui dissout carbures et phase σ.</dd>
+    <dt>Normalisation</dt><dd>Chauffage au-dessus d'Ac<sub>3</sub> puis refroidissement à l'air calme, qui régénère un grain fin.</dd>
+    <dt>P<sub>crit</sub></dt><dd>Valeur de P à ne pas dépasser sans prouver les caractéristiques par des essais (EN 13445-4, tableau 11.1-1).</dd>
+    <dt>Post-chauffage</dt><dd>Maintien vers 200 à 300 °C juste après soudage pour chasser l'hydrogène ; ce n'est pas un TTAS.</dd>
+    <dt>Relaxation</dt><dd>Baisse des contraintes à déformation totale constante, par fluage pendant le maintien.</dd>
+    <dt>Sur-revenu</dt><dd>Revenu excessif qui fait perdre résistance et ténacité, surtout aux aciers trempés et revenus et thermomécaniques.</dd>
+    <dt>TTAS</dt><dd>Traitement thermique après soudage : chauffage contrôlé, maintien et refroidissement d'un assemblage soudé.</dd>
+    <dt>TTAS local</dt><dd>Chauffage d'une bande autour d'une soudure circulaire, d'au moins 5√(R·e), sous une isolation plus large.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais situer préchauffage, post-chauffage, détensionnement, revenu, normalisation et mise en solution par rapport à Ac<sub>1</sub> et Ac<sub>3</sub>.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais expliquer comment un TTAS relâche les contraintes résiduelles : limite d'élasticité à chaud, puis fluage pendant le maintien.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais citer les autres effets d'un TTAS : revenu de la ZAT, départ de l'hydrogène, stabilité dimensionnelle, tenue à la corrosion sous contrainte.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais calculer un paramètre de Hollomon-Jaffe et cumuler plusieurs cycles, puis le comparer à P<sub>crit</sub>.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais citer les revers d'un TTAS : sur-revenu, fissuration au réchauffage, fragilisation au revenu, joints hétérogènes, déformations, coût.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais dire quand l'EN 13445-4 exige un TTAS pour un acier non allié, un Cr-Mo ou un inox austénitique.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais tirer du tableau la température et la durée de maintien selon l'épaisseur.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais calculer les vitesses de chauffage et de refroidissement admises et la température d'enfournement.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais dimensionner une bande de chauffage locale et le nombre de thermocouples (ISO 17663).</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais dire ce que le TTAS change pour la qualification (EN ISO 15614-1) et pour les contrôles.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🏁 <b>Fin de la série « Soudabilité des aciers ».</b> Le cours 1 a suivi le cycle thermique du bain à la ZAT ; le cours 2 a calculé le préchauffage contre la fissuration à froid ; le cours 3 a cartographié les autres fissures et appris l'enquête ; le cours 4 a conduit le traitement thermique après soudage. Devant un acier, tu sais maintenant prévoir ce que le soudage lui fera, et régler énergie, préchauffage, apport et traitement pour qu'il le supporte.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 4 sur 4, dernier de la série « Soudabilité des aciers » (sujet 2.8 du planning, « Traitements thermiques des matériaux »). Vocabulaire aligné sur l'EN 13445-4:2026, l'ISO 17663:2023, l'EN ISO 15614-1, l'EN 1011-2 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Soudabilité 4 — fonctions pures */
+/* Hollomon-Jaffe (EN 13445-4:2026, formule 11.1-1) : P = Ts(20 + lg t)·10^-3, Ts en K, t en h */
+function HJ(Tc,th){return (Tc+273.15)*(20+Math.log10(th))/1000;}
+/* cumul de cycles : temps équivalent à la température de référence */
+function HJcumul(cycles,Tref){let te=0;cycles.forEach(c=>{const P=HJ(c[0],c[1]);te+=Math.pow(10,P*1000/(Tref+273.15)-20);});return {P:HJ(Tref,te),teq:te};}
+/* groupes de l'EN 13445-4:2026, tableau 11.1-1 (extrait) */
+const GRP={g11:{n:"1.1 acier non allié (ReH ≤ 275 MPa)",T:[550,600],pcrit:17.5,opt:35,
+    tmin:e=>e<=35?30:e<=90?e-5:40+0.5*e},
+  g31:{n:"3.1 15NiCuMoNb5-6-4 (QT)",T:[580,620],pcrit:17.5,opt:0,tmin:e=>e<=15?30:e<=60?2*e:120},
+  g51:{n:"5.1 13CrMo4-5",T:[620,680],pcrit:18.5,opt:0,tmin:e=>e<=15?30:e<=60?2*e:60+e},
+  g52:{n:"5.2 10CrMo9-10",T:[660,720],pcrit:19.2,opt:0,tmin:e=>e<=15?30:e<=60?2*e:60+e}};
+/* vitesses de chauffage et de refroidissement (11.4.3), °C/h ; température d'enfournement maximale */
+function vitesseMax(e){return e<=25?220:e<=100?5500/e:55;}
+function tEnfourne(e,complexe){return (complexe||e>=60)?300:400;}
+/* cycle complet : renvoie les durées (h) */
+function cycleTTAS(g,e,T){const G=GRP[g],v=vitesseMax(e),T0=tEnfourne(e,false),tm=G.tmin(e)/60;
+  return {v:v,T0:T0,tm:tm,tc:(T-T0)/v,tr:(T-T0)/v,P:HJ(T,tm),total:2*(T-T0)/v+tm};}
+/* relaxation pédagogique : limite d'élasticité à chaud et fluage pendant le maintien */
+function reChaud(Re20,T){return Re20/(1+Math.pow(Math.max(0,T)/580,4));}
+function sigmaApres(Re20,T,th){const sh=Math.min(Re20,reChaud(Re20,T)),P=HJ(T,th);return {sh:sh,sf:sh*Math.exp(-0.4*Math.max(0,P-15.5)),P:P};}
+/* bande de chauffage locale (ISO 17663:2023, formule 1, ≡ 5√(R·t)) et thermocouples (tableau 3) */
+function bandeL(D,t){return 2.5*Math.sqrt((2*D-4*t)*t);}
+function nbTC(D){return D<170?1:D<370?2:D<550?3:4;}
+/* =========================================================
+   M1 : l'échelle des températures (traitements par acier)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const ro=$("#m1r"),msg=$("#m1msg");
+  let k="cmn";
+  const MAT={cmn:{n:"acier C-Mn (S355)",lig:[[720,"Ac1 ≈ 720"],[860,"Ac3 ≈ 860"]],
+      b:[["A","préchauffage",50,150,"var(--mat)"],["A","post-chauffage",200,300,"var(--mat)"],["B","TTAS (1.1)",550,600,"var(--sig)"],["B","normalisation",890,920,"var(--frc)"]],
+      st:"S355 : TTAS de 550 à 600 °C, 120 °C sous Ac1 ; une normalisation passe au-dessus d'Ac3, vers 900 °C, et refait le grain."},
+    crmo:{n:"Cr-Mo (10CrMo9-10)",lig:[[800,"Ac1 ≈ 800"]],
+      b:[["A","préchauffage",200,300,"var(--mat)"],["B","TTAS (5.2)",660,720,"var(--sig)"]],
+      st:"10CrMo9-10 : préchauffage de 200 à 300 °C, TTAS de 660 à 720 °C, plus chaud que pour un C-Mn mais toujours sous Ac1 ≈ 800 °C : il faut revenir sa ZAT trempée."},
+    inox:{n:"inox austénitique (304L)",lig:[],
+      b:[["A","entre-passes plafonnée",20,150,"var(--mat)"],["B","sensibilisation (à éviter)",450,850,"var(--tau)"],["B","mise en solution",1040,1100,"var(--frc)"]],
+      st:"304L : pas de transformation, donc pas d'Ac1 ; pas de TTAS en général (EN 13445-4). Un séjour entre 450 et 850 °C le sensibilise ; une mise en solution vers 1 050 °C, suivie d'un refroidissement rapide, le restaure."}};
+  function draw(){
+    const W=svgW(svg),n=W<560,m=MAT[k];clear(svg);
+    const x0=n?44:54,x1=W-10,y0=18,y1=y0+(n?250:280),Y=T=>y1-(y1-y0)*T/1150,xm=(x0+x1)/2;
+    for(let T=0;T<=1100;T+=100){el("line",{x1:x0,y1:Y(T),x2:x1,y2:Y(T),class:"gridbg"},svg);if(T%200===0)tx(svg,x0-5,Y(T)+4,nf(T,0),{class:"lbl","text-anchor":"end"});}
+    el("line",{x1:x0,y1:y0,x2:x0,y2:y1,class:"axis"},svg);tx(svg,x0+4,y0-6,"°C",{class:"lbl"});
+    [["A","avant et pendant le soudage",x0+6,xm-4],["B","après soudage",xm+4,x1-2]].forEach(c=>{const t=tx(svg,(c[2]+c[3])/2,y1+16,c[1],{class:"lbl","text-anchor":"middle"});fitSize(t,c[3]-c[2],8);});
+    m.lig.forEach(l=>{el("line",{x1:x0,y1:Y(l[0]),x2:x1,y2:Y(l[0]),stroke:"var(--sig)","stroke-width":1.6,"stroke-dasharray":"6 4"},svg);const t=tx(svg,x1-4,Y(l[0])-4,l[1]+" °C",{class:"lbl","text-anchor":"end",fill:"var(--sig)"});halo(t,svg);});
+    m.b.forEach(b=>{const xa=b[0]==="A"?x0+6:xm+4,xb=b[0]==="A"?xm-4:x1-2,ya=Y(b[3]),yb=Y(b[2]),h=Math.max(6,yb-ya);
+      el("rect",{x:xa,y:ya,width:xb-xa,height:h,rx:3,fill:mixc(b[4],30),stroke:b[4]},svg);
+      const t=tx(svg,(xa+xb)/2,ya+h/2+4,b[1]+" "+nf(b[2],0)+"-"+nf(b[3],0)+" °C",{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="11px";fitSize(t,xb-xa-4,7.5);if(h<14){t.setAttribute("y",ya-3);}halo(t,svg);});
+    setVB(svg,W,y1+24);
+    const tt=m.b.find(b=>b[1].startsWith("TTAS"));
+    ro.innerHTML=nbsp("<span>"+m.n+"</span><span>"+(m.lig.length?m.lig.map(l=>l[1].replace(/(\d) (\d)/,"$1 $2")+" °C").join(" · "):"pas de transformation")+"</span><span>"+(tt?"TTAS "+tt[2]+"-"+tt[3]+" °C":"TTAS : en général non")+"</span>");
+    msg.innerHTML=fr(m.st).replace(/Ac([13])/g,"Ac<sub>$1</sub>")+"<br><b>À retenir :</b> sous Ac<sub>1</sub> on détend et on revient ; au-dessus d'Ac<sub>3</sub> on régénère.";
+  }
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.g;setOn("#m1g",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le plafond qui descend (relaxation pendant un cycle de TTAS, modèle)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sT=$("#m2t"),sH=$("#m2h"),ro=$("#m2r"),msg=$("#m2msg");
+  let Re=355,tau=0;
+  function etat(T,th,u){/* u de 0 à 1 : montée 0-0,4, maintien 0,4-0,7, descente 0,7-1 */
+    if(u<=0.4){const Tc=20+(T-20)*u/0.4;return {Tc:Tc,s:Math.min(Re,reChaud(Re,Tc)),ph:"montée"};}
+    const sh=Math.min(Re,reChaud(Re,T));
+    if(u<=0.7){const f=(u-0.4)/0.3,te=Math.max(1e-3,f*th),P=HJ(T,te);return {Tc:T,s:sh*Math.exp(-0.4*Math.max(0,P-15.5)),ph:"maintien"};}
+    const sf=sigmaApres(Re,T,th).sf;return {Tc:T-(T-20)*(u-0.7)/0.3,s:sf,ph:"refroidissement"};}
+  function draw(){
+    const W=svgW(svg),n=W<560,T=+sT.value,th=+sH.value,e=etat(T,th,tau),fin=sigmaApres(Re,T,th);clear(svg);
+    $("#m2to").textContent=nf(T,0)+NB+"°C";$("#m2ho").textContent=nf(th,1)+NB+"h";
+    const x0=n?44:52,x1=W-12,ya=22,yb=ya+(n?120:140),smax=Math.ceil(Re*1.1/100)*100;
+    const A=axes(svg,x0,x1,ya,yb,0,720,0,smax,"température (°C)","MPa",100,smax>400?200:100);
+    let d="";for(let t=0;t<=720;t+=10)d+=(d?"L":"M")+A.X(t).toFixed(1)+" "+A.Y(reChaud(Re,t)).toFixed(1)+" ";
+    el("path",{d:d,fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
+    {const t=tx(svg,A.X(80),A.Y(Re)-6,"Re(T)",{class:"lbl",fill:"var(--eps)","font-weight":"700"});halo(t,svg);}
+    el("line",{x1:A.X(T),y1:ya,x2:A.X(T),y2:yb,stroke:"var(--sig)","stroke-dasharray":"4 3"},svg);
+    el("circle",{cx:A.X(e.Tc),cy:A.Y(e.s),r:6,fill:"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);
+    /* contrainte dans le temps */
+    const yc=yb+48,yd=yc+(n?100:115);
+    const B=axes(svg,x0,x1,yc,yd,0,1,0,smax,"montée · maintien · refroidissement","σR (MPa)",0.1,smax>400?200:100,()=>"");
+    el("rect",{x:B.X(0.4),y:yc,width:B.X(0.7)-B.X(0.4),height:yd-yc,fill:mixc("var(--sig)",8)},svg);
+    let p="";for(let u=0;u<=tau+1e-9;u+=0.005){const q=etat(T,th,Math.min(u,tau));p+=(p?"L":"M")+B.X(Math.min(u,tau)).toFixed(1)+" "+B.Y(q.s).toFixed(1)+" ";}
+    el("path",{d:p,fill:"none",stroke:"var(--tau)","stroke-width":2.6},svg);
+    el("circle",{cx:B.X(tau),cy:B.Y(e.s),r:5,fill:"var(--tau)"},svg);
+    setVB(svg,W,yd+38);
+    ro.innerHTML=nbsp("<span>T ≈ "+nf(e.Tc,0)+" °C ("+e.ph+")</span><span>σ<sub>R</sub> ≈ <b class='tau'>"+nf(e.s,0)+" MPa</b></span><span>P ≈ "+nf(fin.P,2)+"</span><span>reste "+nf(100*fin.sf/Re,0)+" %</span>");
+    let st;
+    if(T<460)st="À "+nf(T,0)+" °C, le plafond ne descend qu'à "+nf(reChaud(Re,T),0)+" MPa et le fluage est trop lent : il reste environ "+nf(100*fin.sf/Re,0)+" % des contraintes. Ce n'est pas un détensionnement.";
+    else st="À "+nf(T,0)+" °C pendant "+nf(th,1)+" h (P ≈ "+nf(fin.P,2)+") : la montée rabote les contraintes à "+nf(fin.sh,0)+" MPa, le maintien les ramène vers "+nf(fin.sf,0)+" MPa, soit environ "+nf(100*fin.sf/Re,0)+" % de la limite d'élasticité à froid.";
+    if(Re===690&&T>=530)st+=" Attention : pour une S690Q, le TTAS doit rester au moins 30 °C sous la température de revenu de la tôle (chapitre 3).";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> la montée rabote au niveau de R<sub>e</sub>(T), le maintien fait fluer ; au refroidissement, les contraintes restent basses.";
+  }
+  player("m2pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:8000,steps:20});
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{Re=+b.dataset.g;setOn("#m2g",b);draw();}));
+  [sT,sH].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le compteur de revenu (Hollomon-Jaffe cumulé, EN 13445-4 11.5)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sT=$("#m3t"),sH=$("#m3h"),ro=$("#m3r"),msg=$("#m3msg");
+  let g="g11",nc=1;
+  function draw(){
+    const W=svgW(svg),n=W<560,G=GRP[g],T=+sT.value,th=+sH.value;clear(svg);
+    $("#m3to").textContent=nf(T,0)+NB+"°C";$("#m3ho").textContent=nf(th,2)+NB+"h";
+    const Ps=[1,2,3,4].map(i=>HJ(T,i*th)),pmin=Math.min(16,Math.floor(Ps[0]-0.5)),pmax=Math.max(G.pcrit+1.2,Math.ceil(Ps[3]+0.3));
+    const x0=n?40:48,x1=W-12,y0=22,y1=y0+(n?190:220),A=axes(svg,x0,x1,y0,y1,0.5,4.5,pmin,pmax,"nombre de cycles","P",1,0.5,v=>nf(v,0),v=>nf(v,1));
+    const bw=(A.X(1.5)-A.X(0.5))*0.55;
+    Ps.forEach((P,i)=>{const on=i<nc,x=A.X(i+1);el("rect",{x:x-bw/2,y:A.Y(P),width:bw,height:y1-A.Y(P),fill:on?(P>G.pcrit?mixc("var(--tau)",60):mixc("var(--eps)",60)):mixc("var(--muted)",12),stroke:on?"var(--ink)":"var(--line)"},svg);
+      if(on){const t=tx(svg,x,A.Y(P)-5,nf(P,2),{class:"lbl","text-anchor":"middle","font-weight":"700"});halo(t,svg);}});
+    const L=[[G.pcrit,"P crit = "+nf(G.pcrit,1),"var(--sig)",""]];if(g==="g11")L.push([18.5,"18,5 : au-delà, essais","var(--tau)","5 4"]);
+    L.forEach(q=>{el("line",{x1:x0,y1:A.Y(q[0]),x2:x1,y2:A.Y(q[0]),stroke:q[2],"stroke-width":2,"stroke-dasharray":q[3]},svg);const t=tx(svg,x0+6,A.Y(q[0])-4,q[1],{class:"lbl",fill:q[2],"font-weight":"700"});halo(t,svg);});
+    setVB(svg,W,y1+38);
+    const P=Ps[nc-1],hors=T<G.T[0]||T>G.T[1];
+    ro.innerHTML=nbsp("<span>1 cycle : P ≈ "+nf(Ps[0],2)+"</span><span>"+nc+" cycle"+(nc>1?"s":"")+" : <b class='eps'>"+nf(P,2)+"</b></span><span>P<sub>crit</sub> "+nf(G.pcrit,1)+"</span>");
+    let st=G.n+", "+nf(T,0)+" °C × "+nf(th,2)+" h"+(hors?" (hors de la plage "+G.T[0]+"-"+G.T[1]+" °C du tableau)":"")+" : "+nc+" cycle"+(nc>1?"s":"")+" donnent P ≈ "+nf(P,2)+". ";
+    if(P<=G.pcrit)st+="Sous P crit : pas de vérification supplémentaire.";
+    else if(g==="g11"&&P<=18.5)st+="Entre 17,5 et 18,5 : marges sur le certificat ou essais sur coupons traités.";
+    else st+="Au-delà : il faut prouver les caractéristiques par des essais sur coupons ayant subi le cycle cumulé.";
+    msg.innerHTML=fr(st).replace(/P crit/g,"P<sub>crit</sub>")+"<br><b>À retenir :</b> chaque passage au four s'additionne ; on qualifie avec la durée cumulée prévue.";
+  }
+  player("m3pl",{get:()=>(nc-1)/3,set:v=>{nc=1+Math.round(v*3);draw();},dur:4000,steps:3});
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{g=b.dataset.g;setOn("#m3g",b);const G=GRP[g];sT.value=Math.round((G.T[0]+G.T[1])/2/5)*5;draw();}));
+  [sT,sH].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : le cycle selon l'épaisseur (EN 13445-4:2026, 11.4 et tableau 11.1-1)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sE=$("#m4e"),sT=$("#m4t"),ro=$("#m4r"),msg=$("#m4msg");
+  let g="g11",tau=0;
+  function bornes(){const G=GRP[g];sT.min=G.T[0];sT.max=G.T[1];if(+sT.value<G.T[0]||+sT.value>G.T[1])sT.value=Math.round((G.T[0]+G.T[1])/2/5)*5;}
+  function draw(){
+    const W=svgW(svg),n=W<560,G=GRP[g],e=+sE.value,T=+sT.value,c=cycleTTAS(g,e,T),req=e>G.opt;clear(svg);
+    $("#m4eo").textContent=nf(e,0)+NB+"mm";$("#m4to").textContent=nf(T,0)+NB+"°C";
+    const tot=c.total+1,x0=n?44:52,x1=W-12,y0=22,y1=y0+(n?180:210);
+    const A=axes(svg,x0,x1,y0,y1,0,tot,0,800,"temps sous contrôle (h)","°C",niceStep(tot,n?5:8),200);
+    const P=[[0,c.T0],[c.tc,T],[c.tc+c.tm,T],[2*c.tc+c.tm,c.T0]];
+    el("path",{d:"M"+A.X(0)+" "+A.Y(20)+" L"+A.X(0)+" "+A.Y(c.T0),fill:"none",stroke:"var(--muted)","stroke-dasharray":"4 3"},svg);
+    el("rect",{x:A.X(c.tc),y:y0,width:A.X(c.tc+c.tm)-A.X(c.tc),height:y1-y0,fill:mixc("var(--sig)",8)},svg);
+    el("polyline",{points:pts(P.map(q=>[A.X(q[0]),A.Y(q[1])])),fill:"none",stroke:"var(--sig)","stroke-width":2.6},svg);
+    el("line",{x1:A.X(2*c.tc+c.tm),y1:A.Y(c.T0),x2:A.X(tot),y2:A.Y(60),stroke:"var(--muted)","stroke-dasharray":"4 3"},svg);
+    el("line",{x1:x0,y1:A.Y(c.T0),x2:x1,y2:A.Y(c.T0),stroke:"var(--mat)","stroke-dasharray":"2 3"},svg);
+    {const t=tx(svg,x1-4,A.Y(c.T0)+14,"enfournement ≤ "+c.T0+" °C",{class:"lbl","text-anchor":"end",fill:"var(--mat)"});halo(t,svg);}
+    {const t=tx(svg,(A.X(0)+A.X(c.tc))/2,A.Y((c.T0+T)/2)-8,"≤ "+nf(c.v,0)+" °C/h",{class:"lbl","text-anchor":"end",fill:"var(--sig)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
+    {const t=tx(svg,(A.X(c.tc)+A.X(c.tc+c.tm))/2,A.Y(T)-8,nf(c.tm*60,0)+" min",{class:"lbl","text-anchor":"middle","font-weight":"700"});halo(t,svg);}
+    const tc=tau*(2*c.tc+c.tm);let Tn=tc<c.tc?c.T0+(T-c.T0)*tc/c.tc:tc<c.tc+c.tm?T:T-(T-c.T0)*(tc-c.tc-c.tm)/c.tc;
+    el("circle",{cx:A.X(tc),cy:A.Y(Tn),r:6,fill:"var(--frc)",stroke:"var(--card)","stroke-width":2},svg);
+    setVB(svg,W,y1+38);
+    ro.innerHTML=nbsp("<span>TTAS "+(req?"exigé":"facultatif")+"</span><span>maintien "+nf(c.tm*60,0)+" min</span><span>v ≤ "+nf(c.v,0)+" °C/h</span><span>P ≈ <b class='"+(c.P>G.pcrit?"tau":"eps")+"'>"+nf(c.P,2)+"</b> / "+nf(G.pcrit,1)+"</span>");
+    let st=G.n+", "+nf(e,0)+" mm : TTAS "+(req?"exigé":"facultatif jusqu'à 35 mm, sauf service particulier")+", de "+G.T[0]+" à "+G.T[1]+" °C ; maintien "+nf(c.tm*60,0)+" min ; montée et descente à "+nf(c.v,0)+" °C/h au plus au-dessus de "+c.T0+" °C : environ "+nf(c.total,1)+" h sous contrôle. ";
+    st+=c.P>G.pcrit?"P ≈ "+nf(c.P,2)+" dépasse P crit : baisser la température ou prouver les caractéristiques.":"P ≈ "+nf(c.P,2)+", sous P crit.";
+    msg.innerHTML=fr(st).replace(/P crit/g,"P<sub>crit</sub>")+"<br><b>À retenir :</b> plus la tôle est épaisse, plus le maintien s'allonge et plus la montée doit être lente.";
+  }
+  player("m4pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:7000,steps:20});
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{g=b.dataset.g;setOn("#m4g",b);bornes();draw();}));
+  [sE,sT].forEach(e=>e.addEventListener("input",draw));
+  bornes();redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : l'écharpe chauffante (ISO 17663:2023, formule 1 et tableau 3)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sD=$("#m5d"),sT=$("#m5t"),ro=$("#m5r"),msg=$("#m5msg");
+  function draw(){
+    const W=svgW(svg),n=W<560;let D=+sD.value,t=+sT.value;if(t>D/4){t=Math.floor(D/4);sT.value=t;}clear(svg);
+    $("#m5do").textContent=nf(D,0)+NB+"mm";$("#m5to").textContent=nf(t,0)+NB+"mm";
+    const L=bandeL(D,t),Li=2*L,nt=nbTC(D),ang=nt>1?360/nt:0;
+    /* coupe longitudinale : la paroi supérieure du tube, à l'échelle de l'isolation */
+    const xr=n?W-10:W*0.68,x0=8,cx=(x0+xr)/2,s=(xr-x0)/(Li*1.15),y0=30,hw=Math.max(8,t*s),hi=Math.max(6,hw*0.6);
+    el("rect",{x:cx-Li*s/2,y:y0,width:Li*s,height:hi,fill:mixc("var(--muted)",25),stroke:"var(--line)"},svg);
+    el("rect",{x:cx-L*s/2,y:y0+hi,width:L*s,height:6,fill:mixc("var(--sig)",60)},svg);
+    el("rect",{x:x0,y:y0+hi+6,width:xr-x0,height:hw,fill:mixc("var(--ink)",10),stroke:"var(--line)"},svg);
+    el("polygon",{points:pts([[cx-6,y0+hi+6],[cx+6,y0+hi+6],[cx+2,y0+hi+6+hw],[cx-2,y0+hi+6+hw]]),fill:mixc("var(--gam)",50),stroke:"var(--gam)"},svg);
+    const yc=y0+hi+6+hw+16;
+    [[L,"chauffée "+nf(L,0)+" mm","var(--sig)"],[Li,"isolée ≈ "+nf(Li,0)+" mm","var(--muted)"]].forEach((q,i)=>{const yy=yc+i*18;el("line",{x1:cx-q[0]*s/2,y1:yy,x2:cx+q[0]*s/2,y2:yy,stroke:q[2],"stroke-width":1.5},svg);
+      [-1,1].forEach(sg=>el("line",{x1:cx+sg*q[0]*s/2,y1:yy-4,x2:cx+sg*q[0]*s/2,y2:yy+4,stroke:q[2],"stroke-width":1.5},svg));
+      const tt=tx(svg,cx,yy-4,q[1],{class:"lbl","text-anchor":"middle",fill:q[2]==="var(--muted)"?"var(--ink)":q[2]});tt.style.fontSize="11px";halo(tt,svg);});
+    {const t=tx(svg,x0,y0-10,"coupe le long du tube : bande chauffée, isolation, soudure au milieu",{class:"lbl"});fitSize(t,xr-x0,8);}
+    /* section droite et thermocouples */
+    let yb=yc+36;
+    const R=n?42:Math.min(60,(W-xr-20)/2),scx=n?W/2:xr+(W-xr)/2,scy=n?yb+R+10:y0+R+16;
+    el("circle",{cx:scx,cy:scy,r:R,fill:"none",stroke:"var(--ink)","stroke-width":Math.max(3,R*t/(D/2))},svg);
+    for(let i=0;i<nt;i++){const a=(-90+i*ang)*Math.PI/180;el("circle",{cx:scx+R*Math.cos(a),cy:scy+R*Math.sin(a),r:5,fill:"var(--frc)",stroke:"var(--card)","stroke-width":1.5},svg);}
+    {const t=tx(svg,scx,scy+4,nt+" TC",{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="12px";}
+    yb=n?scy+R+12:Math.max(yb,scy+R+12);
+    setVB(svg,W,yb);
+    ro.innerHTML=nbsp("<span>L ≈ <b class='eps'>"+nf(L,0)+" mm</b></span><span>isolation ≈ "+nf(Li,0)+" mm</span><span>"+nt+" thermocouple"+(nt>1?"s":"")+(nt>1?" à "+nf(ang,0)+"°":"")+"</span>");
+    const st="Tube de "+nf(D,0)+" × "+nf(t,0)+" mm : bande chauffée d'au moins "+nf(L,0)+" mm, soit "+nf(L/2,0)+" mm de chaque côté du cordon, sous une isolation d'environ "+nf(Li,0)+" mm ; "+nt+" thermocouple"+(nt>1?"s":"")+" au minimum. Le bord de la bande doit atteindre au moins la moitié de la température de maintien.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> bande ≥ 5√(R·t), isolation 10√(R·t), thermocouples selon le diamètre.";
+  }
+  $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{const q=b.dataset.g.split(",");sD.value=q[0];sT.value=q[1];setOn("#m5g",b);draw();}));
+  [sD,sT].forEach(e=>e.addEventListener("input",()=>{setOn("#m5g",null);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Un TTAS de détensionnement d'un acier C-Mn se fait :",o:["sous Ac<sub>1</sub>, vers 550 à 600 °C","vers 200 à 300 °C","au-dessus d'Ac<sub>3</sub>, vers 900 °C","vers 1 050 °C, puis trempe à l'eau"],c:0,e:"Sous <b>Ac<sub>1</sub></b> : 550 à 600 °C pour le groupe 1.1 (EN 13445-4). 200-300 °C, c'est le post-chauffage ; 900 °C, la normalisation."},
+    {q:"Comment un TTAS relâche-t-il d'abord les contraintes résiduelles ?",o:["en dissolvant l'hydrogène","en transformant la ferrite en austénite","parce que la limite d'élasticité baisse en chauffant et rabote les contraintes, puis le fluage les fait baisser encore","par la contraction du refroidissement"],c:2,e:"La contrainte ne peut dépasser R<sub>e</sub>(T) : en chauffant, le plafond descend ; pendant le maintien, le <b>fluage</b> finit le travail."},
+    {q:"Le paramètre de Hollomon-Jaffe d'un maintien de 1 h à 600 °C vaut environ :",o:["15,0","16,5","17,5","20,0"],c:2,e:"<span class='m'>P = 873 × (20 + lg 1)/1 000 ≈ 17,46</span> (T en kelvins, t en heures)."},
+    {q:"Un TTAS de normalisation peut-il remplacer un TTAS de détensionnement dans un mode opératoire qualifié ?",o:["oui, c'est le même traitement plus chaud","oui, si la durée est la même","non, la normalisation est interdite après soudage","non : chaque famille de TTAS (sous Ac<sub>1</sub>, au-dessus d'Ac<sub>3</sub>…) demande sa propre qualification"],c:3,e:"L'EN ISO 15614-1 qualifie à part chaque famille de traitement ; ajouter ou supprimer un TTAS exige aussi une nouvelle qualification."},
+    {q:"Pour un acier non allié du groupe 1.1, l'EN 13445-4 exige un TTAS :",o:["dès 10 mm","au-delà de 90 mm seulement","jamais","au-delà de 35 mm (facultatif en dessous, sauf service particulier)"],c:3,e:"Facultatif jusqu'à <b>35 mm</b> (sauf corrosion sous contrainte ou fissuration par hydrogène en service), exigé au-delà."},
+    {q:"Durée de maintien d'un acier 1.1 de 50 mm selon l'EN 13445-4 :",o:["45 min","50 min","90 min","2 h"],c:0,e:"De 35 à 90 mm : <span class='m'>e<sub>n</sub> − 5 = 45 min</span>."},
+    {q:"Vitesse de montée maximale pour une tôle de 50 mm (EN 13445-4) :",o:["55 °C/h","110 °C/h","220 °C/h","500 °C/h"],c:1,e:"De 25 à 100 mm : <span class='m'>5 500/e<sub>n</sub> = 5 500/50 = 110 °C/h</span>."},
+    {q:"Un acier non allié a déjà un P de 17,46 après un TTAS de 1 h à 600 °C. Une réparation retraitée de même porte P à environ :",o:["17,46","17,73","18,50","34,9"],c:1,e:"La durée équivalente double : <span class='m'>873 × (20 + lg 2)/1 000 ≈ 17,73</span>, au-delà de 17,5 : marges du certificat ou essais."},
+    {q:"Pourquoi évite-t-on en général le TTAS d'un joint entre acier ferritique et métal fondu austénitique ?",o:["parce que le carbone migre de l'acier vers l'inox et crée une bande décarburée et une bande dure","parce que l'austénite fond à 600 °C","parce qu'il est inutile pour les contraintes","parce que la norme l'interdit pour tous les inox"],c:0,e:"À chaud, le <b>carbone migre</b> à travers la ligne de fusion : bande décarburée côté ferritique, bande carburée et dure côté austénitique."},
+    {q:"Largeur minimale de la bande chauffée d'une soudure circulaire sur une virole de 2 100 mm de diamètre extérieur et 50 mm d'épaisseur :",o:["250 mm","560 mm","1 118 mm","2 236 mm"],c:2,e:"<span class='m'>2,5 × √[(4 200 − 200) × 50] ≈ 1 118 mm</span>, soit 5√(R·t) ; l'isolation recommandée vaut le double, 2 236 mm."},
+    {q:"Combien de thermocouples au minimum pour le TTAS local d'un tube de 273 mm de diamètre (ISO 17663) ?",o:["1","2","3","4"],c:1,e:"De 170 à 370 mm : <b>2</b> points, à 180°. 1 sous 170 mm, 3 jusqu'à 550 mm, 4 au-delà."},
+    {q:"Qu'est-ce qui prouve qu'un TTAS a été correctement réalisé ?",o:["le certificat du sous-traitant","la couleur de la pièce","la température de consigne du four","l'enregistrement continu des thermocouples posés sur la pièce"],c:3,e:"Seul l'<b>enregistrement</b> des températures mesurées sur la pièce prouve le cycle ; un certificat ne le remplace pas."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour la suite":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="soudabilite-cours4-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour la suite !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="soudabilite-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

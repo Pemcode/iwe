@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soudabilité, cours 2 : la fissuration à froid et le préchauffage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Soudabilité des aciers</p>
+        <h1>La fissuration à froid et le préchauffage : hydrogène, dureté, carbone équivalent, méthodes de l'EN 1011-2</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>2 sur 4 : la fissure qui attend</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 25 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>cours 1 de la série (apport de chaleur, t<sub>8/5</sub>, ZAT) ; martensite et carbone équivalent (Métallurgie, cours 3) ; trempabilité et éléments d'alliage (Éléments d'alliage, cours 1) ; essais de dureté (Essais, cours 2)</b></div>
+      <div><small>À la fin tu sais</small><b>expliquer les trois conditions de la fissuration à froid et pourquoi elle est différée ; situer les sources d'hydrogène et classer un produit d'apport ; calculer CEV, CET, Pcm et CEN et prévoir la dureté sous cordon ; dérouler la méthode A de l'EN 1011-2 (CE, classe d'hydrogène, épaisseur combinée, énergie) ; calculer un préchauffage par la méthode B et lire chaque contribution ; choisir post-chauffage et essais de fissuration</b></div>
+    </div>
+  </div>
+  <p class="lede">Une soudure parfaite à la fin du poste peut se fissurer pendant la nuit : c'est la fissuration à froid, ou fissuration par l'hydrogène. Elle exige trois complices à la fois, l'hydrogène, une structure dure et des contraintes, et il suffit d'en écarter un pour l'empêcher. Ce cours apprend à les reconnaître, puis à calculer le préchauffage avec les deux méthodes de l'EN 1011-2. Les manipulations piègent l'hydrogène sous le cordon, tiennent son budget, prévoient la dureté, mesurent l'épaisseur combinée et décomposent un préchauffage contribution par contribution.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur et les ennemis en rouge et violet, les réglages en vert, les effets mesurés en bleu et les zones en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">T<sub>p</sub></span><span class="tau">fissure</span><span class="tau">zone fragile</span></div><p><span class="sig">rouge</span> : la chaleur et les températures (pic, fusion, Ac<sub>1</sub>, Ac<sub>3</sub>) ; <span class="tau">violet</span> : les ennemis (fissures, gros grains, îlots fragiles, ségrégation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">Q</span><span class="mat">k</span><span class="mat">v</span><span class="mat">T<sub>0</sub></span></div><p>en <span class="mat">vert</span> : ce qu'on règle (énergie, rendement du procédé, vitesse, préchauffage, préparation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">t<sub>8/5</sub></span><span class="eps">D</span><span class="eps">HV</span><span class="gam">ZAT</span><span class="gam">MF</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (temps de refroidissement, dilution, composition, dureté) ; <span class="gam">bleu-vert</span> : les zones et les structures (métal fondu, ZAT, grains, phases)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit et se déplace (l'arc, la source qui avance, le flux de chaleur, le retrait).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, épaisseur d, chanfreins, passes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier et le chantier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Le triangle</a>
+    <a href="#c2">2 L'hydrogène</a>
+    <a href="#c3">3 Dureté et CE</a>
+    <a href="#c4">4 Méthode A</a>
+    <a href="#c5">5 Méthode B</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="eps">t<sub>8/5</sub></span> ∝ <span class="mat">Q</span> (3D) · <span class="mat">Q</span>²/d² (2D)</div>Le temps de refroidissement de 800 à 500 °C monte avec l'apport de chaleur et le préchauffage, et baisse quand la tôle s'épaissit (cours 1).</div>
+    <div><div class="f"><span class="gam">martensite</span> : HV ≈ 884·C + 294</div>Refroidie vite, l'austénite donne une martensite dont la dureté ne dépend que du carbone (Métallurgie, cours 3).</div>
+    <div><div class="f"><span class="eps">CEV</span> = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15</div>Le carbone équivalent de l'IIW résume la trempabilité d'un acier en un seul nombre (Éléments d'alliage, cours 1).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.6 « Fissuration »</b>, avec un complément du sujet 2.5, dans le domaine « Aciers et leur soudabilité » du référentiel de l'IIW. Attendus de l'IWE : expliquer les mécanismes de la fissuration par l'hydrogène et ses facteurs ; calculer un carbone équivalent et en déduire la soudabilité ; choisir préchauffage, température entre passes, apport de chaleur et produit d'apport pour l'éviter ; connaître les essais qui la mesurent.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1011-2:2001</b> : soudage des aciers ferritiques, annexe C (méthodes A et B de prévention de la fissuration par l'hydrogène) ; <b>CEN ISO/TR 17844</b> : comparaison des méthodes de calcul du préchauffage ; <b>ISO 3690</b> : mesure de l'hydrogène diffusible ; <b>ISO 2560</b> (et normes voisines des produits d'apport) : symboles H5, H10, H15 ; <b>ISO 13916</b> : mesure du préchauffage ; <b>ISO 17642-1 à -3</b> : essais de fissuration à froid ; <b>EN ISO 15614-1</b> : qualification. <b>HD</b> : hydrogène diffusible, en ml pour 100 g de métal déposé ; <b>CEV</b>, <b>CET</b>, <b>Pcm</b>, <b>CEN</b> : carbones équivalents ; <b>T<sub>p</sub></b> : température de préchauffage ; <b>T<sub>i</sub></b> : température entre passes ; <b>M<sub>s</sub></b> : début de la transformation martensitique. Teneurs en % massique. Les manipulations sont des modèles pédagogiques ; la norme et le mode opératoire qualifié font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>La fissuration à froid est la plus fréquente des fissures des aciers de construction, et la plus traîtresse : elle peut apparaître des heures après le contrôle visuel. Un préchauffage bien calculé coûte quelques heures de chauffe ; une fissure découverte en service coûte une réparation, ou pire.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div><b>1 Le cycle thermique et la structure du joint</b>Énergie, t<sub>8/5</sub>, bain, dilution, solidification, ZAT et multipasse.</div>
+    <div class="here"><b>2 La fissuration à froid et le préchauffage</b>Hydrogène, dureté, carbone équivalent, méthodes de l'EN 1011-2.</div>
+    <div><b>3 Fissuration à chaud, au réchauffage, arrachement lamellaire</b>Les autres fissures : où, quand, pourquoi, comment les éviter.</div>
+    <div><b>4 Les traitements thermiques après soudage</b>Détente, revenu, normalisation : quand, comment, à quel prix.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Le triangle de la fissuration à froid</b><p>Trois complices, un piège sous le cordon, une fissure qui attend.</p></li>
+    <li><span class="dot">2</span><b>L'hydrogène</b><p>D'où il vient, comment on le mesure, comment on le tarit.</p></li>
+    <li><span class="dot">3</span><b>Dureté et carbone équivalent</b><p>Quatre formules, une dureté prévue, deux seuils.</p></li>
+    <li><span class="dot">4</span><b>Préchauffer par la méthode A</b><p>CE, classe d'hydrogène, épaisseur combinée, énergie.</p></li>
+    <li><span class="dot">5</span><b>Préchauffer par la méthode B</b><p>Le CET, contribution par contribution, et ce qui reste à faire.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Le triangle de la fissuration à froid</h2><p>Trois complices, un piège sous le cordon, une fissure qui attend</p></div>
+    <div class="c-img"><span class="ico">🔺</span><span><small>Image à retenir</small>Le triangle : hydrogène, structure dure et contraintes ; il faut les trois pour fissurer, il suffit d'en casser un côté</span></div>
+  </div>
+
+  <p>La fissure à froid ressemble à un cambriolage qui demande trois complices : un passe-partout, l'<span class="tau">hydrogène</span> ; une porte fragile, une <span class="gam">structure dure</span> ; et quelqu'un qui pousse, les <span class="frc">contraintes</span>. Qu'un seul manque, et rien ne se passe. Toute la prévention consiste à casser un côté du <span class="tau">triangle</span>, de préférence deux.</p>
+
+  <div class="def"><b>📖 La fissuration à froid</b>, ou fissuration par l'hydrogène, apparaît près de l'ambiante, en dessous de 150 à 200 °C environ, parfois des heures après le soudage : on la dit <b>différée</b>. Elle loge surtout dans la ZAT : <b>sous cordon</b>, parallèle à la ligne de fusion, invisible en surface ; au <b>raccordement</b>, au pied du cordon ; à la <b>racine</b>. Dans les aciers à haute résistance au carbone très bas, c'est le métal fondu qui fissure, souvent en <b>travers</b> du cordon.</div>
+
+  <div class="fx"><div class="row big"><span>fissure à froid ⇔ <span class="tau">hydrogène</span> <b>et</b> <span class="gam">structure dure</span> <b>et</b> <span class="frc">contraintes</span>, près de l'ambiante</span></div><p class="cap">Structure dure : martensite de la zone à gros grains, au-delà d'environ 350 HV. Hydrogène : hydrogène diffusible du métal fondu. Contraintes : retrait, bridage, entailles.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : l'hydrogène pris au piège</p>
+    <p class="lab-sub">Coupe d'un cordon qui refroidit : suis les atomes d'hydrogène (points violets) selon la phase du métal fondu et de la ZAT.<span class="predict">🔮 Prédis d'abord : qui se transforme le premier au refroidissement d'un acier C-Mn, le métal fondu ou la ZAT ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="a" type="button">Tôle trempante (C-Mn)</button>
+      <button class="btn" data-g="b" type="button">Métal fondu trempant (HLE)</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Refroidir</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1h">Hydrogène diffusible <span class="tau">HD</span></label><input type="range" id="m1h" min="2" max="20" step="1" value="10"><output id="m1ho"></output></div>
+    <svg id="m1svg" role="img" aria-label="Coupe d'un cordon qui refroidit, avec la phase du métal fondu et de la ZAT et la position de l'hydrogène"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Le piège.</b> Dans un acier C-Mn, le métal fondu, moins chargé en carbone que la tôle, se transforme le premier, vers 600 °C. Or l'hydrogène est bien plus soluble dans l'austénite que dans la ferrite : chassé du métal fondu devenu ferritique, il passe dans la ZAT encore austénitique, où il diffuse lentement et s'accumule. Quand la ZAT se transforme à son tour, vers M<sub>s</sub>, en martensite dure, l'hydrogène y reste prisonnier, sursaturé. Il migre vers les zones tendues, s'y recombine et fragilise le métal : une fissure s'ouvre sous le cordon, à l'ambiante.</p>
+
+  <p><b>Les contraintes</b> viennent du retrait du cordon, du bridage de la pièce et de sa masse, et des entailles (pied de cordon, racine non fondue) qui les concentrent et y attirent l'hydrogène. Une tôle épaisse, un joint très bridé, une racine étroite sont les cas les plus exposés.</p>
+
+  <div class="warn"><b>⚠️ Piège d'examen : « le contrôle a été fait juste après soudage ».</b> La fissure est différée : un contrôle trop tôt ne voit rien. Les codes imposent souvent un délai de 16 à 48 h avant le contrôle final des soudures sensibles.</div>
+  <div class="mnemo"><b>🧠 « HSC » : Hydrogène, Structure, Contraintes.</b> Un remède par côté : bas hydrogène, préchauffage ou énergie, bridage et géométrie.</div>
+  <div class="weld"><b>🔥 Les remèdes, côté par côté :</b> hydrogène (produits bas hydrogène étuvés, chanfreins propres et secs, post-chauffage) ; structure (préchauffage, énergie suffisante, acier à bas carbone équivalent) ; contraintes (séquence de soudage, bon accostage, raccordement doux, apport moins résistant pour les cordons d'angle très bridés).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi l'hydrogène fragilise, la fissure qui avance par bonds</summary>
+    <p><b>Une solubilité qui s'effondre.</b> L'hydrogène se dissout en atomes, en quantité qui chute avec la température et qui est bien plus forte dans l'austénite cubique à faces centrées que dans la ferrite cubique centrée. Dans la ferrite, il diffuse en revanche très vite, même à l'ambiante : il cherche les sites où le réseau est dilaté, les pointes de fissures, les interfaces et les inclusions, qui le piègent.</p>
+    <p><b>Une fissure qui avance par bonds.</b> En fond de fissure, la contrainte triaxiale attire l'hydrogène ; la cohésion baisse, la fissure avance d'un pas, puis attend que l'hydrogène la rejoigne. D'où un faciès souvent intergranulaire dans la martensite à gros grains, et un temps d'incubation : la fissure peut naître des heures après le soudage.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Trois conditions à la fois : hydrogène, structure dure, contraintes, près de l'ambiante.</li>
+      <li>L'hydrogène fuit le métal fondu transformé et se piège dans la ZAT austénitique.</li>
+      <li>Fissure différée : contrôle final après un délai, souvent 16 à 48 h.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>L'hydrogène</h2><p>D'où il vient, comment on le mesure, comment on le tarit</p></div>
+    <div class="c-img"><span class="ico">💧</span><span><small>Image à retenir</small>La goutte d'eau : l'hydrogène du cordon, c'est presque toujours de l'eau, cachée dans l'enrobage, le flux, la rouille ou l'air</span></div>
+  </div>
+
+  <p>L'arc casse les molécules d'eau en hydrogène et en oxygène, et le bain avale l'hydrogène. Chercher l'hydrogène, c'est donc chercher l'<span class="tau">eau</span> : l'humidité reprise par un enrobage ou un flux, la condensation sur une tôle froide, la rouille, la peinture, la graisse, un gaz humide. La teneur d'origine de l'acier et du fil, elle, est négligeable.</p>
+
+  <div class="def"><b>📖 L'hydrogène diffusible HD.</b> Hydrogène qui peut quitter le métal à l'ambiante, mesuré sur un coupon normalisé selon l'<b>ISO 3690</b> et exprimé en <b>ml pour 100 g de métal déposé</b>. Les normes de produits d'apport le désignent par un symbole facultatif <b>H5</b>, <b>H10</b> ou <b>H15</b> (au plus 5, 10 ou 15 ml/100 g, ISO 2560). L'EN 1011-2 le range en <b>classes</b> : <b>A</b> au-delà de 15, <b>B</b> de 10 à 15, <b>C</b> de 5 à 10, <b>D</b> de 3 à 5, <b>E</b> 3 ou moins.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">T<sub>pHD</sub></span> = 62 · <span class="tau">HD</span><sup>0,35</sup> − 100</span></div><p class="cap">Contribution de l'hydrogène au préchauffage (EN 1011-2, méthode B, en °C, HD en ml/100 g, valable de 1 à 20). Elle croît vite aux faibles teneurs, puis plus lentement.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : le budget hydrogène</p>
+    <p class="lab-sub">Choisis un produit d'apport ou règle HD : la barre donne sa classe, la courbe ce qu'il coûte en préchauffage.<span class="predict">🔮 Prédis d'abord : passer d'électrodes rutiles à des basiques étuvées fait-il gagner 5 °C ou 50 °C de préchauffage ?</span></p>
+    <div class="btns" id="m2g">
+      <button class="btn" data-g="40" type="button">Cellulosique</button>
+      <button class="btn" data-g="25" type="button">Rutile</button>
+      <button class="btn" data-g="12" type="button">Basique restée à l'air</button>
+      <button class="btn" data-g="7" type="button">Sous flux</button>
+      <button class="btn on" data-g="4" type="button">Basique étuvée</button>
+      <button class="btn" data-g="3.5" type="button">Fil plein</button>
+    </div>
+    <div class="ctrl"><label for="m2h">Hydrogène diffusible <span class="tau">HD</span></label><input type="range" id="m2h" min="1" max="45" step="0.5" value="4"><output id="m2ho"></output></div>
+    <svg id="m2svg" role="img" aria-label="Échelle des classes d'hydrogène et contribution de l'hydrogène au préchauffage"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Par procédé</b> (EN 1011-2) : électrodes rutiles et cellulosiques en classe A ; électrodes basiques, fils fourrés et couples fil-flux de l'arc sous flux en classes B à D selon le fabricant, le plus souvent C sous flux ; fils pleins en MAG et en TIG en classe D, E s'il est démontré. Les valeurs des boutons sont des exemples.</p>
+
+  <p><b>Exemple.</b> Le terme hydrogène vaut <span class="m">62 × 15<sup>0,35</sup> − 100 ≈ 60 °C</span> à 15 ml/100 g, et <span class="m">62 × 5<sup>0,35</sup> − 100 ≈ 9 °C</span> à 5 ml/100 g : passer d'un produit H15 à un produit H5 retire environ <b>51 °C</b> de préchauffage, à acier, épaisseur et énergie égaux.</p>
+
+  <div class="warn"><b>⚠️ Piège : « électrode basique » ne veut pas dire « bas hydrogène ».</b> Une électrode basique laissée à l'air reprend de l'humidité en quelques heures et peut changer de classe. Elle est bas hydrogène si elle est étuvée selon la notice et utilisée dans le délai prévu.</div>
+  <div class="weld"><b>🔥 Tarir la source :</b> électrodes basiques étuvées puis gardées en étuve de maintien ou en carquois chauffant (ou emballées sous vide), flux secs, fils propres ; chanfreins meulés, secs, sans peinture ni graisse ; flamme passée sur une tôle froide pour chasser la condensation.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la mesure ISO 3690, le post-chauffage</summary>
+    <p><b>La mesure.</b> Un cordon normalisé est déposé sur un petit coupon, plongé en quelques secondes dans l'eau glacée, puis l'hydrogène qui en sort est recueilli : sous mercure à 25 °C, ou par extraction à chaud (jusqu'à 400 °C) et détecteur à conductivité thermique. On rapporte le volume, ramené à 0 °C et à la pression atmosphérique, à la masse de métal déposé.</p>
+    <p><b>Le post-chauffage</b> (ou dégazage) chasse l'hydrogène avant que la ZAT ne refroidisse : on porte le joint à 200 à 300 °C juste après soudage, sans le laisser descendre sous la température entre passes, pendant au moins 2 h (EN 1011-2, méthode A). La méthode B cite 2 h à 250 °C pour l'arc sous flux d'aciers de limite d'élasticité supérieure à 460 MPa et d'épaisseur supérieure à 30 mm.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>L'hydrogène vient de l'eau : enrobage, flux, rouille, condensation.</li>
+      <li>Classes A à E : au-delà de 15, puis 10, 5, 3 ml/100 g.</li>
+      <li>De H15 à H5 : environ 50 °C de préchauffage en moins.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Dureté et carbone équivalent</h2><p>Quatre formules, une dureté prévue, deux seuils</p></div>
+    <div class="c-img"><span class="ico">⚖️</span><span><small>Image à retenir</small>La balance : on pèse chaque élément d'alliage en « carbone », et le total dit jusqu'où la ZAT peut durcir</span></div>
+  </div>
+
+  <p>Le manganèse, le chrome ou le molybdène rendent l'acier plus <span class="gam">trempant</span>, mais moins que le carbone. Le carbone équivalent les pèse sur une <span class="eps">balance</span> graduée en carbone : un seul nombre résume l'aptitude de la ZAT à former de la martensite. La dureté qu'elle atteindra dépend ensuite de deux choses : combien de martensite (le carbone équivalent et le t<sub>8/5</sub>), et quelle martensite (le carbone seul).</p>
+
+  <div class="def"><b>📖 Les carbones équivalents</b> (teneurs en %). <b>CEV</b> de l'IIW, le CE de la méthode A de l'EN 1011-2, pour les aciers au carbone-manganèse classiques. <b>CET</b>, celui de la méthode B, pour C de 0,05 à 0,32 %. <b>Pcm</b> (Ito et Bessyo), pour les aciers à bas carbone. <b>CEN</b> (Yurioka), qui passe de l'un à l'autre par un coefficient f(C). Chaque formule ne vaut que dans son domaine de composition, et se calcule sur l'analyse de l'acier livré (certificat).</div>
+
+  <div class="fx"><div class="row"><span><span class="eps">CEV</span> = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15</span></div><div class="row"><span><span class="eps">CET</span> = C + (Mn + Mo)/10 + (Cr + Cu)/20 + Ni/40</span></div><div class="row"><span><span class="eps">Pcm</span> = C + Si/30 + (Mn + Cu + Cr)/20 + Ni/60 + Mo/15 + V/10 + 5B</span></div><div class="row"><span><span class="eps">CEN</span> = C + f(C)·[Si/24 + Mn/6 + Cu/15 + Ni/20 + (Cr + Mo + Nb + V)/5 + 5B], f(C) = 0,75 + 0,25·tanh[20(C − 0,12)]</span></div><p class="cap">EN 1011-2:2001 (CEV, CET) et CEN ISO/TR 17844 (Pcm, CEN). Les coefficients ne se comparent pas d'une formule à l'autre : on ne convertit pas un CEV en CET.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : la dureté sous le cordon</p>
+    <p class="lab-sub">Choisis un acier, règle l'énergie, l'épaisseur et le préchauffage : la courbe donne la dureté de la zone à gros grains selon le t<sub>8/5</sub>.<span class="predict">🔮 Prédis d'abord : une S460M au CEV de 0,42 durcit-elle autant qu'une S355 au CEV de 0,41 ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn on" data-g="s355" type="button">S355J2</button>
+      <button class="btn" data-g="s460" type="button">S460M</button>
+      <button class="btn" data-g="s690" type="button">S690Q</button>
+      <button class="btn" data-g="crmo" type="button">42CrMo4</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Préchauffer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m3q" min="0.5" max="3" step="0.1" value="1"><output id="m3qo"></output></div>
+    <div class="ctrl"><label for="m3d">Épaisseur <b>d</b></label><input type="range" id="m3d" min="8" max="60" step="1" value="20"><output id="m3do"></output></div>
+    <div class="ctrl"><label for="m3t">Préchauffage <span class="mat">T<sub>p</sub></span></label><input type="range" id="m3t" min="20" max="250" step="10" value="20"><output id="m3to"></output></div>
+    <svg id="m3svg" role="img" aria-label="Dureté de la zone à gros grains en fonction du t8/5, avec les seuils de 350 et 400 HV"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle de la manipulation). Une S355J2 (0,18 % C, 1,40 % Mn, 0,30 % Si) : <span class="m">CEV = 0,18 + 1,40/6 ≈ 0,41</span>, <span class="m">CET = 0,18 + 1,40/10 = 0,32</span>. Une S460M thermomécanique à 0,08 % C, plus chargée en manganèse et en micro-alliage : CEV ≈ 0,42, mais CET ≈ 0,26, Pcm ≈ 0,20 et CEN ≈ 0,29. À 1 kJ/mm sur 20 mm sans préchauffage (t<sub>8/5</sub> ≈ 5,3 s), la zone à gros grains de la S355 monte vers 330 HV, celle de la S460M vers 285 HV : son carbone bas plafonne la dureté de sa martensite.</p>
+
+  <p><b>Les seuils.</b> Le CEN ISO/TR 17844 retient qu'une ZAT sous <b>350 HV</b> ne fissure pas, même avec des produits d'apport riches en hydrogène, et que <b>400 HV</b> peuvent être admis avec des produits bas hydrogène. La qualification d'un mode opératoire plafonne la dureté à <b>380 HV10</b> pour les groupes 1 et 2 sans traitement thermique, à 450 HV10 pour le groupe 3 (EN ISO 15614-1).</p>
+
+  <div class="warn"><b>⚠️ Piège : le CEV pénalise les aciers à bas carbone.</b> Pour un acier thermomécanique, il surestime le risque : le CET, le Pcm ou le CEN le classent mieux. Et un CE « bon » ne dit rien de l'hydrogène ni du bridage.</div>
+  <div class="mnemo"><b>🧠 « Combien et laquelle ».</b> Le carbone équivalent dit combien de martensite ; le carbone seul dit laquelle, donc sa dureté.</div>
+  <div class="weld"><b>🔥 Repères d'atelier (CEV) :</b> sous 0,40, soudable sans précaution particulière en épaisseur modérée ; de 0,40 à 0,50, préchauffage souvent nécessaire ; au-delà, préchauffage, bas hydrogène et souvent traitement après soudage.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le modèle de dureté, l'indice de sensibilité</summary>
+    <p><b>Le modèle de la manipulation</b> est celui d'Aciers de construction, cours 1 : la dureté glisse de celle de la martensite (≈ 884·C + 294 HV, selon Yurioka) vers celle d'une structure ferrito-bainitique quand le t<sub>8/5</sub> dépasse un temps caractéristique qui croît avec le CEV. Tendances justes, valeurs indicatives : seule la qualification fait foi.</p>
+    <p><b>La méthode du Pcm</b> (venue de l'AWS D1.1 et décrite par le CEN ISO/TR 17844) combine Pcm et hydrogène en un indice de sensibilité <span class="m">12·Pcm + log<sub>10</sub>(HD)</span>, puis lit le préchauffage selon le bridage et l'épaisseur. La méthode du CEN corrige son carbone équivalent selon l'hydrogène et l'énergie avant de lire le préchauffage.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>CEV, CET, Pcm, CEN : une formule par domaine, jamais convertie en une autre.</li>
+      <li>Dureté : le carbone fixe la martensite, le CE et le t<sub>8/5</sub> sa quantité.</li>
+      <li>Seuils : 350 HV (hydrogène élevé), 400 HV (bas hydrogène), 380 HV10 en qualification.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Préchauffer par la méthode A</h2><p>CE, classe d'hydrogène, épaisseur combinée, énergie</p></div>
+    <div class="c-img"><span class="ico">🧲</span><span><small>Image à retenir</small>Les radiateurs : chaque tôle qui part du joint est un radiateur qui pompe la chaleur ; l'épaisseur combinée compte les radiateurs</span></div>
+  </div>
+
+  <p>Un cordon refroidit d'autant plus vite que le métal froid qui l'entoure est abondant. Chaque tôle qui quitte le joint est un <span class="frc">radiateur</span> : deux dans un bout à bout, trois dans un T. La méthode A de l'EN 1011-2 compte ces radiateurs par l'<b>épaisseur combinée</b>, pèse l'acier par son CE et l'hydrogène par sa classe, puis lit sur des abaques le préchauffage minimal pour l'énergie choisie.</p>
+
+  <div class="def"><b>📖 La méthode A</b> (EN 1011-2:2001, annexe C.2) s'applique aux aciers non alliés, à grains fins et faiblement alliés de <b>CE 0,30 à 0,70</b> (CE = CEV). Ses quatre entrées : le <b>CE</b> de l'acier (on ajoute 0,03 si le certificat ne donne que C et Mn ; entre deux aciers, on prend le plus élevé) ; la <b>classe d'hydrogène</b> A à E du procédé ; l'<b>épaisseur combinée</b>, somme des épaisseurs des tôles qui se rejoignent, moyennées sur 75 mm depuis l'axe du joint ; l'<b>apport de chaleur Q</b>. L'abaque choisi selon le CE et la classe donne des droites de préchauffage : on retient celle juste au-dessus, ou à gauche, du point (épaisseur combinée, Q).</div>
+
+  <div class="fx"><div class="row"><span>bout à bout : <b>d<sub>c</sub></b> = d<sub>1</sub> + d<sub>2</sub> ; en T, un cordon : <b>d<sub>c</sub></b> = d<sub>1</sub> + d<sub>2</sub> + d<sub>3</sub> ; deux cordons simultanés : <b>d<sub>c</sub></b> = ½ (d<sub>1</sub> + d<sub>2</sub> + d<sub>3</sub>)</span></div><p class="cap">d<sub>1</sub>, d<sub>2</sub> : épaisseurs des tôles de part et d'autre du joint (la semelle de chaque côté d'un T), d<sub>3</sub> : âme d'un T, en mm (EN 1011-2, figure C.1).</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : les radiateurs</p>
+    <p class="lab-sub">Choisis l'assemblage et ses épaisseurs : les flèches montrent les chemins de la chaleur, la lecture donne l'épaisseur combinée et le t<sub>8/5</sub> à Q égal.<span class="predict">🔮 Prédis d'abord : même tôle, même énergie, un T refroidit-il plus vite qu'un bout à bout ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn on" data-g="bb" type="button">Bout à bout</button>
+      <button class="btn" data-g="t1" type="button">En T, un cordon</button>
+      <button class="btn" data-g="t2" type="button">En T, deux cordons simultanés</button>
+    </div>
+    <div class="ctrl"><label for="m4a">Tôle ou semelle <b>d<sub>1</sub></b></label><input type="range" id="m4a" min="6" max="60" step="1" value="25"><output id="m4ao"></output></div>
+    <div class="ctrl"><label for="m4b">Seconde tôle ou âme <b>d<sub>3</sub></b></label><input type="range" id="m4b" min="6" max="60" step="1" value="25"><output id="m4bo"></output></div>
+    <div class="ctrl"><label for="m4q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m4q" min="0.5" max="3" step="0.1" value="1.5"><output id="m4qo"></output></div>
+    <svg id="m4svg" role="img" aria-label="Coupe de l'assemblage avec les chemins de la chaleur, et épaisseur combinée"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Deux tôles de 25 mm bout à bout : <span class="m">d<sub>c</sub> = 25 + 25 = 50 mm</span>. Une semelle de 50 mm et une âme de 20 mm en T, un cordon : <span class="m">d<sub>c</sub> = 50 + 50 + 20 = 120 mm</span> ; les deux cordons d'angle déposés ensemble partagent la chaleur : <span class="m">d<sub>c</sub> = ½ × 120 = 60 mm</span>. À épaisseur égale, la soudure d'angle demande donc plus de préchauffage que le bout à bout. La manipulation retrouve la tendance par le facteur de forme du t<sub>8/5</sub> (cours 1) : à 1,5 kJ/mm sur tôles de 25 mm, <span class="m">t<sub>8/5</sub> ≈ 7,1 s</span> entre les passes d'un bout à bout (F = 0,9), mais <span class="m">≈ 5,3 s</span> pour un cordon d'angle en T (F = 0,67).</p>
+
+  <p><b>Le déroulé</b> : 1) calculer le CE ; 2) fixer la classe d'hydrogène du procédé ; 3) calculer l'épaisseur combinée ; 4) calculer Q ; 5) choisir l'abaque du CE (ou celui juste au-dessus) et lire le préchauffage ; 6) chercher l'énergie qui l'évite, ou un procédé à moins d'hydrogène. La température entre passes minimale reprend souvent le préchauffage.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'épaisseur combinée n'est pas l'épaisseur de la tôle.</b> Une semelle de 50 mm en T, c'est 50 + 50 + l'âme. Et un épaississement juste au-delà des 75 mm peut imposer une valeur plus grande.</div>
+  <div class="weld"><b>🔥 Mesurer le préchauffage</b> (ISO 13916) : jusqu'à 50 mm d'épaisseur, sur la face côté soudeur, à 4 fois l'épaisseur du bord du chanfrein, sans dépasser 50 mm ; au-delà de 50 mm, la température doit régner sur au moins 75 mm autour du joint, mesurée si possible sur la face opposée au chauffage. La méthode A cite aussi des conditions plus sévères (au-delà de 50 mm, passes de fond en K, métal fondu très allié) et des allègements (préchauffage général, apport austénitique, accostage serré).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : l'électrode et la longueur de cordon, les allègements</summary>
+    <p><b>Électrode enrobée.</b> La méthode A traduit l'apport de chaleur en <b>longueur de cordon déposée par électrode</b>, selon son diamètre et son rendement : le soudeur contrôle Q avec un réglet, sans voltmètre.</p>
+    <p><b>Allègements</b> (C.2.10) : préchauffage de toute la pièce ; dispersion de chaleur limitée (joint à recouvrement très court) ; produits d'apport austénitiques ou base nickel, qui dissolvent l'hydrogène et rendent parfois le préchauffage inutile ; accostage des cordons d'angle à 0,5 mm au plus.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Méthode A : CE, classe d'hydrogène, épaisseur combinée, Q, puis abaque.</li>
+      <li>Épaisseur combinée : somme des tôles qui pompent la chaleur, sur 75 mm.</li>
+      <li>À épaisseur égale, un T demande plus de préchauffage qu'un bout à bout.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Préchauffer par la méthode B</h2><p>Le CET, contribution par contribution, et ce qui reste à faire</p></div>
+    <div class="c-img"><span class="ico">🧾</span><span><small>Image à retenir</small>L'addition : le préchauffage est une note de restaurant, une ligne par cause ; on lit la ligne la plus chère avant de payer</span></div>
+  </div>
+
+  <p>La méthode B fait du préchauffage une <span class="eps">addition</span> : une ligne pour l'acier, une pour l'épaisseur, une pour l'hydrogène, une pour l'énergie, qui se retranche. Lire chaque ligne dit où agir : changer de produit d'apport coûte parfois moins cher que chauffer cent degrés de plus.</p>
+
+  <div class="def"><b>📖 La méthode B</b> (EN 1011-2:2001, annexe C.3) vaut pour les aciers des groupes 1 à 4 de l'ISO/TR 15608, de limite d'élasticité jusqu'à 1 000 MPa, dans le domaine <b>CET 0,2 à 0,5 %</b>, <b>d 10 à 90 mm</b> (la tôle la plus épaisse, et non l'épaisseur combinée), <b>HD 1 à 20 ml/100 g</b>, <b>Q 0,5 à 4 kJ/mm</b>. Elle suppose des contraintes égales à la limite d'élasticité, et un CET du métal de base supérieur d'au moins 0,03 à celui du métal fondu ; sinon, on calcule sur le CET du métal fondu augmenté de 0,03.</div>
+
+  <div class="fx"><div class="row"><span><span class="eps">T<sub>p</sub></span> = (750·<span class="eps">CET</span> − 150) + (160·tanh(d/35) − 110) + (62·<span class="tau">HD</span><sup>0,35</sup> − 100) + (53·<span class="eps">CET</span> − 32)·(<span class="mat">Q</span> − 1)</span></div><div class="row"><span>soit <span class="eps">T<sub>p</sub></span> = 697·CET + 160·tanh(d/35) + 62·HD<sup>0,35</sup> + (53·CET − 32)·Q − 328</span></div><p class="cap">T<sub>p</sub> en °C, CET en %, d en mm, HD en ml/100 g, Q en kJ/mm (équations C.3 à C.8). Une hausse de 0,01 du CET coûte environ 7,5 °C ; l'épaisseur pèse surtout sous 60 mm, à peine au-delà.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : l'addition</p>
+    <p class="lab-sub">Choisis l'acier, puis règle épaisseur, hydrogène et énergie : chaque barre est une ligne de l'addition, la dernière le préchauffage.<span class="predict">🔮 Prédis d'abord : sur une S355 de 40 mm, lequel fait le plus baisser le préchauffage, H15 → H5 ou 1,5 → 2,5 kJ/mm ?</span></p>
+    <div class="btns" id="m5g">
+      <button class="btn on" data-g="s355" type="button">S355J2</button>
+      <button class="btn" data-g="s460" type="button">S460M</button>
+      <button class="btn" data-g="s690" type="button">S690Q</button>
+      <button class="btn" data-g="crmo" type="button">42CrMo4</button>
+    </div>
+    <div class="btns" id="m5pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Épaissir</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m5d">Tôle la plus épaisse <b>d</b></label><input type="range" id="m5d" min="10" max="90" step="5" value="40"><output id="m5do"></output></div>
+    <div class="ctrl"><label for="m5h">Hydrogène <span class="tau">HD</span></label><input type="range" id="m5h" min="1" max="20" step="1" value="5"><output id="m5ho"></output></div>
+    <div class="ctrl"><label for="m5q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m5q" min="0.5" max="4" step="0.1" value="1.5"><output id="m5qo"></output></div>
+    <svg id="m5svg" role="img" aria-label="Contributions de l'acier, de l'épaisseur, de l'hydrogène et de l'énergie au préchauffage"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> S355J2, CET = 0,32, tôle de 40 mm, fil plein (HD = 5), Q = 1,5 kJ/mm : acier <span class="m">750 × 0,32 − 150 = 90 °C</span> ; épaisseur <span class="m">160 × tanh(40/35) − 110 ≈ 20 °C</span> ; hydrogène <span class="m">62 × 5<sup>0,35</sup> − 100 ≈ 9 °C</span> ; énergie <span class="m">(53 × 0,32 − 32) × 0,5 ≈ −8 °C</span>. Total <b>≈ 112 °C</b>. Avec des électrodes à 15 ml/100 g, 163 °C ; à 2,5 kJ/mm avec le fil plein, 97 °C.</p>
+
+  <p><b>Ce qui reste à faire.</b> Pointages et cordons d'angle monopasses d'au moins 50 mm ; au-delà de 25 mm, pointages et passes de fond en deux couches d'un métal fondu doux ; pas de refroidissement entre les passes avant d'avoir rempli un tiers de l'épaisseur, sinon post-chauffage. En multipasse, une température entre passes suffisante peut tenir lieu de préchauffage.</p>
+
+  <p><b>Les essais de fissuration à froid</b> (ISO 17642) qualifient aciers, produits d'apport et modes opératoires. Éprouvettes autobridées : <b>CTS</b> (sévérité thermique contrôlée), chanfrein en Y dit <b>Tekken</b>, chanfrein en U dit Lehigh. Éprouvette chargée de l'extérieur : l'<b>implant</b>, une petite tige entaillée soudée dans une tôle puis mise en traction, qui donne une contrainte critique.</p>
+
+  <div class="warn"><b>⚠️ Piège : hors du domaine, la formule ne dit plus rien.</b> Un 42CrMo4 (C ≈ 0,42 %, CET ≈ 0,57) en sort : il relève de préchauffages plus élevés, de produits bas hydrogène et d'un traitement après soudage.</div>
+  <div class="mnemo"><b>🧠 « A comme abaque, B comme bilan ».</b> A lit des abaques avec l'épaisseur combinée ; B additionne des contributions avec la tôle la plus épaisse.</div>
+  <div class="weld"><b>🔥 Dans le mode opératoire :</b> préchauffage et température minimale entre passes écrits, méthode de mesure (ISO 13916), produits d'apport et leur étuvage, Q minimal, post-chauffage s'il est prévu, délai avant contrôle final.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les limites de la méthode B, le métal fondu qui fissure</summary>
+    <p><b>Les limites.</b> La relation suppose un niveau de contraintes donné : un bridage exceptionnel, une triaxialité forte ou un métal fondu très résistant demandent plus. Elle ne tient pas compte d'une température entre passes basse imposée par l'acier (aciers trempés et revenus), qu'il faut aussi respecter.</p>
+    <p><b>Quand le métal fondu commande.</b> Pour les aciers à très bas carbone, le métal fondu, plus allié pour tenir la résistance, est parfois plus trempant que la tôle : la règle des 0,03 du CET fait alors calculer le préchauffage sur lui. Les fissures sont transversales au cordon, et l'hydrogène très bas devient le levier principal.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>T<sub>p</sub> = acier + épaisseur + hydrogène + énergie (EN 1011-2, méthode B).</li>
+      <li>Domaine : CET 0,2-0,5, d 10-90 mm, HD 1-20, Q 0,5-4 kJ/mm.</li>
+      <li>Essais : CTS, Tekken et Lehigh autobridés ; implant chargé (ISO 17642).</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : comparer deux aciers par leurs carbones équivalents, puis régler le soudage d'une poutre épaisse</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (teneurs en %, épaisseurs en mm, hydrogène en ml/100 g, énergies en kJ/mm, températures en °C). Le premier exercice se vérifie dans les manipulations 3 et 5 ; le second se rejoue dans les manipulations 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : deux aciers, deux carbones équivalents <span class="lvtag">★ application · chapitres 3 et 5</span></h4>
+    <p>On compare deux tôles de 30 mm : une S355J2 (C 0,18 ; Si 0,30 ; Mn 1,40) et une S460M (C 0,08 ; Si 0,35 ; Mn 1,55 ; Cr 0,15 ; Mo 0,05 ; V 0,06 ; Nb 0,03 ; Ni 0,25 ; Cu 0,15). Soudage au fil plein (HD = 5 ml/100 g), Q = 1,2 kJ/mm.</p>
+    <p class="q"><b>a)</b> Calcule le CEV et le CET de chaque acier.</p>
+    <p class="q"><b>b)</b> Calcule le préchauffage de chacun par la méthode B de l'EN 1011-2.</p>
+    <p class="q"><b>c)</b> Lequel des deux carbones équivalents trompe, et pourquoi ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> S355 : <span class="m">CEV = 0,18 + 1,40/6 ≈ 0,41</span> ; <span class="m">CET = 0,18 + 1,40/10 = 0,32</span>. S460M : <span class="m">CEV = 0,08 + 1,55/6 + (0,15 + 0,05 + 0,06)/5 + (0,25 + 0,15)/15</span>, soit <span class="m">0,08 + 0,258 + 0,052 + 0,027 ≈ 0,42</span> ; <span class="m">CET = 0,08 + (1,55 + 0,05)/10 + (0,15 + 0,15)/20 + 0,25/40</span> <span class="m">≈ 0,26</span>.</p>
+      <p><b>b)</b> Termes communs : épaisseur <span class="m">160 × tanh(30/35) − 110 ≈ +1 °C</span>, hydrogène <span class="m">62 × 5<sup>0,35</sup> − 100 ≈ +9 °C</span>. S355 : acier <span class="m">750 × 0,32 − 150 = 90 °C</span>, énergie <span class="m">(53 × 0,32 − 32) × 0,2 ≈ −3 °C</span>, total <b>≈ 97 °C</b>. S460M : acier <span class="m">750 × 0,261 − 150 ≈ 46 °C</span>, énergie <span class="m">(53 × 0,261 − 32) × 0,2 ≈ −4 °C</span>, total <b>≈ 52 °C</b>.</p>
+      <p><b>c)</b> Le CEV : il classe les deux aciers à égalité (0,41 et 0,42), alors que la S460M, à 0,08 % C, forme une martensite bien moins dure (manipulation 3 : environ 285 HV contre 330 HV à 5,3 s). Le CET, le Pcm et le CEN pèsent moins le manganèse et le micro-alliage à bas carbone : ils la classent mieux, et la méthode B demande environ 45 °C de moins.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : la poutre épaisse <span class="lvtag">★★ synthèse · chapitres 1 à 5</span></h4>
+    <p>Une poutre reconstituée en S355J2 (CET = 0,32) a une semelle de 50 mm et une âme de 20 mm. Les deux soudures d'angle en T sont déposées l'une après l'autre, en fil fourré rutile (HD ≈ 10 ml/100 g), à Q = 1,2 kJ/mm.</p>
+    <p class="q"><b>a)</b> Quelle épaisseur combinée pour la méthode A ? Et si les deux cordons étaient déposés ensemble ? Vérifie dans la manipulation 4.</p>
+    <p class="q"><b>b)</b> Quel préchauffage donne la méthode B ? Quelle est la plus grosse ligne de l'addition ?</p>
+    <p class="q"><b>c)</b> Que gagne-t-on en passant à un fil fourré basique H5 ? puis en montant l'énergie à 2,0 kJ/mm ? Rejoue-le dans la manipulation 5.</p>
+    <p class="q"><b>d)</b> Quelles précautions écrire dans le mode opératoire, au-delà du préchauffage ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> En T, un cordon à la fois : <span class="m">d<sub>c</sub> = 50 + 50 + 20 = 120 mm</span>. Deux cordons simultanés : <span class="m">½ × 120 = 60 mm</span>. La méthode B, elle, prend la tôle la plus épaisse : <span class="m">d = 50 mm</span>.</p>
+      <p><b>b)</b> Acier <span class="m">90 °C</span> ; épaisseur <span class="m">160 × tanh(50/35) − 110 ≈ +33 °C</span> ; hydrogène <span class="m">62 × 10<sup>0,35</sup> − 100 ≈ +39 °C</span> ; énergie <span class="m">(53 × 0,32 − 32) × 0,2 ≈ −3 °C</span>. Total <b>≈ 158 °C</b>. La plus grosse ligne est l'acier, mais la plus facile à réduire est l'hydrogène.</p>
+      <p><b>c)</b> En H5, le terme hydrogène tombe à <span class="m">≈ +9 °C</span> : <b>≈ 129 °C</b>, soit 30 °C de moins. À 2,0 kJ/mm, le terme énergie passe à <span class="m">(53 × 0,32 − 32) × 1,0 ≈ −15 °C</span> : <b>≈ 116 °C</b>. On retiendra environ 130 °C de préchauffage et de température minimale entre passes avec le fil basique, à moins de qualifier l'énergie plus forte.</p>
+      <p><b>d)</b> Fil basique étuvé et stocké selon la notice, chanfreins secs et propres ; préchauffage mesuré selon l'ISO 13916 (semelle de 50 mm : A = 4 × t, plafonné à 50 mm, soit à 50 mm du joint) ; pointages d'au moins 50 mm, en deux couches au-delà de 25 mm ; pas de refroidissement avant d'avoir rempli un tiers, sinon post-chauffage (2 h vers 250 °C) ; délai de 16 à 48 h avant le contrôle final, selon le code.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 3</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 2</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🔺</span><span><small>Image à retenir</small>Le triangle : hydrogène, structure dure et contraintes ; il faut les trois pour fissurer, il suffit d'en casser un côté pour l'empêcher</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🔺</div><h4>Le triangle</h4><div class="f"><span class="tau">H</span> + <span class="gam">structure dure</span> + <span class="frc">contraintes</span></div><p>Près de l'ambiante, différée : sous cordon, raccordement, racine ; métal fondu en travers pour les HLE.</p></div>
+    <div><div class="ic">🪤</div><h4>Le piège</h4><div class="f">MF transformé → H chassé → ZAT γ → martensite</div><p>L'hydrogène fuit le côté transformé le premier et se piège dans celui qui trempe le dernier.</p></div>
+    <div><div class="ic">💧</div><h4>La goutte d'eau</h4><div class="f">A &gt; 15 · B 10-15 · C 5-10 · D 3-5 · E ≤ 3</div><p>HD en ml/100 g (ISO 3690). Rutile, cellulosique : A ; basique, fourré, flux : B à D ; fil plein : D.</p></div>
+    <div><div class="ic">🔥</div><h4>Tarir et dégazer</h4><div class="f"><span class="eps">T<sub>pHD</sub></span> = 62·HD<sup>0,35</sup> − 100</div><p>H15 → H5 : ≈ −50 °C. Étuvage, propreté. Post-chauffage 200 à 300 °C, 2 h au moins.</p></div>
+    <div><div class="ic">⚖️</div><h4>La balance</h4><div class="f">CEV = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15</div><p>CET = C + (Mn+Mo)/10 + (Cr+Cu)/20 + Ni/40. Pcm, CEN pour les bas carbones.</p></div>
+    <div><div class="ic">💎</div><h4>Combien et laquelle</h4><div class="f">HV<sub>M</sub> ≈ 884·C + 294</div><p>350 HV (H élevé), 400 HV (bas H) ; 380 HV10 groupes 1-2, 450 groupe 3 (EN ISO 15614-1).</p></div>
+    <div><div class="ic">🧲</div><h4>Les radiateurs</h4><div class="f">d<sub>c</sub> = d<sub>1</sub> + d<sub>2</sub> (+ d<sub>3</sub>) ; ½ si deux cordons</div><p>Méthode A : CE 0,30-0,70, classe d'hydrogène, d<sub>c</sub> sur 75 mm, Q, puis abaque.</p></div>
+    <div><div class="ic">🧾</div><h4>L'addition</h4><div class="f">T<sub>p</sub> = 697·CET + 160·tanh(d/35) + 62·HD<sup>0,35</sup> + (53·CET − 32)·Q − 328</div><p>Méthode B : CET 0,2-0,5 ; d 10-90 mm (la plus épaisse) ; HD 1-20 ; Q 0,5-4.</p></div>
+    <div><div class="ic">🧪</div><h4>Mesurer, éprouver</h4><div class="f">ISO 13916 : A = 4t ≤ 50 mm</div><p>Essais ISO 17642 : CTS, Tekken (Y), Lehigh (U), implant. Contrôle final après 16 à 48 h.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">⏳ Fun fact : une mesure qui prend des jours</span>Pour mesurer l'hydrogène d'un produit d'apport par la méthode au mercure de l'ISO 3690, on garde le petit coupon soudé à 25 °C sous une colonne de mercure, et l'on attend… jusqu'à ce que le volume de gaz recueilli cesse d'augmenter, plusieurs jours de suite. Cette lenteur à l'ambiante, c'est exactement celle qui laisse l'hydrogène gagner les zones dures d'un vrai joint, et qui rend la fissure <a href="#c1">différée</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Bas hydrogène</dt><dd>Produit d'apport qui dépose au plus 5 ml d'hydrogène diffusible pour 100 g de métal (symbole H5), s'il est étuvé et utilisé selon la notice.</dd>
+    <dt>CEV, CE</dt><dd>Carbone équivalent de l'IIW : C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15 ; entrée de la méthode A de l'EN 1011-2.</dd>
+    <dt>CET</dt><dd>Carbone équivalent de la méthode B de l'EN 1011-2 : C + (Mn + Mo)/10 + (Cr + Cu)/20 + Ni/40.</dd>
+    <dt>CEN, Pcm</dt><dd>Carbones équivalents de Yurioka et d'Ito-Bessyo, adaptés aux aciers à bas carbone (CEN ISO/TR 17844).</dd>
+    <dt>Classe d'hydrogène</dt><dd>Lettre A à E de l'EN 1011-2 selon l'hydrogène diffusible : au-delà de 15, de 10 à 15, de 5 à 10, de 3 à 5, 3 ml/100 g ou moins.</dd>
+    <dt>CTS, Tekken, Lehigh</dt><dd>Essais de fissuration à froid sur éprouvettes autobridées : sévérité thermique contrôlée, chanfrein en Y, chanfrein en U (ISO 17642-2).</dd>
+    <dt>Épaisseur combinée</dt><dd>Somme des épaisseurs des tôles qui se rejoignent au joint, moyennées sur 75 mm ; entrée de la méthode A.</dd>
+    <dt>Étuvage</dt><dd>Séchage des électrodes ou des flux à la température et pendant la durée fixées par le fabricant, avant un maintien en étuve ou en carquois chauffant.</dd>
+    <dt>Fissuration à froid</dt><dd>Fissuration par l'hydrogène d'une structure dure sous contraintes, près de l'ambiante, souvent différée ; sous cordon, au raccordement, à la racine ou en travers du métal fondu.</dd>
+    <dt>HD</dt><dd>Hydrogène diffusible, en ml pour 100 g de métal déposé, mesuré selon l'ISO 3690.</dd>
+    <dt>H5, H10, H15</dt><dd>Symboles facultatifs des produits d'apport : au plus 5, 10 ou 15 ml/100 g d'hydrogène diffusible.</dd>
+    <dt>Implant</dt><dd>Essai de fissuration à froid : une tige entaillée, soudée dans une tôle, est mise en traction pour trouver la contrainte critique (ISO 17642-3).</dd>
+    <dt>M<sub>s</sub></dt><dd>Température de début de la transformation martensitique au refroidissement.</dd>
+    <dt>Post-chauffage</dt><dd>Maintien du joint, juste après soudage, vers 200 à 300 °C pendant au moins 2 h, pour chasser l'hydrogène.</dd>
+    <dt>T<sub>p</sub>, T<sub>i</sub></dt><dd>Température de préchauffage ; température minimale entre passes, souvent égale.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais citer les trois conditions de la fissuration à froid, et dire où et quand elle apparaît.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais expliquer pourquoi l'hydrogène se retrouve piégé dans la ZAT sous le cordon, et quand c'est le métal fondu qui fissure.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais citer les sources d'hydrogène et les moyens de les tarir (étuvage, propreté, procédé).</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais relier une teneur en hydrogène diffusible à sa classe A à E (EN 1011-2) et à son symbole H5, H10, H15.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais calculer CEV, CET, Pcm et CEN, et dire lequel convient à un acier à bas carbone.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais prévoir la dureté de la zone à gros grains selon le carbone, le carbone équivalent et le t<sub>8/5</sub>, et la comparer à 350 et 400 HV.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais dérouler la méthode A de l'EN 1011-2 : CE, classe d'hydrogène, épaisseur combinée, apport de chaleur.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais calculer l'épaisseur combinée d'un assemblage bout à bout ou en T.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais calculer un préchauffage par la méthode B, contribution par contribution, et vérifier son domaine de validité.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais choisir un post-chauffage, mesurer un préchauffage (ISO 13916) et citer les essais de fissuration à froid.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 3 : fissuration à chaud, au réchauffage et arrachement lamellaire.</b> La fissure à froid attend que le joint refroidisse ; les autres naissent pendant la solidification, pendant un traitement thermique ou dans l'épaisseur de la tôle. On les situera sur une carte, puis on apprendra à les diagnostiquer.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 2 sur 4 de la série « Soudabilité des aciers » (sujet 2.6 du planning, « Fissuration », avec un complément du sujet 2.5). Vocabulaire aligné sur l'EN 1011-2, le CEN ISO/TR 17844, l'ISO 3690, l'ISO 2560, l'ISO 13916, l'ISO 17642, l'EN ISO 15614-1 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Soudabilité 2 — fonctions pures, partagées par labs.js et les vérifications */
+/* ---------- t8/5 (EN 1011-2:2001, annexe D, équations D.2 et D.4) ---------- */
+function t85(Q,d,T0,F){F=F||1;const a=1/(500-T0),b=1/(800-T0);
+  const t3=(6700-5*T0)*Q*(a-b)*F, t2=(4300-4.3*T0)*1e5*(Q*Q/(d*d))*(a*a-b*b)*F;
+  const dt=Math.sqrt((4300-4.3*T0)*1e5*Q*(a+b)/(6700-5*T0));
+  return t2>t3?{t:t2,dim:"2D",dt:dt}:{t:t3,dim:"3D",dt:dt};}
+/* ---------- Carbones équivalents (teneurs en % massique) ---------- */
+const z=(o,k)=>o[k]||0;
+function CEV(c){return z(c,"C")+z(c,"Mn")/6+(z(c,"Cr")+z(c,"Mo")+z(c,"V"))/5+(z(c,"Ni")+z(c,"Cu"))/15;}         /* IIW ; CE de l'EN 1011-2 méthode A */
+function CET(c){return z(c,"C")+(z(c,"Mn")+z(c,"Mo"))/10+(z(c,"Cr")+z(c,"Cu"))/20+z(c,"Ni")/40;}                  /* EN 1011-2 méthode B */
+function PCM(c){return z(c,"C")+z(c,"Si")/30+(z(c,"Mn")+z(c,"Cu")+z(c,"Cr"))/20+z(c,"Ni")/60+z(c,"Mo")/15+z(c,"V")/10+5*z(c,"B");} /* Ito-Bessyo */
+function CEN(c){const f=0.75+0.25*Math.tanh(20*(z(c,"C")-0.12));                                                  /* Yurioka, CEN ISO/TR 17844 */
+  return z(c,"C")+f*(z(c,"Si")/24+z(c,"Mn")/6+z(c,"Cu")/15+z(c,"Ni")/20+(z(c,"Cr")+z(c,"Mo")+z(c,"Nb")+z(c,"V"))/5+5*z(c,"B"));}
+/* domaine de la méthode B (C.3.2.1 et C.3.3) */
+function horsDomaineB(c,d,HD,Q){const m=[];const e=CET(c);
+  if(z(c,"C")<0.05||z(c,"C")>0.32)m.push("C hors 0,05-0,32 %");if(e<0.2||e>0.5)m.push("CET hors 0,2-0,5 %");
+  if(d<10||d>90)m.push("d hors 10-90 mm");if(HD<1||HD>20)m.push("HD hors 1-20");if(Q<0.5||Q>4)m.push("Q hors 0,5-4 kJ/mm");return m;}
+/* contributions de la méthode B (C.3 à C.6), somme = C.8 */
+function preB(cet,d,HD,Q){const tc=750*cet-150,td=160*Math.tanh(d/35)-110,th=62*Math.pow(HD,0.35)-100,tq=(53*cet-32)*Q-53*cet+32;
+  return {tc:tc,td:td,th:th,tq:tq,tp:tc+td+th+tq};}
+/* ---------- Hydrogène ---------- */
+function classeH(HD){return HD>15?"A":HD>10?"B":HD>5?"C":HD>3?"D":"E";}   /* EN 1011-2, tableau C.2 */
+function symboleH(HD){return HD<=5?"H5":HD<=10?"H10":HD<=15?"H15":"—";}    /* ISO 2560, tableau 7 */
+/* ---------- Dureté de la zone à gros grains (modèle simplifié, celui d'Aciers de construction, cours 1) ---------- */
+function hvMax(C,ce,t){const HM=884*C+294,H0=100+220*ce,tM=Math.pow(10,3.76*ce-0.805),f=1/(1+Math.pow(t/tM,2));return HM*f+H0*(1-f);}
+/* ---------- Épaisseur combinée (EN 1011-2, figure C.1) ---------- */
+function epCombinee(type,d1,d3){return type==="bb"?d1+d3:type==="t1"?2*d1+d3:(2*d1+d3)/2;}
+/* aciers des manipulations 3 et 5 (compositions d'exemple, % massique) */
+const ACIERS={s355:{n:"S355J2",c:{C:0.18,Si:0.30,Mn:1.40},q:380},
+  s460:{n:"S460M",c:{C:0.08,Si:0.35,Mn:1.55,Cr:0.15,Mo:0.05,V:0.06,Nb:0.03,Ni:0.25,Cu:0.15},q:380},
+  s690:{n:"S690Q",c:{C:0.16,Si:0.30,Mn:1.20,Cr:0.30,Mo:0.25,Ni:0.30,V:0.05,B:0.002},q:450},
+  crmo:{n:"42CrMo4",c:{C:0.42,Si:0.25,Mn:0.75,Cr:1.05,Mo:0.22},q:null}};
+const sub=s=>s.replace(/t8\/5/g,"t<sub>8/5</sub>").replace(/Ac([13])/g,"Ac<sub>$1</sub>");
+
+/* =========================================================
+   M1 : l'hydrogène pris au piège (séquence des transformations, schéma qualitatif)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sH=$("#m1h"),ro=$("#m1r"),msg=$("#m1msg");
+  let cas="a",tau=0;
+  const CAS={a:{tMF:600,tZ:380,mfM:false},b:{tMF:400,tZ:650,mfM:true}};
+  const T=t=>20+1480*Math.pow(1-t,2.5);
+  function draw(){
+    const W=svgW(svg),n=W<560,HD=+sH.value,c=CAS[cas],Tn=T(tau);clear(svg);
+    $("#m1ho").textContent=nf(HD,0)+NB+"ml/100"+NB+"g";
+    const xt=W-(n?54:70),x0=8,x1=xt-14,ys=n?62:70,H=n?120:140,cx=(x0+x1)/2,rx=Math.min((x1-x0)*0.22,n?70:110),ry=n?44:52,hz=n?16:20;
+    /* phases */
+    const mfT=Tn<c.tMF,zT=Tn<c.tZ;
+    const phMF=mfT?(c.mfM?"martensite":"ferrite"):"austénite",phZ=zT?(c.mfM?"ferrite et bainite":"martensite"):"austénite";
+    const col=p=>p==="austénite"?mixc("var(--sig)",28):p==="martensite"?mixc("var(--tau)",50):mixc("var(--gam)",30);
+    el("rect",{x:x0,y:ys,width:x1-x0,height:H,fill:mixc("var(--ink)",7),stroke:"var(--line)"},svg);
+    const ell=(a,b,up)=>{const P=[];for(let j=0;j<=40;j++){const t=Math.PI*j/40;P.push([cx-a*Math.cos(t),ys+(up?-1:1)*b*Math.sin(t)]);}return P;};
+    el("polygon",{points:pts(ell(rx+hz,ry+hz,false)),fill:col(phZ),stroke:"var(--line)"},svg);
+    el("polygon",{points:pts(ell(rx,ry,false)),fill:col(phMF),stroke:"var(--ink)","stroke-width":1.2},svg);
+    el("polygon",{points:pts(ell(rx,ry*0.55,true)),fill:col(phMF),stroke:"var(--ink)","stroke-width":1.2},svg);
+    el("line",{x1:x0,y1:ys,x2:x1,y2:ys,stroke:"var(--ink)","stroke-width":1.2},svg);
+    {const t=tx(svg,cx,ys-ry*0.2,"MF",{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="12px";}
+    {const t=tx(svg,cx+rx+hz*0.5,ys+ry*0.55+4,"ZAT",{"text-anchor":"start","font-weight":"700"});t.style.fontSize="11px";halo(t,svg);}
+    /* hydrogène : migration selon la fenêtre où un côté est déjà transformé et l'autre encore austénitique */
+    const hi=Math.max(c.tMF,c.tZ),lo=Math.min(c.tMF,c.tZ)+40,m=clamp((hi-Tn)/(hi-lo),0,1),N=Math.round(HD*2.5),r=rng(11);
+    for(let i=0;i<N;i++){const a=Math.PI*(0.12+0.76*r()),u=Math.sqrt(r())*0.85,a2=Math.PI*(0.1+0.8*r()),rr=r();
+      const p0=[cx-rx*u*Math.cos(a),ys+ry*u*Math.sin(a)*0.9-ry*0.25*r()];
+      const p1=cas==="a"?[cx-(rx+hz*(0.2+0.6*rr))*Math.cos(a2),ys+(ry+hz*(0.2+0.6*rr))*Math.sin(a2)]:[cx-rx*0.45*u*Math.cos(a),ys+ry*0.45*u*Math.sin(a)];
+      el("circle",{cx:p0[0]+(p1[0]-p0[0])*m,cy:p0[1]+(p1[1]-p0[1])*m,r:n?2.4:3,fill:"var(--tau)"},svg);}
+    /* fissure, des heures plus tard */
+    const fiss=tau>=0.85&&HD>=6;
+    if(fiss){let d="";if(cas==="a"){for(let j=0;j<=10;j++){const t=Math.PI*(0.62-0.24*j/10),e=(j%2?1:-1)*2;d+=(j?"L":"M")+(cx-(rx+hz*0.45)*Math.cos(t)).toFixed(1)+" "+(ys+(ry+hz*0.45)*Math.sin(t)+e).toFixed(1)+" ";}}
+      else{for(let j=0;j<=8;j++){d+=(j?"L":"M")+(cx+(j%2?4:-4)).toFixed(1)+" "+(ys-ry*0.4+ry*1.1*j/8).toFixed(1)+" ";}}
+      el("path",{d:d,fill:"none",stroke:"var(--sig)","stroke-width":2.6},svg);}
+    /* thermomètre */
+    const ty0=ys-30,ty1=ys+H-6,TY=v=>ty1-(ty1-ty0)*(v-20)/1480;
+    el("rect",{x:xt,y:ty0,width:12,height:ty1-ty0,rx:6,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+    el("rect",{x:xt,y:TY(Tn),width:12,height:ty1-TY(Tn),rx:6,fill:mixc("var(--sig)",60)},svg);
+    [[c.tMF,"MF"],[c.tZ,"ZAT"]].forEach(q=>{el("line",{x1:xt-4,y1:TY(q[0]),x2:xt+16,y2:TY(q[0]),stroke:"var(--ink)"},svg);const t=tx(svg,xt+18,TY(q[0])+4,q[1],{class:"lbl"});t.style.fontSize="10px";});
+    {const t=tx(svg,xt+6,ty1+16,nf(Tn,0)+" °C",{class:"lbl","text-anchor":"middle","font-weight":"700",fill:"var(--sig)"});t.style.fontSize="11px";}
+    const yl=legend(svg,x0,ys+H+10,[[col("austénite"),"austénite"],[col("ferrite"),"ferrite, bainite"],[col("martensite"),"martensite"],["var(--tau)","hydrogène","o"]],x1);
+    setVB(svg,W,Math.max(yl,ty1+20)+6);
+    const ouH=m<0.05?"dans le métal fondu":m<0.95?(cas==="a"?"passe dans la ZAT":"se concentre dans le MF"):(cas==="a"?"piégé dans la ZAT":"piégé dans le MF");
+    ro.innerHTML=nbsp("<span>T ≈ "+nf(Tn,0)+" °C</span><span>MF : "+phMF+"</span><span>ZAT : "+phZ+"</span><span>H : "+ouH+"</span>");
+    let st;
+    if(Tn>Math.max(c.tMF,c.tZ))st="Tout est encore austénitique : l'hydrogène reste dissous dans le métal fondu, où l'arc l'a apporté.";
+    else if(cas==="a"&&!zT)st="Le métal fondu, moins carboné, s'est transformé en ferrite : l'hydrogène, peu soluble dans la ferrite, en est chassé vers la ZAT encore austénitique, où il s'accumule.";
+    else if(cas==="b"&&!mfT)st="Ici la ZAT, à carbone très bas, s'est transformée la première : l'hydrogène reste dans le métal fondu, plus allié, encore austénitique.";
+    else if(tau<0.85)st=(cas==="a"?"La ZAT se transforme en martensite vers Ms : l'hydrogène y reste prisonnier, sursaturé.":"Le métal fondu se transforme enfin en martensite dure : l'hydrogène y reste prisonnier.")+" Le joint refroidit vers l'ambiante…";
+    else st=fiss?(cas==="a"?"Quelques heures plus tard : fissure sous cordon, dans la ZAT, parallèle à la ligne de fusion.":"Quelques heures plus tard : fissure dans le métal fondu, transversale au cordon."):"Avec si peu d'hydrogène (H5), le seuil n'est pas atteint ici : pas de fissure, si la ZAT n'est pas trop dure ni trop bridée.";
+    msg.innerHTML=fr(st).replace(/Ms/g,"M<sub>s</sub>")+"<br><b>À retenir :</b> l'hydrogène fuit le côté transformé le premier et se piège dans celui qui trempe le dernier.";
+  }
+  player("m1pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:9000,steps:20});
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{cas=b.dataset.g;tau=0;setOn("#m1g",b);draw();}));
+  sH.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le budget hydrogène (classes de l'EN 1011-2, terme T_pHD de la méthode B)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sH=$("#m2h"),ro=$("#m2r"),msg=$("#m2msg");
+  const TH=h=>62*Math.pow(h,0.35)-100;
+  function draw(){
+    const W=svgW(svg),n=W<560,HD=+sH.value;clear(svg);
+    $("#m2ho").textContent=nf(HD,1)+NB+"ml/100"+NB+"g";
+    const x0=n?30:44,x1=W-12,LX=h=>x0+(x1-x0)*Math.log10(h)/Math.log10(50),by=24,bh=n?26:30;
+    {const t=tx(svg,x0,by-8,"classes d'hydrogène (EN 1011-2), HD en ml/100 g, échelle log",{class:"lbl"});fitSize(t,x1-x0,8);}
+    [[1,3,"E",8],[3,5,"D",16],[5,10,"C",26],[10,15,"B",38],[15,50,"A",55]].forEach(q=>{el("rect",{x:LX(q[0]),y:by,width:LX(q[1])-LX(q[0]),height:bh,fill:mixc("var(--tau)",q[3]),stroke:"var(--card)"},svg);
+      const t=tx(svg,(LX(q[0])+LX(q[1]))/2,by+bh/2+5,q[2],{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="13px";});
+    [1,3,5,10,15,20,50].forEach(v=>{const t=tx(svg,LX(v),by+bh+14,nf(v,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="10.5px";});
+    const xm=LX(HD);el("polygon",{points:pts([[xm,by-2],[xm-6,by-11],[xm+6,by-11]]),fill:"var(--tau)"},svg);el("line",{x1:xm,y1:by,x2:xm,y2:by+bh,stroke:"var(--ink)","stroke-width":2.5},svg);
+    [[5,"H5"],[10,"H10"],[15,"H15"]].forEach(q=>{const t=tx(svg,LX(q[0]),by+bh+28,q[1],{class:"lbl","text-anchor":"middle",fill:"var(--tau)"});t.style.fontSize="10px";});
+    /* courbe T_pHD */
+    const ya=by+bh+58,yb=ya+(n?120:140),xa=x0+(n?14:20);
+    const A=axes(svg,xa,x1,ya,yb,0,45,-40,140,"HD (ml/100 g)","TpHD (°C)",5,20);
+    let d1="",d2="";for(let h=1;h<=45.001;h+=0.25){const p=A.X(h).toFixed(1)+" "+A.Y(clamp(TH(h),-40,140)).toFixed(1)+" ";if(h<=20)d1+=(d1?"L":"M")+p;else d2+=(d2?"L":"M")+p;}
+    d2="M"+A.X(20).toFixed(1)+" "+A.Y(TH(20)).toFixed(1)+" L"+d2.slice(1);
+    el("path",{d:d1,fill:"none",stroke:"var(--eps)","stroke-width":2.6},svg);el("path",{d:d2,fill:"none",stroke:"var(--eps)","stroke-width":1.6,"stroke-dasharray":"5 4"},svg);
+    el("line",{x1:xa,y1:A.Y(0),x2:x1,y2:A.Y(0),stroke:"var(--muted)","stroke-width":0.8},svg);
+    {const t=tx(svg,A.X(21),A.Y(TH(21))+18,"hors domaine de la formule",{class:"lbl"});fitText(t,xa,x1);t.style.fontSize="10.5px";}
+    el("circle",{cx:A.X(HD),cy:A.Y(clamp(TH(HD),-40,140)),r:6,fill:"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);
+    setVB(svg,W,yb+38);
+    const cl=classeH(HD),sy=symboleH(HD),th=TH(HD);
+    ro.innerHTML=nbsp("<span>HD = "+nf(HD,1)+" ml/100 g</span><span>classe <b class='tau'>"+cl+"</b></span><span>symbole "+sy+"</span><span>T<sub>pHD</sub> ≈ <b class='eps'>"+(th>=0?"+":"−")+nf(Math.abs(th),0)+" °C</b></span>");
+    let st="Classe "+cl+(sy!=="—"?" ("+sy+")":" (aucun symbole H)")+" : le terme hydrogène vaut "+(th>=0?"+":"−")+nf(Math.abs(th),0)+" °C dans la méthode B";
+    st+=HD>20?", mais la formule n'est valable que jusqu'à 20 ml/100 g : au-delà, électrodes cellulosiques ou rutiles, réservées aux aciers peu trempants.":HD<=5?". Bas hydrogène : le levier le moins cher contre la fissuration à froid.":". Chaque millilitre compte plus aux faibles teneurs qu'aux fortes.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> classes A à E au-delà de 15, puis 10, 5 et 3 ml/100 g ; de H15 à H5, environ 50 °C de préchauffage en moins.";
+  }
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{sH.value=b.dataset.g;setOn("#m2g",b);draw();}));
+  sH.addEventListener("input",()=>{setOn("#m2g",null);draw();});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : la dureté sous le cordon (modèle simplifié, seuils CEN ISO/TR 17844 et EN ISO 15614-1)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sQ=$("#m3q"),sD=$("#m3d"),sT=$("#m3t"),ro=$("#m3r"),msg=$("#m3msg");
+  let k="s355";
+  function draw(){
+    const W=svgW(svg),n=W<560,g=ACIERS[k],c=g.c,Q=+sQ.value,d=+sD.value,T0=+sT.value,r=t85(Q,d,T0,1),ce=CEV(c),hv=hvMax(c.C,ce,r.t);clear(svg);
+    $("#m3qo").textContent=nf(Q,1)+NB+"kJ/mm";$("#m3do").textContent=nf(d,0)+NB+"mm";$("#m3to").textContent=nf(T0,0)+NB+"°C";
+    const x0=n?40:48,x1=W-12,y0=24,y1=y0+(n?200:230),X=t=>x0+(x1-x0)*Math.log10(t)/2,Y=h=>y1-(y1-y0)*(h-150)/550;
+    [1,2,5,10,20,50,100].forEach(v=>{el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,nf(v,0),{class:"lbl","text-anchor":"middle"});});
+    for(let h=200;h<=700;h+=100){el("line",{x1:x0,y1:Y(h),x2:x1,y2:Y(h),class:"gridbg"},svg);tx(svg,x0-5,Y(h)+4,nf(h,0),{class:"lbl","text-anchor":"end"});}
+    el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+    tx(svg,x0+4,y0-10,"HV zone à gros grains",{class:"lbl"});tx(svg,x1,y1+32,"t8/5 (s, échelle log)",{class:"lbl","text-anchor":"end"});
+    const lines=[[350,"var(--tau)","","350 HV : hydrogène élevé"],[400,"var(--tau)","5 4","400 HV : bas hydrogène"]];if(g.q)lines.push([g.q,"var(--ink)","2 3",g.q+" HV10 : qualification"]);
+    lines.forEach((q,i)=>{el("line",{x1:x0,y1:Y(q[0]),x2:x1,y2:Y(q[0]),stroke:q[1],"stroke-width":1.6,"stroke-dasharray":q[2]},svg);
+      const t=tx(svg,x1-4,Y(q[0])+(q[0]===380?13:-5),q[3],{class:"lbl","text-anchor":"end",fill:q[1]});t.style.fontSize="10.5px";halo(t,svg);});
+    Object.keys(ACIERS).forEach(kk=>{const a=ACIERS[kk],cv=CEV(a.c);let p="";for(let lt=0;lt<=2.0001;lt+=0.02){const t=Math.pow(10,lt);p+=(p?"L":"M")+X(t).toFixed(1)+" "+Y(clamp(hvMax(a.c.C,cv,t),150,700)).toFixed(1)+" ";}
+      el("path",{d:p,fill:"none",stroke:kk===k?"var(--eps)":mixc("var(--eps)",30),"stroke-width":kk===k?3:1.2},svg);
+      if(kk!==k){const t=tx(svg,X(1.1),Y(clamp(hvMax(a.c.C,cv,1.1),150,690))-4,a.n,{class:"lbl"});t.style.fontSize="10px";}});
+    const xt=X(clamp(r.t,1,100));el("line",{x1:xt,y1:y0,x2:xt,y2:y1,stroke:"var(--eps)","stroke-dasharray":"3 3"},svg);
+    el("circle",{cx:xt,cy:Y(clamp(hv,150,700)),r:7,fill:"var(--eps)",stroke:"var(--card)","stroke-width":2},svg);
+    {const t=tx(svg,xt+10,Y(clamp(hv,150,700))-10,nf(hv,0)+" HV",{class:"lbl","font-weight":"700",fill:"var(--eps)"});halo(t,svg);fitText(t,x0,x1,10);}
+    setVB(svg,W,y1+40);
+    ro.innerHTML=nbsp("<span>CEV "+nf(ce,2)+" · CET "+nf(CET(c),2)+"</span><span>CEN "+nf(CEN(c),2)+" · Pcm "+nf(PCM(c),2)+"</span><span>t<sub>8/5</sub> ≈ "+nf(r.t,1)+" s</span><span>HV ≈ <b class='eps'>"+nf(hv,0)+"</b></span>");
+    let st=g.n+" : à t8/5 ≈ "+nf(r.t,1)+" s, la zone à gros grains monte vers "+nf(hv,0)+" HV. ";
+    st+=hv<350?"Sous 350 HV : pas de fissure à froid à craindre de la ZAT, même avec un produit riche en hydrogène.":hv<400?"Entre 350 et 400 HV : acceptable avec un produit bas hydrogène.":"Au-delà de 400 HV : préchauffer, monter l'énergie, bas hydrogène"+(k==="crmo"?", et traitement après soudage : sa martensite à 0,42 % C reste dure quoi qu'on fasse.":".");
+    msg.innerHTML=fr(sub(st))+"<br><b>À retenir :</b> le carbone fixe la dureté de la martensite, le CE et le t<sub>8/5</sub> sa quantité.";
+  }
+  player("m3pl",{get:()=>(+sT.value-20)/230,set:v=>{sT.value=Math.round((20+230*v)/10)*10;draw();},dur:7000,steps:23});
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.g;setOn("#m3g",b);draw();}));
+  [sQ,sD,sT].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : les radiateurs (épaisseur combinée, EN 1011-2 figure C.1 ; facteur de forme du t8/5)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sA=$("#m4a"),sB=$("#m4b"),sQ=$("#m4q"),ro=$("#m4r"),msg=$("#m4msg");
+  let typ="bb";
+  function draw(){
+    const W=svgW(svg),n=W<560,d1=+sA.value,d3=+sB.value,Q=+sQ.value,dc=epCombinee(typ,d1,d3);clear(svg);
+    $("#m4ao").textContent=nf(d1,0)+NB+"mm";$("#m4bo").textContent=nf(d3,0)+NB+"mm";$("#m4qo").textContent=nf(Q,1)+NB+"kJ/mm";
+    const x0=8,x1=W-8,s=Math.min((x1-x0)/180,n?2.0:2.6),cx=(x0+x1)/2,y0=30,L=75*s;
+    const mat=mixc("var(--ink)",12),hot=mixc("var(--weld)",60);let yb;
+    if(typ==="bb"){const yt=y0+70*s*0.25,ya=yt+Math.max(d1,d3)*s;yb=ya+30;
+      el("rect",{x:cx-L-20*s,y:yt+(Math.max(d1,d3)-d1)*s,width:L+20*s-2*s,height:d1*s,fill:mat,stroke:"var(--ink)"},svg);
+      el("rect",{x:cx+2*s,y:yt+(Math.max(d1,d3)-d3)*s,width:L+20*s-2*s,height:d3*s,fill:mat,stroke:"var(--ink)"},svg);
+      el("polygon",{points:pts([[cx-8*s,yt+(Math.max(d1,d3)-d1)*s],[cx+8*s,yt+(Math.max(d1,d3)-d3)*s],[cx+2*s,ya],[cx-2*s,ya]]),fill:hot,stroke:"var(--weld)"},svg);
+      arrow(svg,cx-10*s,yt+Math.max(d1,d3)*s*0.5,cx-L*0.75,yt+Math.max(d1,d3)*s*0.5,"var(--frc)",1.5+d1/12,9);
+      arrow(svg,cx+10*s,yt+Math.max(d1,d3)*s*0.5,cx+L*0.75,yt+Math.max(d1,d3)*s*0.5,"var(--frc)",1.5+d3/12,9);
+      {const t=tx(svg,cx-L*0.5,yt-6,"d1 = "+nf(d1,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";}
+      {const t=tx(svg,cx+L*0.5,yt-6,"d2 = "+nf(d3,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";}}
+    else{const yw=y0,hw=Math.min(70,L/s)*s,yf=yw+hw;yb=yf+d1*s+30;
+      el("rect",{x:cx-L-20*s,y:yf,width:2*(L+20*s),height:d1*s,fill:mat,stroke:"var(--ink)"},svg);
+      el("rect",{x:cx-d3*s/2,y:yw,width:d3*s,height:hw,fill:mat,stroke:"var(--ink)"},svg);
+      const leg=Math.max(6,Math.min(12,0.5*d3))*s,fil=x=>el("polygon",{points:pts([[x,yf],[x+(x<cx?-leg:leg),yf],[x,yf-leg]]),fill:hot,stroke:"var(--weld)"},svg);
+      fil(cx-d3*s/2);if(typ==="t2")fil(cx+d3*s/2);
+      const xs=cx-d3*s/2-leg*0.4;
+      arrow(svg,xs-4,yf+d1*s*0.5,cx-L*0.8,yf+d1*s*0.5,"var(--frc)",1.5+d1/12,9);
+      arrow(svg,xs+leg*0.4+6,yf+d1*s*0.5,cx+L*0.8,yf+d1*s*0.5,"var(--frc)",1.5+d1/12,9);
+      arrow(svg,cx,yf-4,cx,yw+12,"var(--frc)",1.5+d3/12,9);
+      {const t=tx(svg,cx-L*0.55,yf+d1*s+15,"d1 = "+nf(d1,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";}
+      {const t=tx(svg,cx+L*0.55,yf+d1*s+15,"d2 = "+nf(d1,0),{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";}
+      {const t=tx(svg,cx+d3*s/2+6,yw+14,"d3 = "+nf(d3,0),{class:"lbl"});t.style.fontSize="11px";}
+      }
+    /* cote des 75 mm */
+    const yc=yb-12;el("line",{x1:cx,y1:yc,x2:cx+L,y2:yc,stroke:"var(--muted)"},svg);[cx,cx+L].forEach(x=>el("line",{x1:x,y1:yc-4,x2:x,y2:yc+4,stroke:"var(--muted)"},svg));
+    {const t=tx(svg,cx+L/2,yc+14,"75 mm : zone où l'on moyenne les épaisseurs",{class:"lbl","text-anchor":"middle"});t.style.fontSize="10.5px";fitText(t,x0,x1);}
+    setVB(svg,W,yb+10);
+    const F=typ==="bb"?0.9:0.67,dd=typ==="bb"?(d1+d3)/2:d1,r=t85(Q,dd,20,F),chem=typ==="bb"?2:3;
+    ro.innerHTML=nbsp("<span>d<sub>c</sub> = <b class='eps'>"+nf(dc,0)+" mm</b></span><span>chemins de chaleur : "+chem+"</span>"+(typ==="t2"?"<span>deux cordons : d<sub>c</sub> divisée par 2</span>":"<span>t<sub>8/5</sub> ≈ "+nf(r.t,1)+" s (F = "+nf(F,2)+")</span>"));
+    let st=typ==="bb"?"Bout à bout : deux tôles pompent la chaleur, d_c = "+nf(d1,0)+" + "+nf(d3,0)+" = "+nf(dc,0)+" mm.":typ==="t1"?"En T, un cordon : la semelle de chaque côté et l'âme, trois chemins ; d_c = "+nf(d1,0)+" + "+nf(d1,0)+" + "+nf(d3,0)+" = "+nf(dc,0)+" mm. Le cordon d'angle refroidit plus vite qu'une passe de bout à bout (F = 0,67).":"Deux cordons d'angle déposés ensemble se réchauffent l'un l'autre : la méthode A divise l'épaisseur combinée par deux, d_c = "+nf(dc,0)+" mm.";
+    msg.innerHTML=fr(st).replace(/d_c/g,"d<sub>c</sub>")+"<br><b>À retenir :</b> l'épaisseur combinée compte les tôles qui pompent la chaleur ; plus elle est grande, plus il faut préchauffer.";
+  }
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{typ=b.dataset.g;setOn("#m4g",b);draw();}));
+  [sA,sB,sQ].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : l'addition (EN 1011-2, méthode B, contributions C.3 à C.6)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sD=$("#m5d"),sH=$("#m5h"),sQ=$("#m5q"),ro=$("#m5r"),msg=$("#m5msg");
+  let k="s355";
+  function draw(){
+    const W=svgW(svg),n=W<560,g=ACIERS[k],cet=CET(g.c),d=+sD.value,HD=+sH.value,Q=+sQ.value,b=preB(cet,d,HD,Q),hors=horsDomaineB(g.c,d,HD,Q);clear(svg);
+    $("#m5do").textContent=nf(d,0)+NB+"mm";$("#m5ho").textContent=nf(HD,0)+NB+"ml/100"+NB+"g";$("#m5qo").textContent=nf(Q,1)+NB+"kJ/mm";
+    const items=[["acier (CET "+nf(cet,2)+")",b.tc,"var(--eps)"],["épaisseur",b.td,"var(--ink)"],["hydrogène",b.th,"var(--tau)"],["énergie",b.tq,"var(--mat)"]];
+    let cum=0;const steps=items.map(it=>{const a=cum;cum+=it[1];return [a,cum];});
+    const lo=Math.min(-80,...steps.map(s=>Math.min(s[0],s[1])))*1.1,hi=Math.max(160,...steps.map(s=>Math.max(s[0],s[1])),b.tp)*1.15;
+    const x0=n?40:48,x1=W-10,y0=30,y1=y0+(n?200:230),Y=v=>y1-(y1-y0)*(v-lo)/(hi-lo),nb=5,bw=(x1-x0)/nb*0.62,BX=i=>x0+(x1-x0)*(i+0.5)/nb;
+    const st0=niceStep(hi-lo,6);for(let v=Math.ceil(lo/st0)*st0;v<=hi;v+=st0){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,nf(v,0),{class:"lbl","text-anchor":"end"});}
+    el("line",{x1:x0,y1:Y(0),x2:x1,y2:Y(0),stroke:"var(--ink)","stroke-width":1},svg);
+    el("line",{x1:x0,y1:Y(20),x2:x1,y2:Y(20),stroke:"var(--muted)","stroke-dasharray":"4 4"},svg);
+    {const t=tx(svg,x0+4,Y(20)-4,"ambiante",{class:"lbl"});t.style.fontSize="10px";halo(t,svg);}
+    tx(svg,x0+4,y0-10,"contributions au préchauffage (°C)",{class:"lbl"});
+    items.forEach((it,i)=>{const a=steps[i][0],z=steps[i][1],yt=Y(Math.max(a,z)),h=Math.abs(Y(a)-Y(z));
+      el("rect",{x:BX(i)-bw/2,y:yt,width:bw,height:Math.max(1,h),fill:mixc(it[2],it[2]==="var(--ink)"?30:55),stroke:it[2]},svg);
+      if(i<items.length)el("line",{x1:BX(i)+bw/2,y1:Y(z),x2:BX(i+1)-bw/2,y2:Y(z),stroke:"var(--muted)","stroke-dasharray":"2 2"},svg);
+      const v=tx(svg,BX(i),Math.min(Y(a),Y(z))-5,(it[1]>=0?"+":"−")+nf(Math.abs(it[1]),0),{class:"lbl","text-anchor":"middle","font-weight":"700"});v.style.fontSize="11px";halo(v,svg);
+      const l=tx(svg,BX(i),y1+16,it[0],{class:"lbl","text-anchor":"middle"});l.style.fontSize="10.5px";fitSize(l,(x1-x0)/nb-4,7.5);});
+    const tp=b.tp,yt=Y(Math.max(0,tp)),h=Math.abs(Y(0)-Y(tp));
+    el("rect",{x:BX(4)-bw/2,y:yt,width:bw,height:Math.max(1,h),fill:hors.length?mixc("var(--sig)",20):mixc("var(--sig)",60),stroke:"var(--sig)","stroke-width":2,"stroke-dasharray":hors.length?"4 3":null},svg);
+    {const v=tx(svg,BX(4),Math.min(Y(0),Y(tp))-5,nf(tp,0)+" °C",{class:"lbl","text-anchor":"middle","font-weight":"700",fill:"var(--sig)"});v.style.fontSize="12px";halo(v,svg);}
+    {const l=tx(svg,BX(4),y1+16,"Tp",{class:"lbl","text-anchor":"middle","font-weight":"700"});l.style.fontSize="11px";}
+    setVB(svg,W,y1+26);
+    ro.innerHTML=nbsp("<span>T<sub>p</sub> ≈ <b class='sig'>"+nf(tp,0)+" °C</b></span><span>CET "+nf(cet,2)+"</span><span>"+(hors.length?"hors domaine":"dans le domaine")+"</span>");
+    let st;
+    if(hors.length)st=g.n+" : "+hors.join(", ")+". La formule n'est plus valable : préchauffage plus élevé, bas hydrogène et souvent traitement après soudage, selon le mode opératoire qualifié.";
+    else{const big=items.slice().sort((a,b)=>b[1]-a[1])[0];
+      st=g.n+", "+nf(d,0)+" mm, HD "+nf(HD,0)+", Q "+nf(Q,1)+" kJ/mm : T_p ≈ "+nf(tp,0)+" °C"+(tp<=20?", pas besoin de chauffer au-delà de l'ambiante (sous réserve de l'absence de condensation).":".")+" La plus grosse ligne : "+big[0].replace(/ \(.*\)/,"")+" ("+(big[1]>=0?"+":"−")+nf(Math.abs(big[1]),0)+" °C).";}
+    msg.innerHTML=fr(st).replace(/T_p/g,"T<sub>p</sub>")+"<br><b>À retenir :</b> T<sub>p</sub> = acier + épaisseur + hydrogène + énergie ; l'énergie se retranche.";
+  }
+  player("m5pl",{get:()=>(+sD.value-10)/80,set:v=>{sD.value=Math.round((10+80*v)/5)*5;draw();},dur:7000,steps:16});
+  $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.g;setOn("#m5g",b);draw();}));
+  [sD,sH,sQ].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Les trois conditions nécessaires de la fissuration à froid sont :",o:["soufre, phosphore, retrait","hydrogène, structure dure, contraintes","hydrogène, température élevée, dilution","martensite, ferrite delta, oxydes"],c:1,e:"Il faut les trois à la fois : <b>hydrogène</b>, <b>structure dure</b> (martensite) et <b>contraintes</b>, près de l'ambiante."},
+    {q:"Pourquoi faut-il souvent attendre 16 à 48 h avant le contrôle final d'une soudure sensible ?",o:["pour que la peinture sèche","parce que la fissuration à froid peut être différée","pour que les contraintes résiduelles disparaissent","parce que la martensite se forme lentement"],c:1,e:"L'hydrogène met du temps à rejoindre les zones dures et tendues : la fissure peut apparaître <b>des heures après</b> le soudage."},
+    {q:"Dans un acier C-Mn, l'hydrogène se retrouve piégé sous le cordon parce que :",o:["la ZAT se transforme la première et chasse l'hydrogène vers le métal fondu","l'hydrogène est attiré par le soufre de la tôle","la tôle est plus froide que le métal fondu","le métal fondu, transformé le premier en ferrite, le chasse vers la ZAT encore austénitique"],c:3,e:"L'hydrogène est bien plus soluble dans l'austénite : il passe du métal fondu ferritique dans la ZAT austénitique, qui le piège en devenant martensite."},
+    {q:"Un produit d'apport donne 7 ml d'hydrogène diffusible pour 100 g de métal déposé. Sa classe selon l'EN 1011-2 est :",o:["A","B","C","D"],c:2,e:"Classe <b>C</b> : de 5 à 10 ml/100 g. A au-delà de 15, B de 10 à 15, D de 3 à 5, E 3 ou moins."},
+    {q:"Le symbole H5 d'un produit d'apport signifie :",o:["au plus 5 ml d'hydrogène diffusible pour 100 g de métal déposé","5 % d'hydrogène dans l'enrobage","un étuvage de 5 h","une classe de dureté"],c:0,e:"<b>H5</b> : au plus 5 ml/100 g de métal déposé, mesuré selon l'ISO 3690."},
+    {q:"Passer d'un produit H15 à un produit H5 réduit le préchauffage de la méthode B d'environ :",o:["5 °C","20 °C","50 °C","150 °C"],c:2,e:"<span class='m'>62 × 15<sup>0,35</sup> − 100 ≈ 60 °C</span> contre <span class='m'>≈ 9 °C</span> : environ <b>51 °C</b> de moins."},
+    {q:"La CEV d'une S355J2 à 0,18 % C et 1,40 % Mn vaut environ :",o:["0,32","0,41","0,48","0,55"],c:1,e:"<span class='m'>CEV = 0,18 + 1,40/6 ≈ 0,41</span>. Son CET vaut 0,18 + 1,40/10 = 0,32."},
+    {q:"Pourquoi le CEV pénalise-t-il un acier thermomécanique à très bas carbone ?",o:["il ignore le manganèse","il ne s'applique qu'aux aciers inoxydables","il compte deux fois le carbone","il pèse le manganèse et le micro-alliage comme dans un acier plus carboné, alors que sa martensite, peu carbonée, reste peu dure"],c:3,e:"La dureté de la martensite dépend du <b>carbone</b> : à 0,08 % C, elle reste modérée. Le CET, le Pcm ou le CEN classent mieux ces aciers."},
+    {q:"Selon le CEN ISO/TR 17844, une ZAT ne fissure pas, même avec un produit riche en hydrogène, si sa dureté reste sous :",o:["250 HV","300 HV","350 HV","450 HV"],c:2,e:"<b>350 HV</b> ; avec un produit bas hydrogène, 400 HV peuvent être admis."},
+    {q:"Semelle de 50 mm et âme de 20 mm, un seul cordon d'angle en T. L'épaisseur combinée de la méthode A vaut :",o:["50 mm","70 mm","120 mm","140 mm"],c:2,e:"La semelle compte de chaque côté : <span class='m'>50 + 50 + 20 = 120 mm</span>."},
+    {q:"Dans la méthode B de l'EN 1011-2, quelle épaisseur entre dans le calcul ?",o:["la tôle la plus épaisse","l'épaisseur combinée","la tôle la plus mince","la gorge du cordon"],c:0,e:"La méthode B prend la <b>tôle la plus épaisse</b>, de 10 à 90 mm ; la méthode A, l'épaisseur combinée."},
+    {q:"Un post-chauffage contre la fissuration à froid consiste à :",o:["revenir le joint à 600 °C pendant 1 h","refroidir le joint à l'eau","chauffer la tôle avant le premier cordon","maintenir le joint vers 200 à 300 °C juste après soudage, au moins 2 h"],c:3,e:"Le <b>post-chauffage</b> chasse l'hydrogène avant que le joint ne refroidisse : 200 à 300 °C, 2 h au moins (EN 1011-2)."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 3":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="soudabilite-cours2-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 3 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="soudabilite-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Non-ferreux, cours 2 : souder l'aluminium sans défaut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Aluminium, cuivre et autres métaux non ferreux</p>
+        <h1>Souder l'aluminium sans défaut : collages, soufflures, fissures et ZAT molle</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>2 sur 3 : les quatre pièges de l'aluminium</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>propriétés, désignations EN 573 et états EN 515 de l'aluminium, procédés et préparation (Non-ferreux, cours 1) ; durcissement par écrouissage et par précipitation (Éléments d'alliage, cours 1) ; dilution et composition du métal fondu (Soudabilité, cours 1) ; mécanisme de la fissuration à chaud des aciers (Soudabilité, cours 3)</b></div>
+      <div><small>À la fin tu sais</small><b>expliquer et prévenir les collages et les inclusions d'oxyde ; expliquer l'origine des soufflures par l'hydrogène et juger une radiographie selon l'ISO 10042 ; prévoir la fissuration à chaud selon le silicium, le magnésium et la dilution ; décrire la ZAT d'un alliage écroui et d'un alliage trempant, et ce qu'un traitement après soudage peut en rattraper ; choisir et désigner un métal d'apport selon l'ISO 18273</b></div>
+    </div>
+  </div>
+  <p class="lede">Souder l'aluminium avec les réflexes de l'acier donne quatre défauts typiques : des collages au départ, des soufflures, des fissures à chaud et une ZAT qui a perdu sa résistance. Chacun a une cause physique simple : l'alumine et la chaleur qui fuit, l'hydrogène que le solide rejette, une composition à éviter, des précipités dissous. Ce cours les explique un par un, puis montre comment le métal d'apport en règle une bonne part. Les manipulations font démarrer un cordon, comptent des soufflures, déplacent un bain sur une carte de fissuration, tracent une ZAT et choisissent un fil.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur et les ennemis en rouge et violet, les réglages en vert, les effets en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">λ</span><span class="tau">Al₂O₃</span><span class="tau">H₂</span></div><p><span class="sig">rouge</span> : la chaleur et ce qui la chasse (températures, conductivité) ; <span class="tau">violet</span> : les ennemis (alumine, hydrogène, soufflures, collages, fissures)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">I</span><span class="mat">He</span><span class="mat">T<sub>0</sub></span><span class="mat">EN AW</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (alliage et état, procédé, intensité, gaz, préchauffage)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">P</span><span class="eps">R<sub>m</sub></span><span class="eps">HV</span><span class="gam">Mg₂Si</span></div><p><span class="eps">bleu</span> : ce qu'on obtient et mesure (puissance, pénétration, résistance, dureté) ; <span class="gam">bleu-vert</span> : la structure (solution solide, précipités, grains)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit et se déplace (l'arc, le fil, l'outil de friction, le flux de chaleur).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, épaisseurs, chanfreins).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 L'alumine et les collages</a>
+    <a href="#c2">2 Les soufflures</a>
+    <a href="#c3">3 La fissuration à chaud</a>
+    <a href="#c4">4 La ZAT adoucie</a>
+    <a href="#c5">5 Choisir le métal d'apport</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="eps">r</span> = <span class="frc">q</span> / (2π·<span class="sig">λ</span>·(T<sub>f</sub> − <span class="mat">T<sub>0</sub></span>))</div>Le rayon du bain que tient une puissance donnée : l'aluminium, très conducteur, en tient un petit (Non-ferreux, cours 1).</div>
+    <div><div class="f">H : écroui · T : <span class="gam">précipités</span></div>Un état H est durci par déformation à froid, un état T par précipitation après mise en solution et trempe (Non-ferreux, cours 1).</div>
+    <div><div class="f">MF = <span class="mat">D</span>·MB + (1 − <span class="mat">D</span>)·MA</div>Le métal fondu mélange métal de base et métal d'apport selon la dilution <span class="mat">D</span> (Soudabilité, cours 1).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.20 « Aluminium »</b>, dans le domaine « Autres matériaux que l'acier » du référentiel de l'IIW. Attendus de l'IWE : expliquer les difficultés de soudage des alliages d'aluminium (oxyde, porosité, fissuration à chaud, perte de résistance de la ZAT), choisir le métal d'apport et les précautions, et prévoir les propriétés du joint.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>ISO 18273</b> : fils et baguettes pleins pour le soudage de l'aluminium (édition 2016) ; <b>ISO 10042</b> : niveaux de qualité des soudures d'aluminium (édition 2018) ; <b>ISO 15614-2</b> : qualification des modes opératoires sur aluminium (édition 2025) ; <b>ISO 6520-1</b> : classification des défauts ; <b>EN 1011-4</b> : recommandations pour le soudage de l'aluminium. <b>MB</b>, <b>MA</b>, <b>MF</b> : métal de base, d'apport, fondu ; <b>ZAT</b> : zone affectée thermiquement ; <b>HV</b> : dureté Vickers ; <b>TIG</b>, <b>MIG</b> : soudage sous gaz inerte à électrode réfractaire, à fil fusible. Les manipulations sont des modèles pédagogiques ; la norme et le mode opératoire qualifié font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Les défauts de l'aluminium ne sont pas ceux de l'acier : pas de fissuration à froid, mais des collages, des soufflures, des fissures à chaud, et une ZAT qui perd jusqu'à 40 % de sa résistance. Les connaître, c'est écrire un mode opératoire qui passe la qualification du premier coup.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div><b>1 L'aluminium et ses procédés</b>Propriétés face à l'acier, désignations et états, arc, procédés, préparation.</div>
+    <div class="here"><b>2 Souder l'aluminium sans défaut</b>Alumine, soufflures, fissuration à chaud, ZAT adoucie, choix de l'apport.</div>
+    <div><b>3 Le cuivre et ses alliages</b>Cuivres, laitons, bronzes : chaleur, oxygène, zinc, et les procédés qui conviennent.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>L'alumine et les collages</b><p>Un voile qui ne fond pas et une tôle qui avale la chaleur.</p></li>
+    <li><span class="dot">2</span><b>Les soufflures</b><p>L'hydrogène que le métal rejette en se figeant.</p></li>
+    <li><span class="dot">3</span><b>La fissuration à chaud</b><p>Une crête de compositions à franchir, et l'apport qui la fait franchir.</p></li>
+    <li><span class="dot">4</span><b>La ZAT adoucie</b><p>L'arc gomme l'écrouissage et les précipités ; ce qu'un traitement rattrape.</p></li>
+    <li><span class="dot">5</span><b>Choisir le métal d'apport</b><p>Silicium ou magnésium : la désignation ISO 18273 et les règles de choix.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>L'alumine et les collages</h2><p>Un voile qui ne fond pas et une tôle qui avale la chaleur</p></div>
+    <div class="c-img"><span class="ico">🥶</span><span><small>Image à retenir</small>Le départ à froid : sur une tôle froide, le premier bain naît trop petit pour mordre les bords, et glisse sur un voile d'alumine qui ne fond pas</span></div>
+  </div>
+
+  <p>Deux ennemis empêchent le bain de mordre l'aluminium. Le premier est un <span class="tau">voile d'alumine</span> : il couvre toute surface, fond vers 2 050 °C et isole. Le second est la <span class="sig">chaleur qui fuit</span> : au premier centimètre d'un cordon, la tôle est encore froide et avale l'énergie de l'arc. Le bain naît petit, glisse sur les bords sans les fondre, et laisse un <span class="tau">collage</span>.</p>
+
+  <div class="def"><b>📖 Collage et inclusion d'oxyde</b> (ISO 6520-1). Le <b>collage</b>, ou manque de fusion (401), est une absence de liaison entre le métal fondu et le métal de base (4011, sur un bord) ou entre deux passes (4012). L'<b>inclusion d'oxyde</b> (303) est un film d'alumine piégé dans le métal fondu. Les deux ont la même cause : le bain n'a pas fondu, ou n'a pas débarrassé de son oxyde, la surface qu'il touchait.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">r</span> = <span class="frc">q</span> / (2π·<span class="sig">λ</span>·(T<sub>f</sub> − <span class="mat">T<sub>0</sub></span>))</span></div><p class="cap"><span class="eps">r</span> rayon du bain que tient la puissance <span class="frc">q</span> (W) apportée à la tôle ; <span class="sig">λ</span> conductivité thermique, 120 W/(m·K) pour un 5083 ; T<sub>f</sub> température de fusion, 650 °C environ ; <span class="mat">T<sub>0</sub></span> température de la tôle sous l'arc. Le bain grossit quand la tôle chauffe : c'est tout l'enjeu du départ.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : le départ à froid</p>
+    <p class="lab-sub">Un cordon MIG à 200 A sur un chanfrein de 10 mm en 5083 : il faut un bain de 8 mm de rayon pour mordre les deux bords. Lance l'arc, puis essaie le gaz, le talon et le préchauffage.<span class="predict">🔮 Prédis d'abord : sous argon pur, sur une tôle à 20 °C, le bain mord-il les bords dès le premier millimètre ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="Ar" type="button">Argon</button>
+      <button class="btn" data-g="ArHe" type="button">Argon-hélium 50 %</button>
+    </div>
+    <div class="btns" id="m1t">
+      <button class="btn on" data-g="non" type="button">Sans talon</button>
+      <button class="btn" data-g="oui" type="button">Talon d'amorçage</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Faire avancer l'arc</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1p">Préchauffage <span class="mat">T<sub>0</sub></span></label><input type="range" id="m1p" min="20" max="150" step="10" value="20"><output id="m1po"></output></div>
+    <svg id="m1svg" role="img" aria-label="Vue de dessus du cordon et rayon du bain le long du joint, avec la zone de collage au départ"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Sous argon, la puissance apportée vaut <span class="frc">q</span> = 0,8 × 200 A × 22 V ≈ 3 520 W. Sur la tôle à 20 °C : <span class="eps">r</span> = 3 520 / (2π × 120 × 630) ≈ 7,4 mm, moins que les 8 mm exigés. Il faut T<sub>0</sub> ≈ 66 °C pour atteindre 8 mm. La tôle s'échauffe devant l'arc à mesure qu'il avance : le modèle donne environ 25 mm de collage avant que le bain ne morde. Trois remèdes l'effacent : préchauffer à 80 °C (<span class="eps">r</span> ≈ 8,2 mm dès le bord), passer à l'argon-hélium, qui élève la tension et porte le bain à 9,3 mm, ou démarrer sur un <span class="mat">talon d'amorçage</span>, une chute fixée en bout de joint et découpée ensuite.</p>
+
+  <p>L'alumine aggrave tout. Mince juste après un décapage, elle s'épaissit avec le temps, la chaleur et l'humidité, et se charge d'eau. Le bain ne la fond pas : l'arc la casse, en alternatif par la demi-onde électrode positive (cours 1), ou le bain la soulève. Les morceaux qui restent deviennent des inclusions d'oxyde. Le risque grandit avec les fortes épaisseurs, les épaisseurs différentes, le multipasse et les oxydes épais. D'où les remèdes : procédé à forte densité d'énergie, paramètres et gaz adaptés, préparation qui laisse l'arc atteindre la racine, décapage juste avant soudage, préchauffage modéré, de l'ordre de 100 °C, limité pour les alliages trempants (chapitre 4).</p>
+
+  <div class="warn"><b>⚠️ Piège : décaper la veille.</b> L'alumine se reforme en quelques secondes, puis s'épaissit et s'hydrate pendant la nuit. Décaper juste avant de souder, et entre les passes : brosse inox réservée à l'aluminium, après dégraissage.</div>
+  <div class="weld"><b>🔥 Au contrôle</b>, l'ISO 10042:2018 interdit le collage au niveau B et tolère de courts collages aux niveaux C et D. Les inclusions d'oxyde y ont leurs propres limites.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi l'oxyde coule au lieu de flotter</summary>
+    <p>Sur un acier, le laitier est plus léger que le bain et remonte. L'alumine, elle, pèse environ 4 g/cm³, contre 2,4 g/cm³ pour l'aluminium liquide : ses débris ne remontent pas d'eux-mêmes et restent piégés si l'arc ne les disperse pas. C'est pourquoi le décapage mécanique ou chimique avant soudage compte autant que le décapage par l'arc.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Collage (401) : bain trop petit sur tôle froide, ou bord encore oxydé.</li>
+      <li>Remèdes : préchauffage modéré, hélium, talon d'amorçage, énergie concentrée.</li>
+      <li>Décaper juste avant de souder : l'alumine ne fond pas, ses débris coulent.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Les soufflures</h2><p>L'hydrogène que le métal rejette en se figeant</p></div>
+    <div class="c-img"><span class="ico">🍾</span><span><small>Image à retenir</small>La bouteille qu'on débouche : liquide, le bain garde l'hydrogène dissous ; en se figeant, il le relâche d'un coup, et ce qui ne sort pas à temps reste en bulles</span></div>
+  </div>
+
+  <p>Une soudure d'aluminium a presque toujours quelques soufflures, et leur coupable est toujours le même : l'<span class="tau">hydrogène</span>. Le bain liquide en dissout volontiers, puis le métal solide n'en garde presque rien. Au moment de se figer, le bain doit donc rejeter l'excès, comme une bouteille qu'on débouche. Les bulles qui atteignent la surface s'échappent ; celles que le <span class="gam">front de solidification</span> rattrape restent piégées.</p>
+
+  <div class="def"><b>📖 Soufflures et hydrogène.</b> Une <b>soufflure</b> (ISO 6520-1, 2011 sphéroïdale, 2012 uniformément réparties, 2013 en nid) est une cavité formée par un gaz piégé. À la fusion, l'aluminium liquide dissout environ 0,7 ml d'hydrogène pour 100 g ; le solide, environ 0,035 ml/100 g, soit à peu près <b>vingt fois moins</b>. L'hydrogène vient de l'humidité : air, gaz mal protégé, tuyaux poreux, alumine hydratée, et des graisses et lubrifiants sur les pièces ou le fil.</div>
+
+  <div class="fx"><div class="row big"><span>excès = <span class="tau">H<sub>bain</sub></span> − <span class="gam">H<sub>solide</sub></span> → bulles · <span class="eps">piégées</span> si le bain se fige avant leur sortie</span></div><p class="cap">La propreté fixe <span class="tau">H<sub>bain</sub></span> ; le temps pendant lequel le bain reste liquide, et la position, décident de la part qui s'échappe.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la bouteille débouchée</p>
+    <p class="lab-sub">Choisis la source d'hydrogène, la position et le temps pendant lequel le bain reste liquide : la radiographie et la jauge de l'ISO 10042 jugent le cordon (tôle de 10 mm).<span class="predict">🔮 Prédis d'abord : avec un fil oxydé, souder plus chaud, donc un bain plus durable, suffit-il à revenir au niveau B ?</span></p>
+    <div class="btns" id="m2g">
+      <button class="btn on" data-g="propre" type="button">Propre et sec</button>
+      <button class="btn" data-g="fil" type="button">Fil oxydé</button>
+      <button class="btn" data-g="gaz" type="button">Gaz humide</button>
+      <button class="btn" data-g="gras" type="button">Pièce grasse</button>
+    </div>
+    <div class="btns" id="m2o">
+      <button class="btn on" data-g="plat" type="button">À plat</button>
+      <button class="btn" data-g="plafond" type="button">Au plafond</button>
+    </div>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Allonger le bain liquide</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2t">Bain liquide pendant <span class="mat">t</span></label><input type="range" id="m2t" min="0.5" max="4" step="0.25" value="1.5"><output id="m2to"></output></div>
+    <svg id="m2svg" role="img" aria-label="Hydrogène dissous dans le bain et dans le solide, radiographie du cordon et niveau de qualité ISO 10042"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> L'ISO 10042:2018 juge les soufflures uniformément réparties (2012) par leur part de la surface projetée sur la radiographie. Pour une épaisseur de 3 à 12 mm, elle admet 2 % au niveau B, 4 % au niveau C et 10 % au niveau D. Dans le modèle, des pièces propres donnent environ 1 % : niveau B. Un fil oxydé en donne près de 4 % (niveau C, de justesse), un gaz humide 5 % (niveau D). Allonger le bain liquide aide, mais ne suffit pas : le fil oxydé reste au niveau C même à 4 s. La propreté vient d'abord.</p>
+
+  <p>Les remèdes suivent la bouteille. Moins d'hydrogène : pièces et fil propres et secs, alumine éliminée juste avant soudage, gaz bien protégé (débit suffisant, tuyaux étanches, arc court). Plus de temps pour sortir : forte énergie, mélange argon-hélium, préchauffage modéré de 80 à 100 °C au moins sur les premiers centimètres, où la tôle froide fige le bain trop vite. Pointages meulés avant de les recouvrir. Et une position qui laisse monter les bulles : on évite le plafond et la descendante.</p>
+
+  <div class="warn"><b>⚠️ Piège : chercher l'azote.</b> Sur l'acier, les soufflures viennent souvent de l'azote de l'air ou du CO. Sur l'aluminium, c'est l'hydrogène, presque toujours : on cherche l'humidité et la graisse.</div>
+  <div class="mnemo"><b>🧠 Moyen mnémotechnique : sec, propre, chaud, à plat.</b> Les quatre mots chassent l'hydrogène ou le laissent sortir.</div>
+  <div class="weld"><b>🔥 L'aluminium a droit à plus</b> que l'acier : pour une même radiographie de 10 mm, l'ISO 5817:2023 limite les soufflures d'un acier à 1,5 % en une passe au niveau C, là où l'ISO 10042:2018 en tolère 4 %.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les pièces moulées sous pression</summary>
+    <p>Une pièce moulée sous pression a emprisonné de l'air et des lubrifiants de moule. Refondue par l'arc, elle bulle : on la dit généralement non soudable par fusion, sauf qualité spéciale à faible teneur en gaz. Les pièces moulées en sable ou en coquille, plus saines, se soudent avec des apports Al-Si (chapitre 5).</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Soufflures de l'aluminium : l'hydrogène, vingt fois moins soluble dans le solide.</li>
+      <li>Propreté d'abord ; puis énergie, hélium, préchauffage du départ, position à plat.</li>
+      <li>ISO 10042, 3 à 12 mm : 2 % au niveau B, 4 % au niveau C.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>La fissuration à chaud</h2><p>Une crête de compositions à franchir, et l'apport qui la fait franchir</p></div>
+    <div class="c-img"><span class="ico">⛰️</span><span><small>Image à retenir</small>La crête à franchir : entre l'aluminium pur et l'alliage riche, une crête de compositions où le bain se déchire en se figeant ; le métal d'apport fait passer le bain de l'autre côté</span></div>
+  </div>
+
+  <p>Un bain d'aluminium se fige en laissant, entre ses grains, de minces <span class="gam">films liquides</span> plus riches en éléments d'alliage. Le métal se rétracte, la pièce le retient : si le liquide est trop peu abondant pour combler les vides, ils s'ouvrent. C'est la <span class="tau">fissuration à chaud</span>, le mécanisme vu sur les aciers (Soudabilité, cours 3), mais beaucoup plus fréquent ici. Tout dépend de la composition : l'aluminium presque pur se fige d'un coup, l'alliage riche garde assez de liquide pour cicatriser. Entre les deux se dresse une <span class="sig">crête</span> de sensibilité.</p>
+
+  <div class="def"><b>📖 Deux fissurations à chaud.</b> La <b>fissuration de solidification</b> naît dans le métal fondu, aux joints de grains de solidification et souvent dans l'axe du cordon, ou dans le cratère final. La <b>fissuration par liquation</b> naît dans la ZAT, au bord du cordon, où des phases des joints de grains ont fondu. Les alliages trempants (2xxx, 6xxx, 7xxx) y sont les plus sensibles, les non trempants (1xxx, 3xxx, 5xxx) beaucoup moins.</div>
+
+  <div class="fx"><div class="row big"><span>Si<sub>MF</sub> = <span class="mat">D</span>·Si<sub>MB</sub> + (1 − <span class="mat">D</span>)·Si<sub>MA</sub> · idem pour Mg</span></div><p class="cap">La dilution <span class="mat">D</span> est la part du métal de base dans le métal fondu. La sensibilité culmine vers 0,5 à 1 % de silicium, et vers 1 à 2 % de magnésium : une composition de métal de base 6xxx. Le métal d'apport sert à sortir le bain de cette crête.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : la carte de la crête</p>
+    <p class="lab-sub">Choisis le métal de base, le métal d'apport et la dilution : le point bleu, le métal fondu, glisse sur le segment qui joint les deux métaux.<span class="predict">🔮 Prédis d'abord : un 6082 soudé sans apport tombe-t-il dans la zone rouge ?</span></p>
+    <div class="btns" id="m3b">
+      <button class="btn on" data-g="6082" type="button">6082</button>
+      <button class="btn" data-g="6060" type="button">6060</button>
+      <button class="btn" data-g="5754" type="button">5754</button>
+      <button class="btn" data-g="5083" type="button">5083</button>
+    </div>
+    <div class="btns" id="m3a">
+      <button class="btn on" data-g="sans" type="button">Sans apport</button>
+      <button class="btn" data-g="4043" type="button">4043</button>
+      <button class="btn" data-g="4047" type="button">4047</button>
+      <button class="btn" data-g="5356" type="button">5356</button>
+      <button class="btn" data-g="5183" type="button">5183</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Ajouter du fil</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3d">Dilution <span class="mat">D</span></label><input type="range" id="m3d" min="20" max="95" step="5" value="50"><output id="m3do"></output></div>
+    <svg id="m3svg" role="img" aria-label="Carte de sensibilité à la fissuration à chaud selon le silicium et le magnésium du métal fondu"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Un 6082 contient environ 1,0 % de silicium et 0,9 % de magnésium. Soudé sans apport, son métal fondu reste sur la crête : risque fort. Avec un fil 4043 (5,2 % de silicium) et une dilution de 40 % : Si<sub>MF</sub> = 0,4 × 1,0 + 0,6 × 5,2 = 3,5 % et Mg<sub>MF</sub> = 0,4 × 0,9 + 0,6 × 0,05 ≈ 0,4 %. Le bain est passé de l'autre côté : risque faible. Avec un fil 5356 (5 % de magnésium), même résultat par l'autre versant, Mg<sub>MF</sub> ≈ 3,4 %. Mais si le fil manque, par exemple un bord-à-bord sans jeu en TIG avec 90 % de dilution, le bain retombe vers la crête. Un 5083, déjà riche en magnésium, se trouve de l'autre côté sans aide.</p>
+
+  <p>Les autres remèdes jouent sur le retrait et sur la durée du liquide : énergie et vitesse de soudage modérées, pour un bain petit à fin de solidification arrondie ; pas de préchauffage et une température entre passes limitée ; passes tirées ; une première passe de section suffisante ; un bridage limité. On évite de commencer à souder en extrémité de tôle, et on remplit le cratère en fin de cordon. Contre la liquation dans la ZAT, on choisit un apport qui se fige plus bas que le métal de base : il reste liquide pendant que la ZAT se resolidifie.</p>
+
+  <div class="warn"><b>⚠️ Piège : la fissure de cratère.</b> En coupant l'arc d'un coup, le cratère se fige en dernier avec un creux au centre : il fissure en étoile. On fait décroître le courant (fonction de remplissage de cratère du poste) ou l'on termine sur un talon.</div>
+  <div class="weld"><b>🔥 Jamais de 6xxx sans apport</b> à l'arc : le métal fondu aurait juste la composition de la crête. Les 2xxx et 7xxx au cuivre, eux, fissurent même avec apport : friction-malaxage (cours 1).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le modèle de la carte</summary>
+    <p>La manipulation calcule un indice x = Si/0,6 + Mg/1,2 et une sensibilité en cloche de maximum x = 1, raide du côté pur (l'aluminium pur se fige à température presque constante) et plus douce du côté riche (l'eutectique cicatrise). C'est un schéma qualitatif, calé sur les courbes de sensibilité classiques des alliages Al-Si et Al-Mg ; il ne remplace ni les essais ni les tableaux de choix des fabricants. Le titane et le zirconium des fils affinent le grain et réduisent aussi la sensibilité.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Crête de sensibilité vers 0,5–1 % Si et 1–2 % Mg : les 6xxx.</li>
+      <li>Un apport 4xxx ou 5xxx, assez abondant, fait franchir la crête.</li>
+      <li>Retrait limité, cratère rempli, pas de préchauffage, bridage réduit.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>La ZAT adoucie</h2><p>L'arc gomme l'écrouissage et les précipités ; ce qu'un traitement rattrape</p></div>
+    <div class="c-img"><span class="ico">🧽</span><span><small>Image à retenir</small>La gomme : de part et d'autre du cordon, l'arc efface sur quelques centimètres ce qui durcissait le métal, écrouissage ou précipités</span></div>
+  </div>
+
+  <p>Sur un acier, la ZAT durcit souvent. Sur l'aluminium, elle s'<span class="eps">adoucit</span> : le métal tenait sa résistance d'un écrouissage ou de fins précipités, et la chaleur les efface. L'arc passe comme une <span class="sig">gomme</span> sur une bande de quelques centimètres. Combien il efface dépend de l'état du métal ; la largeur de la bande dépend de l'énergie de soudage.</p>
+
+  <div class="def"><b>📖 Les zones de la ZAT</b>, selon la température de pic. <b>Alliage écroui</b> (5xxx H) : zone <b>restaurée</b> vers 200 à 300 °C, qui perd une partie de son écrouissage ; zone <b>recristallisée</b> au-delà de 300 °C environ, revenue à l'état O ; grossissement du grain contre le cordon. <b>Alliage trempant</b> (6xxx, 7xxx T) : zone de <b>sur-revenu</b> entre 250 et 450 °C environ, où les précipités grossissent et ne durcissent plus ; zone de <b>dissolution</b> au-delà, où ils se redissolvent, puis reprécipitent en partie à l'ambiante (mûrissement).</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">R<sub>m,w</sub></span> ≥ <span class="mat">T</span> × R<sub>m</sub> du métal de base</span></div><p class="cap">Exigence de l'ISO 15614-2:2025 sur l'essai de traction transversale. <span class="mat">T</span> = 1,0 pour les alliages non trempants (groupes 21 et 22), mais rapporté à la résistance minimale de l'état O, quel que soit l'état livré. Pour un 6xxx T6 (groupe 23.1) : <span class="mat">T</span> = 0,6 après mûrissement naturel, 0,7 après revenu artificiel.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : la gomme de l'arc</p>
+    <p class="lab-sub">Tôle de 6 mm soudée en une passe : choisis l'alliage, l'état après soudage et l'énergie, et lis le profil de dureté de part et d'autre du cordon.<span class="predict">🔮 Prédis d'abord : un mois après soudage, où est le point le plus mou d'un 6082-T6, contre le cordon ou plus loin ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn" data-g="5083-O" type="button">5083-O</button>
+      <button class="btn" data-g="5083-H32" type="button">5083-H32</button>
+      <button class="btn on" data-g="6082-T6" type="button">6082-T6</button>
+    </div>
+    <div class="btns" id="m4e">
+      <button class="btn" data-g="brut" type="button">Brut de soudage</button>
+      <button class="btn on" data-g="mur" type="button">Mûri un mois</button>
+      <button class="btn" data-g="revenu" type="button">Revenu seul</button>
+      <button class="btn" data-g="T6" type="button">Remise en solution et revenu</button>
+    </div>
+    <div class="btns" id="m4pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Monter l'énergie</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m4q">Énergie de soudage <span class="mat">Q</span></label><input type="range" id="m4q" min="0.15" max="0.6" step="0.05" value="0.4"><output id="m4qo"></output></div>
+    <svg id="m4svg" role="img" aria-label="Profil de dureté à travers le joint, avec les zones de la ZAT"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> À 0,4 kJ/mm, le 6082-T6 (environ 100 HV) mûri un mois descend à 60 HV dans la zone sur-revenue, à 12 mm de l'axe : le joint garde environ 60 % de la dureté du métal de base, l'ordre de grandeur du coefficient 0,6 de l'ISO 15614-2. La bande adoucie s'étend jusqu'à 25 mm de l'axe ; à 0,25 kJ/mm, jusqu'à 16 mm. Le 5083-H32 retombe à l'état O, 75 HV au lieu de 90, sur une bande semblable ; le 5083-O ne perd rien. C'est pourquoi l'Eurocode 9 (EN 1999-1-1) réduit la résistance de calcul dans une bande autour des cordons.</p>
+
+  <p>Que rattrape un traitement après soudage ? Rien pour un alliage écroui : le chauffer à fond le recuit tout entier. Pour un alliage trempant, trois niveaux. Le <b>mûrissement</b>, quelques jours à quelques semaines à l'ambiante, remonte la zone de dissolution ; les 7xxx sans cuivre en profitent beaucoup. Le <b>revenu</b> seul, quelques heures vers 160 à 190 °C (une cuisson de peinture y contribue), durcit la zone de dissolution, mais pas la zone sur-revenue : 68 HV au mieux dans le modèle. Seule la <b>remise en solution</b> vers 530 °C, suivie d'une trempe et d'un revenu, reconstruit le T6 partout, au prix d'un four et de déformations : réservée aux petites pièces.</p>
+
+  <div class="warn"><b>⚠️ Piège : préchauffer un 6xxx comme un acier.</b> Préchauffage et température entre passes élevés élargissent la bande sur-revenue. Sur les trempants, on les limite, et l'on soude avec une énergie juste suffisante.</div>
+  <div class="weld"><b>🔥 Au bureau d'études</b>, on place les cordons des profilés trempants là où la contrainte est faible, ou l'on choisit un état peu sensible (O, H111) pour les pièces soudées non trempantes.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la température de pic dans une tôle mince</summary>
+    <p>La manipulation calcule la température de pic à la distance Y de la ligne de fusion par la forme d'Adams, tirée de la solution de Rosenthal pour une tôle mince : 1/(T<sub>p</sub> − T<sub>0</sub>) = 4,13·ρc·e·Y/Q + 1/(T<sub>f</sub> − T<sub>0</sub>), avec ρc ≈ 2,4 J/(cm³·K) pour l'aluminium et e l'épaisseur. La distance à laquelle on atteint une température donnée est proportionnelle à Q/e : doubler l'énergie double la bande adoucie, doubler l'épaisseur la divise par deux. Les duretés de chaque zone sont des ordres de grandeur.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Écroui : la ZAT redevient recuite (état O) ; rien ne la rattrape.</li>
+      <li>T6 : minimum dans la zone sur-revenue, environ 60 % ; bande ∝ Q/e.</li>
+      <li>Revenu seul : demi-mesure ; remise en solution, trempe et revenu : tout.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Choisir le métal d'apport</h2><p>Silicium ou magnésium : la désignation ISO 18273 et les règles de choix</p></div>
+    <div class="c-img"><span class="ico">🔑</span><span><small>Image à retenir</small>Le trousseau à deux clés : le silicium (4xxx) ouvre la porte contre la fissuration, le magnésium (5xxx) celle de la résistance et de la teinte ; jamais les deux dans la même serrure</span></div>
+  </div>
+
+  <p>Le métal d'apport donne une section suffisante, permet de souder avec du jeu, et, sur l'aluminium surtout, <span class="mat">corrige la composition</span> du bain pour franchir la crête du chapitre 3 ; en MIG, il est aussi l'électrode. Presque tout se joue entre deux familles : les fils au <span class="mat">silicium</span>, 4xxx, et les fils au <span class="mat">magnésium</span>, 5xxx. Le choix dépend du métal de base, puis de ce qu'on attend du joint.</p>
+
+  <div class="def"><b>📖 La désignation ISO 18273:2016.</b> <b>ISO 18273 – S Al 4043 (AlSi5)</b> : <b>S</b> pour un produit plein, fil MIG ou baguette TIG ; <b>Al 4043</b>, la composition, avec les numéros des alliages corroyés ; entre parenthèses, facultatif, le symbole chimique. Fils courants : <b>4043</b> (AlSi5) et <b>4047</b> (AlSi12) ; <b>5356</b> (AlMg5Cr(A)), <b>5183</b> (AlMg4,5Mn0,7(A)), <b>5556</b> (AlMg5Mn1Ti(A)) ; <b>5554</b> (AlMg2,7Mn) ; <b>1450</b> (Al99,5Ti).</div>
+
+  <div class="fx"><div class="row big"><span>4xxx : <span class="eps">fissuration ↓</span>, fluidité ↑, teinte sombre · 5xxx : <span class="eps">résistance ↑</span>, ductilité ↑, teinte gardée</span></div><p class="cap">Le silicium abaisse la température de fin de solidification et donne un bain fluide qui cicatrise ; le magnésium durcit la solution solide. Deux interdits : un 4xxx sur un alliage à plus de 3 % de magnésium (Mg<sub>2</sub>Si fragile), un 5xxx à plus de 3 % de magnésium en service au-dessus de 65 °C.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le trousseau</p>
+    <p class="lab-sub">Choisis le métal de base, puis ce qui compte le plus pour le joint : les fils candidats sont notés de un à trois points, et le meilleur s'allume.<span class="predict">🔮 Prédis d'abord : pour des profilés en 6082 anodisés après soudage, 4043 ou 5356 ?</span></p>
+    <div class="btns" id="m5b">
+      <button class="btn" data-g="1050A" type="button">1050A</button>
+      <button class="btn" data-g="3003" type="button">3003</button>
+      <button class="btn" data-g="5754" type="button">5754</button>
+      <button class="btn" data-g="5083" type="button">5083</button>
+      <button class="btn on" data-g="6082" type="button">6082</button>
+      <button class="btn" data-g="7020" type="button">7020</button>
+      <button class="btn" data-g="42100" type="button">Moulé Al-Si7Mg</button>
+      <button class="btn" data-g="7075" type="button">2024, 7075</button>
+    </div>
+    <div class="btns" id="m5c">
+      <button class="btn on" data-g="0" type="button">Résistance</button>
+      <button class="btn" data-g="1" type="button">Anti-fissuration</button>
+      <button class="btn" data-g="2" type="button">Teinte anodisée</button>
+      <button class="btn" data-g="3" type="button">Service &gt; 65 °C</button>
+    </div>
+    <svg id="m5svg" role="img" aria-label="Fils d'apport candidats et leurs notes selon le critère choisi"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Métal de base</th><th>Apport courant</th><th>À éviter</th></tr></thead>
+    <tbody>
+      <tr><td>1050A, 3003</td><td>1450 (teinte, conductivité) ou 4043</td><td>—</td></tr>
+      <tr><td>5754</td><td>5356, 5183 ; 5554 au-dessus de 65 °C</td><td>apports Al-Si</td></tr>
+      <tr><td>5083</td><td>5183, 5556, 5356</td><td>4043, 4047 (Mg<sub>2</sub>Si)</td></tr>
+      <tr><td>6060, 6082</td><td>4043, 4047 (fissuration) ; 5356, 5183 (résistance, anodisation)</td><td>sans apport</td></tr>
+      <tr><td>7020</td><td>5183, 5356</td><td>4043 (joint trop faible)</td></tr>
+      <tr><td>Moulé Al-Si7Mg</td><td>4043, 4047</td><td>5356</td></tr>
+      <tr><td>2024, 7075</td><td>pas d'arc : friction-malaxage</td><td>tout soudage par fusion</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>Exploitation.</b> Un garde-corps en 6082 anodisé : le 4043 fissure moins, mais son cordon noircit à l'anodisation ; le 5356 garde la teinte et donne un cordon plus résistant, à condition d'apporter assez de fil (chapitre 3). Une citerne en 5083 : 5183, le plus résistant. Un échangeur en 5754 qui travaille à 90 °C : aucun fil à plus de 3 % de magnésium ; on choisit un métal de base de type 5454, soudé en 5554. Un carter moulé en Al-Si7Mg : 4043 ou 4047, jamais un 5xxx.</p>
+
+  <p>Reste l'aluminium avec un autre métal. Soudé par fusion à l'acier ou au cuivre, il forme des <span class="tau">composés intermétalliques</span> durs et fragiles. On passe donc par des procédés sans fusion : friction, diffusion, ou placage par explosion. Ce dernier fabrique des <span class="mat">inserts bimétalliques</span> acier-aluminium : on soude l'acier sur l'acier et l'aluminium sur l'aluminium, par exemple pour poser une superstructure de navire sur une coque en acier. Le brasage et le soudo-brasage complètent la palette.</p>
+
+  <div class="warn"><b>⚠️ Piège : le 4043 « passe-partout ».</b> Il soude presque tout, sauf les Al-Mg riches (5083, 5086) : le Mg<sub>2</sub>Si formé rend le métal fondu fragile. Sur un 5083, toujours un 5xxx.</div>
+  <div class="weld"><b>🔥 Le fil se garde</b> au sec, dans son emballage fermé, à température stable : une bobine oubliée dans un atelier humide se couvre d'alumine hydratée et donne des soufflures (chapitre 2).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi 65 °C</summary>
+    <p>Dans un alliage à plus de 3 % de magnésium, un maintien prolongé au-dessus de 65 °C environ fait précipiter une phase riche en magnésium aux joints de grains. Elle se corrode préférentiellement : corrosion intergranulaire et corrosion sous contrainte. D'où la famille 5454 et son apport 5554, à moins de 3 % de magnésium, pour les réservoirs et les échangeurs chauds.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>ISO 18273 – S Al 4043 (AlSi5) : S produit plein, puis la composition.</li>
+      <li>4xxx contre la fissuration ; 5xxx pour la résistance et la teinte.</li>
+      <li>Jamais de 4xxx sur 5083 ; au-dessus de 65 °C, 5554.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : juger un cordon de 6082 au contrôle, puis choisir l'apport et prévoir la ZAT de garde-corps anodisés</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction. Le premier exercice se vérifie dans les manipulations 1 à 3 ; le second se rejoue dans les manipulations 3, 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : un cordon de 6082 au contrôle <span class="lvtag">★ application · chapitres 1 à 3</span></h4>
+    <p>Une remorque en tôle EN AW-6082-T6 de 10 mm (1,0 % de silicium, 0,9 % de magnésium) est soudée en MIG avec un fil 4043 (5,2 % de silicium, 0,05 % de magnésium) ; la dilution vaut 40 %. Le cahier des charges exige le niveau B de l'ISO 10042. Le contrôle relève un collage sur les 20 premiers millimètres du cordon et, à la radiographie, 3 % de surface projetée de soufflures.</p>
+    <p class="q"><b>a)</b> Le collage est-il admis ? D'où vient-il, et quels remèdes proposes-tu ?</p>
+    <p class="q"><b>b)</b> Les soufflures sont-elles admises ? Quel niveau atteignent-elles, et que faut-il chercher ?</p>
+    <p class="q"><b>c)</b> Calcule le silicium et le magnésium du métal fondu. Le risque de fissuration à chaud est-il maîtrisé ? Et sans apport ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Non : le collage (401) est interdit au niveau B. Limité au départ, il vient d'un bain né trop petit sur une tôle épaisse et froide qui avale la chaleur, et peut-être d'une alumine mal éliminée. Remèdes : préchauffer la zone de départ vers 80 à 100 °C, passer à l'argon-hélium, démarrer sur un talon d'amorçage, décaper juste avant de souder.</p>
+      <p><b>b)</b> Non : pour 3 à 12 mm, l'ISO 10042:2018 admet 2 % au niveau B et 4 % au niveau C. Avec 3 %, le cordon atteint le niveau C, pas le B. On cherche l'hydrogène : fil oxydé ou stocké à l'humidité, gaz humide (tuyaux, raccords), pièces mal dégraissées ; on vérifie aussi la protection gazeuse et la position.</p>
+      <p><b>c)</b> Si<sub>MF</sub> = 0,4 × 1,0 + 0,6 × 5,2 = 3,52 % ; Mg<sub>MF</sub> = 0,4 × 0,9 + 0,6 × 0,05 = 0,39 %. Le métal fondu a franchi la crête du côté du silicium : risque faible. Sans apport, il garderait 1,0 % de silicium et 0,9 % de magnésium, en pleine crête : risque fort (manipulation 3).</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : des garde-corps anodisés <span class="lvtag">★★ synthèse · chapitres 3 à 5</span></h4>
+    <p>Des garde-corps en profilés EN AW-6082-T6 de 6 mm sont soudés en MIG à 0,40 kJ/mm, puis anodisés et posés en bord de mer. Le joint doit garder la teinte du profilé.</p>
+    <p class="q"><b>a)</b> Quel fil choisis-tu ? Donne sa désignation complète selon l'ISO 18273.</p>
+    <p class="q"><b>b)</b> Avec ce fil et 40 % de dilution, le métal fondu franchit-il la crête de fissuration ?</p>
+    <p class="q"><b>c)</b> Un mois après soudage, où se trouve le point le plus mou de la ZAT, et que vaut-il ? Compare au coefficient de l'ISO 15614-2.</p>
+    <p class="q"><b>d)</b> Le fabricant propose un revenu après soudage « pour retrouver le T6 ». Qu'en penses-tu ?</p>
+    <p class="q"><b>e)</b> À 0,25 kJ/mm, jusqu'où s'étend la bande adoucie ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Un fil Al-Mg, qui garde la teinte à l'anodisation : ISO 18273 – S Al 5356 (AlMg5Cr(A)). Le 4043, plus sûr contre la fissuration, noircirait le cordon (manipulation 5, priorité « teinte anodisée »).</p>
+      <p><b>b)</b> Si<sub>MF</sub> = 0,4 × 1,0 + 0,6 × 0,1 = 0,46 % ; Mg<sub>MF</sub> = 0,4 × 0,9 + 0,6 × 5,0 = 3,36 %. Le bain est passé du côté du magnésium : risque faible (manipulation 3, 6082 et 5356 à 40 %). Il faut garder assez de fil : au-delà de 50 % de dilution environ, le risque redevient modéré.</p>
+      <p><b>c)</b> Dans la zone sur-revenue, à environ 12 mm de l'axe : 60 HV pour 100 HV dans le métal de base, soit 60 % (manipulation 4, 6082-T6 mûri un mois, 0,40 kJ/mm). C'est l'ordre de grandeur du coefficient <span class="mat">T</span> = 0,6 exigé en traction par l'ISO 15614-2 pour un 6xxx T6 mûri naturellement.</p>
+      <p><b>d)</b> Le revenu durcit la zone de dissolution, mais pas la zone sur-revenue, dont les précipités ont grossi : le minimum ne remonte qu'à 68 HV environ (manipulation 4, « revenu seul »), et l'ISO 15614-2 ne compte alors que sur 0,7. Seules une remise en solution vers 530 °C, une trempe et un revenu reconstruiraient le T6, au prix de fortes déformations des profilés : on les écarte, et l'on dimensionne avec la résistance réduite de la ZAT.</p>
+      <p><b>e)</b> Jusqu'à 16 mm de l'axe environ, au lieu de 25 mm à 0,40 kJ/mm (manipulation 4) : la bande adoucie suit l'énergie, mais le minimum, lui, reste vers 60 HV.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 3</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 2</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🪤</span><span><small>Image à retenir</small>Les quatre pièges : l'alumine qui fait coller, l'hydrogène qui fait mousser, la crête de composition qui fait fissurer, l'arc qui gomme la résistance de la ZAT</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🥶</div><h4>Le départ à froid</h4><div class="f"><span class="eps">r</span> = <span class="frc">q</span> / (2π·<span class="sig">λ</span>·(T<sub>f</sub> − <span class="mat">T<sub>0</sub></span>))</div><p>Bain trop petit sur tôle froide : collage (401). Préchauffage modéré, hélium, talon.</p></div>
+    <div><div class="ic">🛡️</div><h4>L'alumine</h4><div class="f">Al<sub>2</sub>O<sub>3</sub> ≈ 4 g/cm³ · bain ≈ 2,4 g/cm³</div><p>Ne fond pas, ses débris coulent : inclusions (303). Décaper juste avant de souder.</p></div>
+    <div><div class="ic">🍾</div><h4>La bouteille</h4><div class="f">H : ≈ 0,7 (liquide) → ≈ 0,035 ml/100 g (solide)</div><p>Vingt fois moins dans le solide. Humidité et graisses ; sec, propre, chaud, à plat.</p></div>
+    <div><div class="ic">📏</div><h4>La radiographie</h4><div class="f">ISO 10042, 3 à 12 mm : B 2 % · C 4 % · D 10 %</div><p>L'aluminium a droit à plus que l'acier (ISO 5817, C : 1,5 % en une passe).</p></div>
+    <div><div class="ic">⛰️</div><h4>La crête</h4><div class="f">Si 0,5–1 % · Mg 1–2 %</div><p>Composition d'un 6xxx : jamais sans apport. Cratère rempli, pas de préchauffage.</p></div>
+    <div><div class="ic">🧮</div><h4>La dilution</h4><div class="f">MF = <span class="mat">D</span>·MB + (1 − <span class="mat">D</span>)·MA</div><p>6082 + 4043 à 40 % : Si ≈ 3,5 %, hors de la crête.</p></div>
+    <div><div class="ic">🧽</div><h4>La gomme</h4><div class="f">H → O · T6 → minimum ≈ 60 %</div><p>Minimum dans la zone sur-revenue ; bande adoucie proportionnelle à Q/e.</p></div>
+    <div><div class="ic">🔧</div><h4>Le rattrapage</h4><div class="f"><span class="eps">R<sub>m,w</sub></span> ≥ <span class="mat">T</span>·R<sub>m</sub> · T = 1 (état O) · 0,6 · 0,7</div><p>ISO 15614-2 : mûri 0,6, revenu 0,7 ; seul un T6 complet rend tout.</p></div>
+    <div><div class="ic">🔑</div><h4>Le trousseau</h4><div class="f">ISO 18273 – S Al 4043 (AlSi5)</div><p>4xxx contre la fissuration, 5xxx pour la résistance et la teinte ; pas de 4xxx sur 5083 ; &gt; 65 °C : 5554.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">💎 Fun fact : un voile de saphir</span>Le voile qui empêche le bain de mordre au <a href="#c1">chapitre 1</a> a la même formule chimique, Al<sub>2</sub>O<sub>3</sub>, que le corindon, dont le rubis, rouge par le chrome, et le saphir sont des variétés. Cristallisé, le corindon est noté 9 sur l'échelle de Mohs, juste après le diamant, et sert d'abrasif. Sur l'aluminium, la couche naturelle n'est pas cristallisée : c'est une alumine amorphe de quelques nanomètres, qui protège le métal de la corrosion.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Alumine</dt><dd>Oxyde d'aluminium Al<sub>2</sub>O<sub>3</sub> qui couvre toute surface d'aluminium ; fond vers 2 050 °C, plus dense que le bain.</dd>
+    <dt>Coefficient d'efficacité T</dt><dd>Rapport minimal exigé par l'ISO 15614-2 entre la résistance du joint et celle du métal de base (0,6 pour un 6xxx T6 mûri).</dd>
+    <dt>Collage</dt><dd>Manque de fusion (ISO 6520-1, 401) entre le métal fondu et le métal de base, ou entre deux passes.</dd>
+    <dt>Dilution</dt><dd>Part du métal de base dans le métal fondu.</dd>
+    <dt>Fissuration de solidification</dt><dd>Fissuration à chaud du métal fondu en fin de solidification, aux joints de grains, souvent dans l'axe ou le cratère.</dd>
+    <dt>Fissuration par liquation</dt><dd>Fissuration à chaud de la ZAT, où des phases des joints de grains ont fondu.</dd>
+    <dt>Inclusion d'oxyde</dt><dd>Film ou débris d'alumine piégé dans le métal fondu (ISO 6520-1, 303).</dd>
+    <dt>Insert bimétallique</dt><dd>Bande acier-aluminium plaquée par explosion, qui permet de souder chaque métal sur son semblable.</dd>
+    <dt>Mg<sub>2</sub>Si</dt><dd>Composé du magnésium et du silicium : durcissant des 6xxx, fragile en excès dans un métal fondu.</dd>
+    <dt>Mûrissement</dt><dd>Précipitation lente à l'ambiante, après mise en solution ou dans la zone de dissolution d'une ZAT.</dd>
+    <dt>Remise en solution</dt><dd>Chauffage vers 530 °C qui redissout les précipités, suivi d'une trempe puis d'un revenu pour retrouver l'état T6.</dd>
+    <dt>Revenu</dt><dd>Maintien de quelques heures vers 160 à 190 °C qui fait précipiter les durcissants d'un alliage trempant.</dd>
+    <dt>S Al 4043</dt><dd>Désignation ISO 18273 d'un fil ou d'une baguette pleine (S) de composition Al 4043, symbole chimique AlSi5.</dd>
+    <dt>Soufflure</dt><dd>Cavité formée par un gaz piégé (ISO 6520-1, 2011 à 2013) ; sur l'aluminium, l'hydrogène.</dd>
+    <dt>Talon d'amorçage</dt><dd>Chute fixée en bout de joint pour amorcer ou finir le cordon hors de la pièce, découpée ensuite.</dd>
+    <dt>Zone de dissolution</dt><dd>Partie de la ZAT d'un alliage trempant où les précipités se sont redissous.</dd>
+    <dt>Zone recristallisée</dt><dd>Partie de la ZAT d'un alliage écroui revenue à l'état recuit O.</dd>
+    <dt>Zone restaurée</dt><dd>Partie de la ZAT d'un alliage écroui qui a perdu une part de son écrouissage sans recristalliser.</dd>
+    <dt>Zone sur-revenue</dt><dd>Partie de la ZAT d'un alliage trempant où les précipités ont grossi ; siège du minimum de dureté.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais expliquer pourquoi un cordon d'aluminium démarre froid et colle, et citer trois remèdes.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais pourquoi l'alumine donne des inclusions et pourquoi il faut décaper juste avant de souder.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais expliquer l'origine des soufflures : l'hydrogène, environ vingt fois moins soluble dans le solide.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais citer les sources d'hydrogène et les remèdes contre les soufflures, position comprise.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais situer une porosité mesurée par rapport aux niveaux B, C et D de l'ISO 10042.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais expliquer la fissuration à chaud par la composition, et pourquoi un 6xxx ne se soude pas sans apport.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais calculer la composition du métal fondu à partir de la dilution.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais décrire la ZAT d'un alliage écroui et celle d'un alliage trempant, avec leur point le plus mou.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais ce que mûrissement, revenu et remise en solution rattrapent dans une ZAT, et le coefficient de l'ISO 15614-2.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais choisir et désigner un métal d'apport selon l'ISO 18273 : 4xxx, 5xxx, 65 °C, anodisation, Mg₂Si.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 3 : le cuivre et ses alliages.</b> Cuivres, laitons, bronzes et cupronickels : une chaleur qui fuit encore plus vite, l'oxygène qui fragilise, le zinc qui s'évapore, et les procédés qui conviennent.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 2 sur 3 de la série « Aluminium, cuivre et autres métaux non ferreux » (sujet 2.20 du planning, « Aluminium »). Vocabulaire aligné sur l'ISO 18273:2016, l'ISO 10042:2018, l'ISO 15614-2:2025, l'ISO 6520-1, l'EN 1011-4 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Non-ferreux 2 — fonctions pures, schémas pédagogiques */
+const TF=650,LAM=120,RHOC=2.43e-3;
+/* M1 : départ à froid. Bain de rayon r = q / (2π·λ·(Tf − T0)) (cours 1) ; la tôle se réchauffe devant l'arc sur une longueur L */
+const ARC={Ar:{U:22,n:"argon"},ArHe:{U:27.5,n:"argon-hélium 50 %"}};
+function qArc(gaz){return 0.8*200*ARC[gaz].U;}
+function rayonBain(q,T0){return 1000*q/(2*Math.PI*LAM*(TF-T0));}
+const L_AUTO=40,R_REQ=8;
+function departFroid(x,gaz,Tp,talon){const q=qArc(gaz),dT=100*q/3520,xe=x+(talon?50:0),T0=Tp+dT*(1-Math.exp(-Math.max(0,xe)/L_AUTO));return {q:q,T0:T0,r:rayonBain(q,T0)};}
+function longueurCollage(gaz,Tp,talon){let x=0;while(x<200&&departFroid(x,gaz,Tp,talon).r<R_REQ)x+=0.5;return x;}
+/* M2 : soufflures. Le solide garde ≈ 1/20 de l'hydrogène du liquide ; le reste sort en bulles, qui s'échappent si le bain reste liquide assez longtemps */
+const H_LIQ=0.69,H_SOL=0.035;
+const SRC={propre:{H:0.12,n:"pièces et fil propres et secs"},fil:{H:0.35,n:"fil oxydé, stocké à l'humidité"},gaz:{H:0.45,n:"gaz humide (tuyau poreux, fuite)"},gras:{H:0.6,n:"pièce grasse, mal dégraissée"}};
+function soufflures(H,t,plafond){const exc=Math.max(0,H-H_SOL);let fesc=0.6*(1-Math.exp(-t/1.5));if(plafond)fesc*=0.3;const pores=exc*(1-fesc);return {exc:exc,fesc:fesc,pores:pores,surf:20*pores};}
+/* ISO 10042:2018, 2012, surface projetée, 3 < t ≤ 12 mm : D 10 %, C 4 %, B 2 % */
+function niveau10042(s){return s<=2?"B":s<=4?"C":s<=10?"D":"hors niveau";}
+/* M3 : fissuration à chaud. Indice x = Si/0,6 + Mg/1,2 ; sensibilité en cloche, maximum à x = 1 */
+const MB={"6082":{Si:1.0,Mg:0.9,n:"EN AW-6082"},"6060":{Si:0.45,Mg:0.5,n:"EN AW-6060"},"5754":{Si:0.3,Mg:3.1,n:"EN AW-5754"},"5083":{Si:0.3,Mg:4.5,n:"EN AW-5083"}};
+const MA={sans:null,"4043":{Si:5.2,Mg:0.05,n:"S Al 4043 (AlSi5)"},"4047":{Si:12,Mg:0.05,n:"S Al 4047 (AlSi12)"},"5356":{Si:0.1,Mg:5.0,n:"S Al 5356 (AlMg5Cr(A))"},"5183":{Si:0.1,Mg:4.8,n:"S Al 5183 (AlMg4,5Mn0,7(A))"}};
+function compoMF(mb,ma,D){if(!ma)return {Si:mb.Si,Mg:mb.Mg};return {Si:D*mb.Si+(1-D)*ma.Si,Mg:D*mb.Mg+(1-D)*ma.Mg};}
+function indiceFAC(Si,Mg){return Si/0.6+Mg/1.2;}
+function risqueFAC(x){return x<=1?Math.exp(-Math.pow((1-x)/0.3,2)):Math.pow(x*Math.exp(1-x),2);}
+function verdictFAC(r){return r>=0.25?"fort":r>=0.1?"modéré":"faible";}
+/* M4 : ZAT. Pic de température (Rosenthal, plaque mince, forme d'Adams), tôle de 6 mm, Y compté depuis la ligne de fusion */
+const EP=6;
+function demiZF(Q){return 2+10*Q;}
+function picZAT(y,Q){const w=demiZF(Q);if(y<=w)return TF;return 20+1/(4.13*RHOC*EP*(y-w)/(1000*Q)+1/(TF-20));}
+const lisse=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const ALL={"5083-O":{HB:75,MF:75,n:"5083-O, apport 5183"},"5083-H32":{HB:90,MF:75,n:"5083-H32, apport 5183"},"6082-T6":{HB:100,MF:{brut:58,mur:63,revenu:70,T6:80},n:"6082-T6, apport 4043"}};
+function dureteZAT(all,Tp,etat){
+  if(all==="5083-O")return 75;
+  if(all==="5083-H32"){if(etat==="T6")return 75;return 90-8*lisse((Tp-200)/100)-7*lisse((Tp-300)/50);}
+  if(etat==="T6")return 97;
+  const sur=lisse((Tp-200)/200),dis=lisse((Tp-420)/140),Hdis={brut:52,mur:72,revenu:88}[etat],Hsur=etat==="revenu"?68:60;
+  return (1-dis)*((1-sur)*100+sur*Hsur)+dis*Hdis;}
+function dureteMF(all,etat){const m=ALL[all].MF;if(typeof m==="number")return all==="5083-H32"&&etat==="T6"?75:m;return m[etat];}
+function profil(all,Q,etat){const w=demiZF(Q),pts=[];for(let y=0;y<=40.01;y+=0.25){const H=y<=w?dureteMF(all,etat):dureteZAT(all,picZAT(y,Q),etat);pts.push([y,H]);}return pts;}
+function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5083-H32"&&etat==="T6"?75:ALL[all].HB;let mn=[0,1e9],lg=w;for(const [y,H] of P){if(y>w&&H<mn[1])mn=[y,H];if(y>w&&H<0.95*HB)lg=y;}return {w:w,HB:HB,ymin:mn[0],Hmin:mn[1],larg:lg,coef:mn[1]/HB};}
+
+/* =========================================================
+   M1 : le départ à froid (collage en début de cordon)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sP=$("#m1p"),ro=$("#m1r"),msg=$("#m1msg");
+  let gaz="Ar",talon=false,xa=150;
+  const xs=()=>talon?-50:0;
+  function draw(){
+    const W=svgW(svg),n=W<560,Tp=+sP.value;clear(svg);
+    $("#m1po").textContent=nf(Tp,0)+NB+"°C";
+    const x0=n?40:52,x1=W-14,X=v=>x0+(x1-x0)*(v+50)/200;
+    /* vue de dessus */
+    const yc=46,sc=n?1.6:2.1;
+    {const t=lbl(svg,x0,14,"vue de dessus : la tôle, le cordon et l'arc",{fs:11.5});fitSize(t,W-x0-6,8);}
+    if(talon){el("rect",{x:X(-50),y:yc-26,width:X(0)-X(-50),height:52,fill:mixc("var(--mat)",14),stroke:"var(--mat)","stroke-dasharray":"4 3"},svg);
+      const t=lbl(svg,(X(-50)+X(0))/2,yc+40,"talon",{fs:10.5,"text-anchor":"middle",fill:"var(--mat)"});fitSize(t,X(0)-X(-50)-4,7);}
+    el("rect",{x:X(0),y:yc-26,width:X(150)-X(0),height:52,fill:mixc("var(--muted)",14),stroke:"var(--ink)","stroke-width":0.8},svg);
+    el("line",{x1:X(0),y1:yc,x2:X(150),y2:yc,stroke:"var(--ink)","stroke-dasharray":"2 3","stroke-width":0.7},svg);
+    const top=[],bot=[];let collage=[];
+    for(let x=xs();x<=xa+1e-9;x+=1){const r=departFroid(x,gaz,Tp,talon).r;top.push([X(x),yc-r*sc]);bot.unshift([X(x),yc+r*sc]);if(x>=0&&r<R_REQ)collage.push(x);}
+    if(top.length>1)el("polygon",{points:pts(top.concat(bot)),fill:mixc("var(--sig)",30),stroke:"var(--sig)","stroke-width":1},svg);
+    if(collage.length){const a=collage[0],b=collage[collage.length-1]+1;
+      el("rect",{x:X(a),y:yc-26,width:Math.max(2,X(b)-X(a)),height:52,fill:"none",stroke:"var(--tau)","stroke-width":2,"stroke-dasharray":"5 3"},svg);
+      const t=lbl(svg,X(a)+2,yc-30,"collage",{fs:11,fill:"var(--tau)","font-weight":"700"});fitText(t,x0,x1);}
+    el("polygon",{points:pts([[X(xa),yc-8],[X(xa)-7,yc-24],[X(xa)+7,yc-24]]),fill:"var(--frc)"},svg);
+    /* rayon du bain le long du joint */
+    const g0=yc+62,g1=g0+(n?110:130);
+    const A=axes(svg,x0,x1,g0,g1,-50,150,4,13,"position le long du joint (mm)","rayon du bain r (mm)",50,3);
+    el("line",{x1:A.X(-50),y1:A.Y(R_REQ),x2:A.X(150),y2:A.Y(R_REQ),stroke:"var(--tau)","stroke-dasharray":"6 4","stroke-width":1.4},svg);
+    {const t=lbl(svg,A.X(150)-4,A.Y(R_REQ)-5,"exigé : "+nf(R_REQ,0)+" mm",{fs:10.5,"text-anchor":"end",fill:"var(--tau)"});halo(t,svg);}
+    el("line",{x1:A.X(0),y1:g0,x2:A.X(0),y2:g1,stroke:"var(--ink)","stroke-width":1},svg);
+    {const t=lbl(svg,A.X(0)+3,g0+10,"bord de la pièce",{fs:10});fitText(t,x0,x1);}
+    const P=[];for(let x=xs();x<=xa+1e-9;x+=1)P.push([A.X(x),A.Y(clamp(departFroid(x,gaz,Tp,talon).r,4,13))]);
+    if(P.length>1)el("polyline",{points:pts(P),fill:"none",stroke:"var(--sig)","stroke-width":2.4},svg);
+    setVB(svg,W,g1+38);
+    const d0=departFroid(talon?-50:0,gaz,Tp,talon),dp=departFroid(0,gaz,Tp,talon),ds=departFroid(400,gaz,Tp,talon),Lc=longueurCollage(gaz,Tp,talon);
+    ro.innerHTML=nbsp("<span>q ≈ <b class='frc'>"+nf(d0.q/1000,2)+" kW</b></span><span>r au bord : <b class='sig'>"+nf(dp.r,1)+" mm</b></span><span>r établi : "+nf(ds.r,1)+" mm</span><span>collage : <b class='tau'>"+(Lc>0?"≈ "+nf(Lc,0)+" mm":"aucun")+"</b></span>");
+    let st;
+    if(Lc>0)st="Sous "+ARC[gaz].n+", sans préchauffage suffisant, le bain naît avec "+nf(dp.r,1)+" mm de rayon sur une tôle à "+nf(Tp,0)+" °C : il ne mord pas les bords. Le collage dure environ "+nf(Lc,0)+" mm, le temps que la tôle se réchauffe devant l'arc.";
+    else if(talon)st="Le cordon démarre sur le talon : quand l'arc atteint la pièce, la tôle est déjà à "+nf(dp.T0,0)+" °C et le bain fait "+nf(dp.r,1)+" mm. Le talon se découpe ensuite.";
+    else if(gaz==="ArHe")st="L'hélium élève la tension, donc la puissance : "+nf(d0.q/1000,2)+" kW au lieu de "+nf(qArc("Ar")/1000,2)+". Le bain mord les bords dès l'amorçage.";
+    else st="Préchauffée à "+nf(Tp,0)+" °C, la tôle laisse naître un bain de "+nf(dp.r,1)+" mm dès le bord : plus de collage au départ.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> l'aluminium démarre froid : préchauffage modéré, hélium ou talon d'amorçage.";
+  }
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{gaz=b.dataset.g;setOn("#m1g",b);xa=150;draw();}));
+  $$("#m1t .btn").forEach(b=>b.addEventListener("click",()=>{talon=b.dataset.g==="oui";setOn("#m1t",b);xa=150;draw();}));
+  sP.addEventListener("input",()=>{xa=150;draw();});
+  player("m1pl",{get:()=>(xa-xs())/(150-xs()),set:v=>{xa=xs()+v*(150-xs());draw();},dur:5000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : les soufflures (hydrogène piégé)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sT=$("#m2t"),ro=$("#m2r"),msg=$("#m2msg");
+  let src="propre",plafond=false;
+  function draw(){
+    const W=svgW(svg),n=W<560,t=+sT.value,H=SRC[src].H,s=soufflures(H,t,plafond),niv=niveau10042(s.surf);clear(svg);
+    $("#m2to").textContent=nf(t,2)+NB+"s";
+    /* barre de l'hydrogène */
+    const bx=n?44:60,bw=n?34:44,yb0=24,yb1=n?176:186,Hm=0.7,Yh=v=>yb1-(yb1-yb0)*v/Hm;
+    {const t1=lbl(svg,4,14,"hydrogène (ml/100 g)",{fs:11});fitSize(t1,bx+bw+80,8);}
+    el("rect",{x:bx,y:Yh(H),width:bw,height:Yh(H_SOL)-Yh(H),fill:mixc("var(--tau)",35),stroke:"var(--tau)"},svg);
+    el("rect",{x:bx,y:Yh(H_SOL),width:bw,height:yb1-Yh(H_SOL),fill:mixc("var(--gam)",45),stroke:"var(--gam)"},svg);
+    el("line",{x1:bx-6,y1:yb1,x2:bx+bw+6,y2:yb1,class:"axis"},svg);
+    const ye=Yh(H_SOL)-(Yh(H_SOL)-Yh(H))*s.fesc;
+    if(s.exc>0)el("line",{x1:bx,y1:ye,x2:bx+bw,y2:ye,stroke:"var(--ink)","stroke-dasharray":"3 2"},svg);
+    const lx=bx+bw+5;
+    {const a=lbl(svg,lx,Yh(H)+10,"bain : "+nf(H,2),{fs:10.5,fill:"var(--tau)","font-weight":"700"});fitSize(a,(n?96:150),7);}
+    {const a=lbl(svg,lx,Yh(H_SOL)-3,"solide : "+nf(H_SOL,3),{fs:10.5,fill:"var(--gam)"});fitSize(a,(n?96:150),7);}
+    /* radiographie */
+    const rx0=n?150:230,rx1=W-10,ry0=24,rh=n?62:74;
+    {const a=lbl(svg,rx0,14,"radiographie du cordon (tôle de 10 mm)",{fs:11});fitSize(a,rx1-rx0,8);}
+    el("rect",{x:rx0,y:ry0,width:rx1-rx0,height:rh,rx:3,fill:mixc("var(--ink)",72),stroke:"var(--ink)"},svg);
+    el("rect",{x:rx0,y:ry0+rh*0.22,width:rx1-rx0,height:rh*0.56,fill:mixc("var(--ink)",58)},svg);
+    const R=rng(7),N=Math.round(s.surf*9);
+    for(let i=0;i<N;i++){const cx=rx0+8+R()*(rx1-rx0-16),cy=ry0+rh*0.26+R()*rh*0.48,rr=1.4+R()*2.4;el("circle",{cx:cx,cy:cy,r:rr,fill:"var(--card)",opacity:0.9},svg);}
+    /* jauge ISO 10042 */
+    const gy=ry0+rh+34,G=v=>rx0+(rx1-rx0)*Math.min(v,12)/12;
+    const zones=[[0,2,"B","var(--mat)"],[2,4,"C","var(--frc)"],[4,10,"D","var(--sig)"],[10,12,"","var(--tau)"]];
+    zones.forEach(z=>{el("rect",{x:G(z[0]),y:gy,width:G(z[1])-G(z[0]),height:14,fill:mixc(z[3],28),stroke:z[3],"stroke-width":0.7},svg);
+      if(z[2]){const a=lbl(svg,(G(z[0])+G(z[1]))/2,gy+11,z[2],{fs:10.5,"text-anchor":"middle","font-weight":"700"});fitSize(a,G(z[1])-G(z[0])-2,7);}});
+    [0,2,4,10].forEach(v=>{const a=lbl(svg,G(v),gy+28,nf(v,0)+" %",{fs:10,"text-anchor":"middle"});});
+    {const a=lbl(svg,rx0,gy-6,"surface de soufflures : niveaux de l'ISO 10042",{fs:10.5});fitSize(a,rx1-rx0,7);}
+    el("polygon",{points:pts([[G(s.surf),gy-1],[G(s.surf)-6,gy-11],[G(s.surf)+6,gy-11]]),fill:"var(--eps)"},svg);
+    setVB(svg,W,Math.max(yb1,gy+30)+8);
+    ro.innerHTML=nbsp("<span>en excès : <b class='tau'>"+nf(s.exc,2)+" ml/100 g</b></span><span>bulles évacuées : "+nf(100*s.fesc,0)+" %</span><span>soufflures : <b class='eps'>"+nf(s.surf,1)+" %</b></span><span>niveau "+niv+"</span>");
+    let st="Le bain a dissous "+nf(H,2)+" ml/100 g ("+SRC[src].n+") ; le solide n'en garde que "+nf(H_SOL,3)+". ";
+    st+=plafond?"Au plafond, les bulles montent vers le métal déjà solide au lieu de sortir : "+nf(100*s.fesc,0)+" % seulement s'échappent. ":"À plat, les bulles montent vers la surface libre : "+nf(100*s.fesc,0)+" % s'échappent pendant les "+nf(t,2)+" s de bain liquide. ";
+    st+="Il reste environ "+nf(s.surf,1)+" % de surface de soufflures, "+(niv==="hors niveau"?"au-delà même du niveau D.":"niveau "+niv+" de l'ISO 10042.");
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> la propreté fixe l'hydrogène ; l'énergie et la position décident de ce qui s'échappe.";
+  }
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{src=b.dataset.g;setOn("#m2g",b);draw();}));
+  $$("#m2o .btn").forEach(b=>b.addEventListener("click",()=>{plafond=b.dataset.g==="plafond";setOn("#m2o",b);draw();}));
+  sT.addEventListener("input",draw);
+  player("m2pl",{get:()=>(+sT.value-0.5)/3.5,set:v=>{sT.value=Math.round((0.5+3.5*v)*4)/4;draw();},dur:5000,steps:14});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : la carte de fissuration à chaud (Si, Mg, dilution)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sD=$("#m3d"),ro=$("#m3r"),msg=$("#m3msg");
+  let mb="6082",ma="sans";
+  function draw(){
+    const W=svgW(svg),n=W<560,D=ma==="sans"?1:+sD.value/100;clear(svg);
+    $("#m3do").textContent=ma==="sans"?"sans apport":nf(100*D,0)+NB+"%";
+    const x0=n?40:50,x1=W-12,y0=26,y1=y0+(n?200:212);
+    const sx=v=>x0+(x1-x0)*Math.sqrt(v/12),sy=v=>y1-(y1-y0)*Math.sqrt(v/6);
+    const nx=n?36:54,ny=n?24:30;
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=12*Math.pow(i/nx,2),b=12*Math.pow((i+1)/nx,2),c=6*Math.pow(j/ny,2),d=6*Math.pow((j+1)/ny,2);
+      const r=risqueFAC(indiceFAC((a+b)/2,(c+d)/2));
+      el("rect",{x:sx(a),y:sy(d),width:sx(b)-sx(a)+0.4,height:sy(c)-sy(d)+0.4,fill:r>=0.25?mixc("var(--sig)",18+40*r):r>=0.1?mixc("var(--frc)",30):mixc("var(--mat)",10)},svg);}
+    [0,0.5,1,2,4,8,12].forEach(v=>{el("line",{x1:sx(v),y1:y1,x2:sx(v),y2:y1+4,class:"tick"},svg);lbl(svg,sx(v),y1+16,nf(v,v<1?1:0),{fs:10,"text-anchor":"middle"});});
+    [0,0.5,1,2,4,6].forEach(v=>{el("line",{x1:x0-4,y1:sy(v),x2:x0,y2:sy(v),class:"tick"},svg);lbl(svg,x0-6,sy(v)+4,nf(v,v<1?1:0),{fs:10,"text-anchor":"end"});});
+    el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:"none",stroke:"var(--ink)","stroke-width":0.8},svg);
+    lbl(svg,x1,y1+30,"silicium dans le métal fondu (%)",{fs:10.5,"text-anchor":"end"});
+    lbl(svg,x0,y0-8,"magnésium (%)",{fs:10.5});
+    const pB=MB[mb],pA=MA[ma],mf=compoMF(pB,pA,D),r=risqueFAC(indiceFAC(mf.Si,mf.Mg)),v=verdictFAC(r);
+    if(pA){el("line",{x1:sx(pB.Si),y1:sy(pB.Mg),x2:sx(pA.Si),y2:sy(pA.Mg),stroke:"var(--ink)","stroke-dasharray":"4 3","stroke-width":1.2},svg);
+      el("polygon",{points:pts([[sx(pA.Si),sy(pA.Mg)-7],[sx(pA.Si)+7,sy(pA.Mg)],[sx(pA.Si),sy(pA.Mg)+7],[sx(pA.Si)-7,sy(pA.Mg)]]),fill:"var(--frc)",stroke:"var(--ink)"},svg);
+      const t=lbl(svg,sx(pA.Si)-9,sy(pA.Mg)-9,ma,{fs:11,"text-anchor":"end","font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
+    el("rect",{x:sx(pB.Si)-6,y:sy(pB.Mg)-6,width:12,height:12,fill:"var(--mat)",stroke:"var(--ink)"},svg);
+    {const t=lbl(svg,sx(pB.Si)+9,sy(pB.Mg)-8,mb,{fs:11,"font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
+    el("circle",{cx:sx(mf.Si),cy:sy(mf.Mg),r:7.5,fill:"var(--eps)",stroke:"var(--card)","stroke-width":2},svg);
+    {const t=lbl(svg,sx(mf.Si)+10,sy(mf.Mg)+16,"métal fondu",{fs:10.5,fill:"var(--eps)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
+    const yl=legend(svg,x0,y1+38,[[mixc("var(--sig)",50),"risque fort"],[mixc("var(--frc)",30),"modéré"],[mixc("var(--mat)",10),"faible"]],x1);
+    setVB(svg,W,yl+4);
+    ro.innerHTML=nbsp("<span>Si : <b>"+nf(mf.Si,2)+" %</b></span><span>Mg : <b>"+nf(mf.Mg,2)+" %</b></span><span>risque : <b class='"+(v==="faible"?"mat":v==="fort"?"sig":"frc")+"'>"+v+"</b></span>");
+    let st;
+    if(!pA)st="Sans apport, le métal fondu a la composition du "+pB.n+" : Si "+nf(pB.Si,2)+" %, Mg "+nf(pB.Mg,2)+" %. Risque "+v+(v==="faible"?" : assez de magnésium pour cicatriser les fissures.":" : le bain se fige avec trop peu de liquide pour cicatriser.");
+    else st="Avec "+nf(100*D,0)+" % de métal de base et "+nf(100-100*D,0)+" % de "+pA.n+", le métal fondu contient "+nf(mf.Si,2)+" % de silicium et "+nf(mf.Mg,2)+" % de magnésium : risque "+v+". "+(v!=="faible"&&D>=0.7?"Trop dilué, le bain retombe vers la crête du métal de base.":v==="faible"?"Le bain est hors de la crête.":"Plus le fil prend de place, plus le point s'éloigne de la crête.");
+    if(pA&&pA.Si>3&&pB.Mg>3)st+=" Attention : un apport Al-Si sur un Al-Mg riche forme du Mg₂Si fragile ; on ne marie pas 4xxx et 5083.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> un métal d'apport bien choisi et assez abondant sort le bain de la crête.";
+  }
+  $$("#m3b .btn").forEach(b=>b.addEventListener("click",()=>{mb=b.dataset.g;setOn("#m3b",b);draw();}));
+  $$("#m3a .btn").forEach(b=>b.addEventListener("click",()=>{ma=b.dataset.g;setOn("#m3a",b);draw();}));
+  sD.addEventListener("input",draw);
+  player("m3pl",{get:()=>(95-+sD.value)/75,set:v=>{if(ma==="sans"){ma="4043";setOn("#m3a",$('#m3a [data-g="4043"]'));}sD.value=Math.round(95-75*v);draw();},dur:5000,steps:15});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : le profil de dureté de la ZAT
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sQ=$("#m4q"),ro=$("#m4r"),msg=$("#m4msg");
+  let all="6082-T6",etat="mur";
+  const ETAT={brut:"brut de soudage",mur:"mûri un mois à l'ambiante",revenu:"revenu seul après soudage",T6:"remis en solution, trempé et revenu"};
+  function zone(y,Q){const w=demiZF(Q);if(y<=w)return 0;const T=picZAT(y,Q);
+    if(all==="6082-T6")return T>=420?1:T>=200?2:3;if(all==="5083-H32")return T>=300?1:T>=200?2:3;return 3;}
+  function draw(){
+    const W=svgW(svg),n=W<560,Q=+sQ.value,P=profil(all,Q,etat),b=bilanZAT(all,Q,etat);clear(svg);
+    $("#m4qo").textContent=nf(Q,2)+NB+"kJ/mm";
+    const x0=n?38:48,x1=W-12,ys=22;
+    /* bande des zones */
+    const Xs=v=>x0+(x1-x0)*(v+40)/80;
+    const ZC=all==="6082-T6"?[["métal fondu","var(--weld)"],["dissolution","var(--sig)"],["sur-revenu","var(--tau)"],["métal de base","var(--gam)"]]:
+      all==="5083-H32"?[["métal fondu","var(--weld)"],["recristallisée","var(--sig)"],["restaurée","var(--tau)"],["métal de base","var(--gam)"]]:[["métal fondu","var(--weld)"],["","var(--gam)"],["","var(--gam)"],["métal de base (recuit)","var(--gam)"]];
+    for(let y=-40;y<40;y+=0.5){const z=zone(Math.abs(y+0.25),Q);el("rect",{x:Xs(y),y:ys,width:Xs(y+0.5)-Xs(y)+0.3,height:16,fill:mixc(ZC[z][1],etat==="T6"&&z>0&&all==="6082-T6"?14:40)},svg);}
+    el("rect",{x:x0,y:ys,width:x1-x0,height:16,fill:"none",stroke:"var(--ink)","stroke-width":0.7},svg);
+    const lg=ZC.filter((z,i)=>z[0]&&(i===0||i===3||all!=="5083-O")).map(z=>[mixc(z[1],40),z[0]]);
+    const y0=legend(svg,x0,ys+22,lg,x1)+28,y1=y0+(n?150:160);
+    const A=axes(svg,x0,x1,y0,y1,-40,40,40,110,"distance à l'axe du cordon (mm)","dureté (HV)",10,10);
+    const HB=b.HB;
+    el("line",{x1:A.X(-40),y1:A.Y(HB),x2:A.X(40),y2:A.Y(HB),stroke:"var(--gam)","stroke-dasharray":"6 4"},svg);
+    el("rect",{x:A.X(-b.w),y:y0,width:A.X(b.w)-A.X(-b.w),height:y1-y0,fill:mixc("var(--weld)",12)},svg);
+    const L=P.slice().reverse().map(p=>[A.X(-p[0]),A.Y(p[1])]).concat(P.map(p=>[A.X(p[0]),A.Y(p[1])]));
+    el("polyline",{points:pts(L),fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
+    if(b.coef<0.99){el("circle",{cx:A.X(b.ymin),cy:A.Y(b.Hmin),r:5,fill:"var(--eps)",stroke:"var(--card)","stroke-width":1.5},svg);
+      const t=lbl(svg,A.X(b.ymin)+8,A.Y(b.Hmin)+15,"min. "+nf(b.Hmin,0)+" HV",{fs:11,fill:"var(--eps)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
+    {const t=lbl(svg,A.X(40)-4,A.Y(HB)-5,"métal de base "+nf(HB,0)+" HV",{fs:10.5,"text-anchor":"end",fill:"var(--gam)"});halo(t,svg);}
+    setVB(svg,W,y1+38);
+    ro.innerHTML=nbsp("<span>minimum : <b class='eps'>"+nf(b.Hmin,0)+" HV</b> à "+nf(b.ymin,0)+" mm</span><span>rapport : <b>"+nf(b.coef,2)+"</b></span><span>adoucie jusqu'à "+(b.larg>b.w+0.5?nf(b.larg,0)+" mm":"—")+"</span>");
+    let st;
+    if(all==="5083-O")st="Le 5083-O est déjà recuit : l'arc n'a rien à lui retirer. Le joint garde la dureté du métal de base, et l'apport 5183 la suit. C'est l'état le plus simple à souder.";
+    else if(all==="5083-H32")st=etat==="T6"?"Un 5083 ne se trempe pas : chauffé vers 530 °C, il est simplement recuit partout, métal de base compris. On n'a rien regagné, on a perdu l'écrouissage de toute la pièce.":"Dans le 5083-H32, l'arc efface l'écrouissage : restauration, puis recristallisation au-dessus de 300 °C environ. La ZAT revient à l'état O, "+nf(b.Hmin,0)+" HV, jusqu'à "+nf(b.larg,0)+" mm de l'axe. "+(etat!=="brut"?"Mûrissement ou revenu n'y changent rien : un alliage non trempant ne se rattrape pas.":"");
+    else if(etat==="brut")st="Juste après soudage, la zone de dissolution, près du cordon, est la plus molle ("+nf(b.Hmin,0)+" HV) : les précipités y sont redissous. Plus loin, la zone sur-revenue a vu ses précipités grossir.";
+    else if(etat==="mur")st="Après un mois, la zone de dissolution a mûri et remonte ; le minimum, "+nf(b.Hmin,0)+" HV, reste dans la zone sur-revenue, à "+nf(b.ymin,0)+" mm de l'axe. Le joint garde environ "+nf(100*b.coef,0)+" % de la dureté du T6.";
+    else if(etat==="revenu")st="Un revenu après soudage durcit la zone de dissolution, mais pas la zone sur-revenue, dont les précipités sont trop gros : le minimum reste vers "+nf(b.Hmin,0)+" HV.";
+    else st="Remise en solution, trempe et revenu reconstruisent l'état T6 dans toute la ZAT : près de "+nf(b.Hmin,0)+" HV. Le métal fondu en 4043, pauvre en magnésium, durcit moins ("+nf(dureteMF(all,etat),0)+" HV). Le prix : un four, une trempe et des déformations ; réservé aux petites pièces.";
+    if(all!=="5083-O"&&etat!=="T6"&&Q>=0.45)st+=" À "+nf(Q,2)+" kJ/mm, la bande adoucie s'élargit.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> écroui, la ZAT redevient recuite ; trempant, elle perd ses précipités et seul un traitement complet les rend.";
+  }
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{all=b.dataset.g;setOn("#m4g",b);draw();}));
+  $$("#m4e .btn").forEach(b=>b.addEventListener("click",()=>{etat=b.dataset.g;setOn("#m4e",b);draw();}));
+  sQ.addEventListener("input",draw);
+  player("m4pl",{get:()=>(+sQ.value-0.15)/0.45,set:v=>{sQ.value=Math.round((0.15+0.45*v)*20)/20;draw();},dur:5000,steps:9});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : choisir le métal d'apport (ISO 18273)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const ro=$("#m5r"),msg=$("#m5msg");
+  const CRIT=["résistance","anti-fissuration","teinte anodisée","service > 65 °C"];
+  const FIL={"1450":["S Al 1450 (Al99,5Ti)",[1,2,3,3]],"4043":["S Al 4043 (AlSi5)",[2,3,1,3]],"4047":["S Al 4047 (AlSi12)",[2,3,1,3]],
+    "5356":["S Al 5356 (AlMg5Cr(A))",[3,2,3,1]],"5183":["S Al 5183 (AlMg4,5Mn0,7(A))",[3,2,3,1]],"5556":["S Al 5556 (AlMg5Mn1Ti(A))",[3,3,3,1]],"5554":["S Al 5554 (AlMg2,7Mn)",[2,2,3,3]]};
+  const BASE={
+    "1050A":{n:"EN AW-1050A",c:["1450","4043"],x:{}},
+    "3003":{n:"EN AW-3003",c:["4043","1450"],x:{}},
+    "5754":{n:"EN AW-5754",c:["5356","5183","5554"],x:{},r:{"5356":[3,3,3,1],"5183":[3,3,3,1]}},
+    "5083":{n:"EN AW-5083",c:["5183","5556","5356","4043"],x:{"4043":"Mg₂Si fragile avec plus de 3 % de magnésium"},r:{"5356":[2,3,3,1],"5183":[3,3,3,1]}},
+    "6082":{n:"EN AW-6082",c:["4043","4047","5356","5183"],x:{}},
+    "7020":{n:"EN AW-7020",c:["5183","5356","4043"],x:{"4043":"joint nettement moins résistant"},r:{"5183":[3,3,2,1],"5356":[2,3,2,1]}},
+    "42100":{n:"EN AC-42100 (moulé Al-Si7Mg)",c:["4043","4047","5356"],x:{"5356":"Mg₂Si avec le silicium du moulé"},r:{"4043":[2,3,2,3],"4047":[2,3,2,3]}},
+    "7075":{n:"EN AW-2024 ou 7075",c:[],x:{}}};
+  let base="6082",prio=0;
+  function draw(){
+    const W=svgW(svg),n=W<560,B=BASE[base];clear(svg);
+    if(!B.c.length){const t=lbl(svg,W/2,40,"pas de métal d'apport pour l'arc",{fs:14,"text-anchor":"middle",fill:"var(--sig)","font-weight":"700"});fitSize(t,W-20,9);
+      const t2=lbl(svg,W/2,64,"friction-malaxage, rivetage ou collage",{fs:12,"text-anchor":"middle"});fitSize(t2,W-20,8);setVB(svg,W,80);
+      ro.innerHTML=nbsp("<span>"+B.n+"</span><span><b class='sig'>non soudable à l'arc</b></span>");
+      msg.innerHTML=fr("Les alliages au cuivre à haute résistance (2024, 7075) fissurent à chaud dans le cordon et dans la ZAT, quel que soit le fil. On les assemble par friction-malaxage, sans fusion, ou mécaniquement.")+"<br><b>À retenir :</b> 2xxx et 7xxx au cuivre : pas d'arc, friction-malaxage.";return;}
+    const x0=n?92:150,x1=W-10,cw=(x1-x0)/4,y0=n?44:34,rh=n?30:34;
+    CRIT.forEach((c,i)=>{const t=lbl(svg,x0+cw*i+cw/2,y0-10,c,{fs:n?9.5:11,"text-anchor":"middle","font-weight":i===prio?"700":"400",fill:i===prio?"var(--mat)":"var(--ink)"});fitSize(t,cw-4,7);
+      if(n&&i%2===1)t.setAttribute("y",y0-24);});
+    const ok=B.c.filter(k=>!B.x[k]),note=k=>(B.r&&B.r[k])||FIL[k][1];
+    let best=ok[0];ok.forEach(k=>{if(note(k)[prio]>note(best)[prio])best=k;});
+    if(note(best)[prio]===1)best=null;
+    B.c.forEach((k,j)=>{const y=y0+j*rh,ex=!!B.x[k],on=k===best;
+      el("rect",{x:4,y:y,width:x1-4,height:rh-4,rx:4,fill:on?mixc("var(--mat)",22):ex?mixc("var(--sig)",8):mixc("var(--muted)",6),stroke:on?"var(--mat)":ex?"var(--sig)":"var(--line)","stroke-width":on?2:1},svg);
+      const t=lbl(svg,10,y+rh/2+2,"S Al "+k,{fs:12,"font-weight":"700"});fitSize(t,x0-16,8);
+      if(ex){const t2=lbl(svg,x0+6,y+rh/2+2,"✗ "+B.x[k],{fs:11,fill:"var(--sig)"});fitSize(t2,x1-x0-10,7);return;}
+      note(k).forEach((v,i)=>{for(let d=0;d<3;d++)el("circle",{cx:x0+cw*i+cw/2+(d-1)*13,cy:y+rh/2-2,r:4.6,fill:d<v?(i===prio?"var(--mat)":"var(--eps)"):"none",stroke:d<v?"none":"var(--line)"},svg);});});
+    setVB(svg,W,y0+B.c.length*rh+4);
+    ro.innerHTML=nbsp("<span>"+B.n+"</span><span>apport : <b class='"+(best?"mat'>ISO 18273 – "+FIL[best][0]:"sig'>aucun ne convient")+"</b></span>");
+    let st;
+    if(!best)st="Pour "+B.n+", aucun apport de la liste ne tient au-dessus de 65 °C : à plus de 3 % de magnésium, le métal devient sensible à la corrosion sous contrainte"+(base==="5083"?", le 5083 lui-même compris. Il faut changer de métal de base, par exemple un 5454 soudé en 5554. ":". Il faut revoir le choix du métal de base. ");
+    else{st="Pour "+B.n+", avec la priorité « "+CRIT[prio]+" », le meilleur choix est "+FIL[best][0]+". ";
+    if(prio===3)st+="Au-dessus de 65 °C, les apports à plus de 3 % de magnésium deviennent sensibles à la corrosion sous contrainte. ";}
+    if(best&&prio===2&&best[0]==="5")st+="Un apport Al-Mg garde la teinte du métal après anodisation ; un Al-Si la noircit. ";
+    if(best&&prio===1&&best[0]==="4")st+="Le silicium abaisse le point de solidification du bain : il reste liquide plus longtemps et cicatrise. ";
+    if(best&&prio===0&&best[0]==="5")st+="Le magnésium donne un métal fondu plus résistant et plus ductile que le silicium. ";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> 4xxx contre la fissuration, 5xxx pour la résistance et la teinte ; jamais de 4xxx sur un Al-Mg riche.";
+  }
+  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{base=b.dataset.g;setOn("#m5b",b);draw();}));
+  $$("#m5c .btn").forEach(b=>b.addEventListener("click",()=>{prio=+b.dataset.g;setOn("#m5c",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Un cordon MIG d'aluminium montre un collage sur ses deux premiers centimètres seulement. La cause la plus probable ?",o:["un excès d'hélium dans le gaz","le bain, né sur une tôle froide qui avale la chaleur, est trop petit pour mordre les bords","une fissuration à chaud de solidification","un excès d'hydrogène dans le bain"],c:1,e:"Au départ, la tôle est froide : le bain naît petit et ne mord pas. <b>Préchauffage modéré, hélium ou talon d'amorçage</b>."},
+    {q:"Pourquoi les débris d'alumine restent-ils piégés dans le bain d'aluminium ?",o:["ils se dissolvent dans le métal","ils sont plus denses que l'aluminium liquide et ne remontent pas","ils s'évaporent au contact de l'arc","ils sont attirés par le champ magnétique de l'arc"],c:1,e:"L'alumine pèse environ <b>4 g/cm³</b>, le bain 2,4 : contrairement à un laitier, elle ne remonte pas. D'où le décapage juste avant soudage."},
+    {q:"À la fusion, l'aluminium solide dissout, par rapport au liquide, environ :",o:["deux fois moins d'hydrogène","cinq fois moins d'hydrogène","vingt fois moins d'hydrogène","mille fois moins d'hydrogène"],c:2,e:"Environ 0,7 ml/100 g dans le liquide, 0,035 dans le solide : <b>vingt fois moins</b>. L'excès doit sortir en bulles."},
+    {q:"Sur l'aluminium, les soufflures viennent presque toujours :",o:["de l'azote de l'air","du monoxyde de carbone","de l'argon du gaz de protection","de l'hydrogène apporté par l'humidité et les graisses"],c:3,e:"C'est l'<b>hydrogène</b> : fil oxydé ou humide, gaz humide, pièces grasses, alumine hydratée."},
+    {q:"Radiographie d'une soudure d'aluminium de 10 mm : 3 % de surface projetée de soufflures. Selon l'ISO 10042:2018 :",o:["le niveau C est atteint, pas le niveau B","le niveau B est atteint","seul le niveau D est atteint","aucun niveau n'est atteint"],c:0,e:"Pour 3 à 12 mm : <b>B 2 %, C 4 %, D 10 %</b>. Avec 3 %, niveau C."},
+    {q:"Un 6082 (Si 1,0 %) est soudé avec un fil 4043 (Si 5,2 %) et une dilution de 40 %. Le silicium du métal fondu vaut environ :",o:["1,0 %","2,7 %","3,5 %","5,2 %"],c:2,e:"Si = 0,4 × 1,0 + 0,6 × 5,2 = <b>3,5 %</b>. (2,7 % correspond à une dilution de 60 %.)"},
+    {q:"Pourquoi ne soude-t-on pas un 6082 à l'arc sans métal d'apport ?",o:["son métal fondu aurait juste la composition la plus sensible à la fissuration à chaud","il fond trop haut pour l'arc","il forme de la martensite dans la ZAT","il absorbe davantage d'hydrogène que les autres alliages"],c:0,e:"Environ 1 % Si et 0,9 % Mg : en pleine <b>crête</b>. L'apport 4xxx ou 5xxx fait franchir la crête."},
+    {q:"Une fissure en étoile au bout d'un cordon d'aluminium est :",o:["une fissure de cratère, due à un arrêt brutal de l'arc","une soufflure allongée","un collage de fin de cordon","une fissure à froid due à l'hydrogène"],c:0,e:"Le cratère se fige en dernier, avec un creux : il fissure. On fait <b>décroître le courant</b> ou l'on finit sur un talon."},
+    {q:"Un mois après soudage, le point le plus mou de la ZAT d'un 6082-T6 se trouve :",o:["contre la ligne de fusion, dans la zone de dissolution","dans le métal de base, loin du joint","exactement à la limite du métal de base intact","dans la zone sur-revenue, à quelque distance du cordon"],c:3,e:"La zone de dissolution a mûri et remonté ; la <b>zone sur-revenue</b>, aux précipités grossis, reste vers 60 % de la dureté du T6."},
+    {q:"Quel traitement après soudage reconstruit l'état T6 dans toute la ZAT d'un 6082 ?",o:["un mûrissement d'un mois à l'ambiante","une remise en solution vers 530 °C, une trempe et un revenu","un revenu seul vers 170 °C","un détensionnement à 300 °C"],c:1,e:"Seule la <b>remise en solution, trempe et revenu</b> redissout et reprécipite tout ; le revenu seul laisse la zone sur-revenue molle."},
+    {q:"Quel fil choisir pour une citerne en 5083 ?",o:["ISO 18273 – S Al 4043 (AlSi5)","ISO 18273 – S Al 4047 (AlSi12)","ISO 18273 – S Al 1450 (Al99,5Ti)","ISO 18273 – S Al 5183 (AlMg4,5Mn0,7(A))"],c:3,e:"Un <b>5xxx</b> : 5183, résistant. Un 4xxx sur un Al-Mg riche formerait du Mg<sub>2</sub>Si fragile."},
+    {q:"Un échangeur en alliage Al-Mg travaillera longtemps à 90 °C. Quel fil ?",o:["S Al 5356 (AlMg5Cr(A))","S Al 5183 (AlMg4,5Mn0,7(A))","S Al 5554 (AlMg2,7Mn)","S Al 5556 (AlMg5Mn1Ti(A))"],c:2,e:"Au-dessus de 65 °C, plus de 3 % de magnésium rend le métal sensible à la corrosion sous contrainte : <b>5554</b>, sur un métal de base de type 5454."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 3":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="non-ferreux-cours2-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 3 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="non-ferreux-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

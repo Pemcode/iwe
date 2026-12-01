@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corrosion et usure, cours 1 : la corrosion des métaux et des soudures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Corrosion, usure et rechargement</p>
+        <h1>La corrosion des métaux et des soudures : la pile qu'on n'a pas voulue</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>1 sur 2 : pile de corrosion, couples, corrosions localisées, contraintes, protection</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>couche passive et PREN (Inox, cours 1) ; sensibilisation et rochage (Inox, cours 4) ; contraintes résiduelles et détensionnement (Soudabilité, cours 4)</b></div>
+      <div><small>À la fin tu sais</small><b>expliquer la corrosion comme une pile et chiffrer une vitesse par la loi de Faraday ; prévoir le sens et l'ampleur d'un couple galvanique, y compris entre cordon et tôle ; reconnaître piqûres, crevasses, corrosions intergranulaire, sélective, érosion et frottement, et les points faibles d'une soudure ; expliquer la corrosion sous contrainte, la corrosion-fatigue et la fragilisation par l'hydrogène ; choisir une protection et dimensionner des anodes sacrificielles</b></div>
+    </div>
+  </div>
+  <p class="lede">La corrosion est une pile en court-circuit : une zone du métal se dissout, une autre rend les électrons à l'oxygène, et l'eau ferme le circuit. Ce cours démonte cette pile, montre comment deux métaux, un interstice ou une contrainte l'accélèrent, et pourquoi une soudure en concentre si souvent les conditions. Il finit par les cinq façons de s'en protéger, de la conception à la protection cathodique. Les manipulations coupent les maillons de la pile, chiffrent un couple, suivent une caverne, ferment le triangle de la corrosion sous contrainte et pèsent des anodes.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : l'anode et ce qui attaque en rouge, les défauts en violet, les choix en vert, les courants et efforts en orange, la cathode et les mesures en bleu, l'eau et les films en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">anode</span><span class="sig">Cl⁻</span><span class="tau">piqûre</span><span class="tau">fissure</span></div><p><span class="sig">rouge</span> : l'anode et ce qui attaque (dissolution, chlorures, acidité) ; <span class="tau">violet</span> : les défauts (piqûres, crevasses, fissures)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les réglages</small><div class="cc-syms"><span class="mat">PREN</span><span class="mat">Zn</span><span class="frc">e⁻</span><span class="frc">σ</span></div><p>en <span class="mat">vert</span> : ce qu'on choisit (matériau, forme, revêtement, anode, traitement) ; en <span class="frc">orange</span> : les courants d'électrons et les contraintes</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">cathode</span><span class="eps">E</span><span class="eps">v</span><span class="gam">H₂O</span></div><p><span class="eps">bleu</span> : la cathode et ce qu'on mesure (potentiel, vitesse, masse) ; <span class="gam">bleu-vert</span> : l'eau, l'électrolyte et les films</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b>Noir</b> : la géométrie dessinée (pièces, joints, interstices).</div>
+    <div><b class="wcol">Bronze</b> : le métal déposé et les encadrés « métier » 🔥.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 La pile de corrosion</a>
+    <a href="#c2">2 Le couple galvanique</a>
+    <a href="#c3">3 Piqûres, crevasses et autres corrosions localisées</a>
+    <a href="#c4">4 Corrosion et contraintes</a>
+    <a href="#c5">5 Se protéger</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">Cr ≥ 10,5 % · <span class="mat">PREN</span> = Cr + 3,3 Mo + 16 N</div>Le chrome forme une <span class="gam">couche passive</span> de quelques nanomètres ; le PREN classe la tenue aux piqûres (Inox, cours 1).</div>
+    <div><div class="f">carbures de chrome → joint de grains appauvri</div>La <span class="tau">sensibilisation</span> d'un inox dans la ZAT ouvre la voie à la corrosion intergranulaire (Inox, cours 4).</div>
+    <div><div class="f"><span class="frc">σ<sub>rés</sub></span> ≈ R<sub>e</sub> près d'un cordon</div>Le soudage laisse des contraintes résiduelles de traction ; le détensionnement les abaisse (Soudabilité, cours 4).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.14 « Introduction à la corrosion »</b>, dans le domaine « Comportement des matériaux en soudage » du référentiel de l'IIW. Attendus de l'IWE : expliquer le mécanisme électrochimique, reconnaître les principales formes de corrosion, dire comment le soudage les favorise, et choisir un moyen de protection.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>ISO 8044</b> : vocabulaire de la corrosion ; <b>ISO 12944</b> : peintures anticorrosion des structures en acier ; <b>EN 12473</b> : principes de la protection cathodique en eau de mer ; <b>ISO 15156</b> : matériaux pour les milieux contenant de l'H<sub>2</sub>S. <b>ECS</b> : électrode au calomel saturé ; <b>Ag/AgCl</b> et <b>Cu/CuSO<sub>4</sub></b> : autres électrodes de référence ; <b>PREN</b> : indice de résistance aux piqûres ; <b>CSC</b> : corrosion sous contrainte ; <b>ZAT</b> : zone affectée thermiquement ; <b>HV</b> : dureté Vickers. Les manipulations sont des modèles pédagogiques ; les potentiels sont des ordres de grandeur.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>La corrosion coûte environ 3 % du produit mondial chaque année, et une soudure en réunit souvent les conditions : deux métaux au contact, des interstices, une ZAT modifiée, des contraintes de traction. Bien souder, c'est aussi souder pour durer.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="here"><b>1 La corrosion des métaux et des soudures</b>Pile de corrosion, couples, corrosions localisées, contraintes, protection.</div>
+    <div><b>2 L'usure et le rechargement dur</b>Mécanismes d'usure, dilution, EN 14700.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>La pile de corrosion</b><p>Anode, cathode, électrolyte, et la loi de Faraday.</p></li>
+    <li><span class="dot">2</span><b>Le couple galvanique</b><p>Deux métaux, un écart de potentiel, un rapport de surfaces.</p></li>
+    <li><span class="dot">3</span><b>Piqûres, crevasses et autres corrosions localisées</b><p>Quand une petite zone paie pour toute la pièce.</p></li>
+    <li><span class="dot">4</span><b>Corrosion et contraintes</b><p>Le triangle de la corrosion sous contrainte, la fatigue et l'hydrogène.</p></li>
+    <li><span class="dot">5</span><b>Se protéger</b><p>Le bon métal, la bonne forme, un milieu adouci, une peau, un courant.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>La pile de corrosion</h2><p>Anode, cathode, électrolyte, et la loi de Faraday</p></div>
+    <div class="c-img"><span class="ico">💧</span><span><small>Image à retenir</small>La goutte d'Evans : au centre de la goutte, là où l'oxygène manque, le métal se dissout ; au bord, l'oxygène capte les électrons ; la rouille se dépose en anneau entre les deux</span></div>
+  </div>
+
+  <p>Pose une goutte d'eau salée sur une tôle d'acier : au bout de quelques heures, le centre est attaqué et un anneau de rouille s'est formé autour. Tu viens de fabriquer une <span class="sig">pile</span> en court-circuit. Au centre, où l'oxygène arrive mal, le fer s'oxyde et passe en solution ; au bord, l'oxygène de l'air reçoit les électrons partis du centre par le métal. L'eau salée ferme le circuit. Sans l'un de ces maillons, rien ne se passe.</p>
+
+  <div class="def"><b>📖 La pile de corrosion.</b> Quatre maillons. L'<b>anode</b>, où le métal s'oxyde : M → M<sup>n+</sup> + n e<sup>−</sup>. La <b>cathode</b>, où une espèce du milieu se réduit : O<sub>2</sub> + 2 H<sub>2</sub>O + 4 e<sup>−</sup> → 4 OH<sup>−</sup> en eau neutre aérée, 2 H<sup>+</sup> + 2 e<sup>−</sup> → H<sub>2</sub> en milieu acide. L'<b>électrolyte</b>, qui transporte les ions. Le <b>contact électrique</b>, qui transporte les électrons. Anode et cathode peuvent être deux zones d'un même métal (hétérogénéité, aération inégale, contrainte, rayure) ou deux métaux. Le <b>potentiel</b> mesure l'aptitude d'un métal à s'oxyder : le plus actif devient l'anode, le plus noble la cathode.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">v</span> = <span class="sig">i</span>·M / (n·F·ρ)</span></div><p class="cap">Loi de Faraday : chaque atome dissous libère n électrons. <span class="eps">v</span> vitesse d'amincissement ; <span class="sig">i</span> densité de courant de corrosion ; M masse molaire ; n valence ; F = 96 485 C/mol ; ρ masse volumique. Pour l'acier, 1 µA/cm² ≈ 11,6 µm par an.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : la goutte d'Evans</p>
+    <p class="lab-sub">Choisis le métal et la densité de courant, puis coupe un maillon de la pile : regarde ce qui disparaît et ce que devient la perte d'épaisseur.<span class="predict">🔮 Prédis d'abord : dans une eau désaérée, la tôle se corrode-t-elle encore ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="Fe" type="button">Acier</button>
+      <button class="btn" data-g="Zn" type="button">Zinc</button>
+      <button class="btn" data-g="Al" type="button">Aluminium</button>
+      <button class="btn" data-g="Cu" type="button">Cuivre</button>
+    </div>
+    <div class="btns" id="m1c">
+      <button class="btn on" data-g="tout" type="button">Goutte d'eau salée</button>
+      <button class="btn" data-g="sec" type="button">Sécher ou peindre</button>
+      <button class="btn" data-g="desaere" type="button">Désaérer</button>
+      <button class="btn" data-g="cathodique" type="button">Anode sacrificielle</button>
+    </div>
+    <div class="ctrl"><label for="m1i">Densité de courant <span class="sig">i</span></label><input type="range" id="m1i" min="1" max="50" step="1" value="9"><output id="m1io"></output></div>
+    <svg id="m1svg" role="img" aria-label="Goutte d'eau sur une tôle : anode au centre, cathode au bord, électrons dans le métal"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Un acier nu en eau de mer perd de l'ordre de 0,1 mm par an : c'est une densité de courant i = 100 / 11,6 ≈ 8,6 µA/cm². Pour le zinc, M = 65,4 g/mol, n = 2, ρ = 7,14 g/cm³, d'où 15 µm/an par µA/cm². Cette corrosion <b>uniforme</b> se prévoit : on donne à la tôle une <span class="mat">surépaisseur de corrosion</span>, par exemple 3 mm pour trente ans à 0,1 mm/an. Les corrosions <b>localisées</b>, elles, concentrent la même perte sur une petite surface et percent la paroi bien plus tôt : ce sont elles que les chapitres suivants traquent.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'anode positive.</b> En électrolyse, l'anode est le pôle positif ; dans une pile de corrosion, c'est le pôle négatif. Seule définition sûre : l'anode est là où se fait l'oxydation, donc là où le métal disparaît.</div>
+  <div class="mnemo"><b>🧠 Moyen mnémotechnique :</b> Anode et Oxydation commencent par une voyelle, Cathode et Réduction par une consonne.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : potentiel standard et diagramme de Pourbaix</summary>
+    <p>Le potentiel standard d'un couple M<sup>n+</sup>/M, mesuré par rapport à l'électrode à hydrogène, classe les métaux du plus réducteur (magnésium, zinc) au plus noble (or, platine). La loi de Nernst le corrige selon la concentration des ions. Le diagramme de Pourbaix croise potentiel et pH et y découpe trois domaines : immunité (le métal ne réagit pas), corrosion (ions en solution) et passivité (un oxyde protecteur se forme). La protection cathodique pousse le métal vers l'immunité ; un inox vit dans la passivité.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Anode, cathode, électrolyte, contact : coupe un maillon, la corrosion s'arrête.</li>
+      <li>Anode : oxydation, le métal disparaît ; cathode : O<sub>2</sub> ou H<sup>+</sup> réduits.</li>
+      <li>Faraday : acier, 1 µA/cm² ≈ 11,6 µm/an.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Le couple galvanique</h2><p>Deux métaux, un écart de potentiel, un rapport de surfaces</p></div>
+    <div class="c-img"><span class="ico">🔋</span><span><small>Image à retenir</small>La pile involontaire : relie deux métaux dans l'eau de mer, le moins noble se sacrifie, et d'autant plus vite que l'autre est grand</span></div>
+  </div>
+
+  <p>Visse des rivets d'acier dans une tôle de cuivre et plonge le tout dans l'eau de mer : les rivets disparaissent en quelques mois. Fais l'inverse, des rivets de cuivre dans une tôle d'acier : presque rien ne change. Dans les deux cas, l'acier est l'<span class="sig">anode</span>. Ce qui diffère, c'est la taille de la <span class="eps">cathode</span> : elle capte l'oxygène sur toute sa surface et réclame les électrons correspondants à l'anode.</p>
+
+  <div class="def"><b>📖 Corrosion galvanique.</b> Deux métaux différents, en contact électrique dans un même électrolyte, forment une pile : le moins noble se corrode plus vite, le plus noble est protégé. La <b>série galvanique</b> classe les métaux selon leur potentiel mesuré dans un milieu donné, par exemple l'eau de mer : de l'actif au noble, magnésium, zinc, aluminium, acier, cuivre, cupronickels, inox passif, titane. L'écart de potentiel ΔE donne le <b>sens</b> du couple, pas son <b>ampleur</b> : celle-ci dépend du rapport des surfaces, de la conductivité du milieu et de la température. La série peut même s'inverser : le zinc couvert de ses produits de corrosion peut devenir plus noble que l'acier dans certaines eaux chaudes.</div>
+
+  <div class="fx"><div class="row big"><span>accélération de l'anode ≈ 1 + f(ΔE) × <span class="eps">S<sub>cathode</sub></span> / <span class="sig">S<sub>anode</sub></span></span></div><p class="cap">Modèle de la manipulation : en eau de mer, la réaction cathodique, limitée par l'arrivée d'oxygène, est proportionnelle à la surface de la cathode ; f(ΔE) passe de 0 à 1 quand l'écart de potentiel dépasse quelques centaines de millivolts.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la pile involontaire</p>
+    <p class="lab-sub">Choisis la petite pièce (rivet, boulon, cordon) et la grande pièce, puis le rapport de leurs surfaces mouillées : la barre donne l'accélération de la corrosion de l'anode.<span class="predict">🔮 Prédis d'abord : un cordon d'acier moins noble de 30 mV seulement que sa tôle s'use-t-il beaucoup plus vite ?</span></p>
+    <div class="btns" id="m2p">
+      <button class="btn" data-g="Zn" type="button">Zinc</button>
+      <button class="btn" data-g="Al" type="button">Aluminium</button>
+      <button class="btn on" data-g="Fe" type="button">Acier</button>
+      <button class="btn" data-g="cm" type="button">Cordon moins noble</button>
+      <button class="btn" data-g="cp" type="button">Cordon plus noble</button>
+      <button class="btn" data-g="Cu" type="button">Cuivre</button>
+      <button class="btn" data-g="Ix" type="button">Inox 316</button>
+      <button class="btn" data-g="Ti" type="button">Titane</button>
+    </div>
+    <div class="btns" id="m2g">
+      <button class="btn" data-g="Al" type="button">Tôle d'aluminium</button>
+      <button class="btn" data-g="Fe" type="button">Tôle d'acier</button>
+      <button class="btn on" data-g="Cu" type="button">Tôle de cuivre</button>
+      <button class="btn" data-g="Ix" type="button">Tôle d'inox 316</button>
+    </div>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Agrandir la grande pièce</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2s">Surface grande / petite</label><input type="range" id="m2s" min="0" max="2" step="0.1" value="1.7"><output id="m2so"></output></div>
+    <svg id="m2svg" role="img" aria-label="Série galvanique, deux pièces en contact et accélération de la corrosion de l'anode"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Rivets d'acier dans une tôle de cuivre, surfaces dans le rapport 50 : ΔE ≈ 0,32 V, accélération ≈ × 45, soit environ 4,5 mm/an au lieu de 0,1. Rivets de cuivre dans l'acier : × 1,02. Sur un cordon, même logique : s'il est moins noble que la tôle de 30 mV seulement, avec une tôle vingt fois plus grande, il se corrode environ 4,6 fois plus vite, et la surépaisseur du joint fond en quelques années. On choisit donc un métal d'apport <span class="mat">un peu plus noble</span> que la tôle, légèrement plus allié (nickel, cuivre) pour les aciers en eau de mer.</p>
+
+  <div class="warn"><b>⚠️ Piège : peindre seulement l'anode.</b> Chaque rayure de la peinture devient une minuscule anode face à toute la cathode nue : la tôle perce en un point. On peint la cathode, ou les deux.</div>
+  <div class="weld"><b>🔥 À l'atelier</b>, on isole les métaux différents (rondelles et fourreaux isolants, joints), on rapproche leurs potentiels, ou l'on passe par un insert bimétallique, comme pour l'aluminium sur l'acier (Non-ferreux, cours 2).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la série galvanique en chiffres</summary>
+    <p>En eau de mer en écoulement, par rapport à l'électrode au calomel saturé, la série classique de LaQue, dont l'ASTM G82 décrit l'usage, donne environ : magnésium −1,6 V ; zinc −1,0 V ; alliages d'aluminium −0,76 à −1,0 V ; acier et fonte −0,60 à −0,72 V ; cuivre −0,3 V ; cupronickel 90/10 −0,25 V ; inox 316 passif 0 à −0,1 V ; titane vers 0 V. Un inox dépassivé, dans une crevasse, retombe vers −0,5 V : il peut devenir l'anode du même inox resté passif.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Le moins noble se corrode ; ΔE donne le sens, les surfaces l'ampleur.</li>
+      <li>Petite anode, grande cathode : danger. Peindre la cathode.</li>
+      <li>Cordon un peu plus noble que la tôle ; isoler les métaux différents.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Piqûres, crevasses et autres corrosions localisées</h2><p>Quand une petite zone paie pour toute la pièce</p></div>
+    <div class="c-img"><span class="ico">🕳️</span><span><small>Image à retenir</small>La caverne qui s'acidifie : dans un interstice où l'eau ne se renouvelle pas, l'oxygène s'épuise, le fond devient acide et ronge le métal, pendant que la surface aérée sert de cathode</span></div>
+  </div>
+
+  <p>Les métaux passifs, inox et aluminium en tête, résistent partout où leur couche d'oxyde tient. Ils cèdent là où elle ne se reforme plus : au fond d'un <span class="tau">interstice</span> où l'eau stagne, ou en un point faible du film d'où part une <span class="tau">piqûre</span>. La perte de masse est infime, mais toute la pile se concentre sur quelques millimètres carrés : la paroi peut être percée en quelques jours.</p>
+
+  <div class="def"><b>📖 Corrosion caverneuse et piqûres.</b> Dans un <b>interstice</b> (sous un joint, une tête de vis, un dépôt, entre deux tôles), l'oxygène s'épuise vite : une <b>pile d'aération différentielle</b> se forme, l'interstice devient anode. Les ions métalliques qui s'y accumulent attirent les chlorures et s'hydrolysent : le pH tombe vers 1 à 3, la teneur en chlorures monte à plusieurs fois celle du milieu, la couche passive cède, et l'attaque s'entretient d'elle-même. La <b>piqûre</b> naît sans interstice, sur un défaut du film (une inclusion qui débouche, par exemple), puis suit le même mécanisme. Chlorures, bromures, hypochlorites et H<sub>2</sub>S l'aggravent ; le PREN classe la tenue des inox, plus de 40 en eau de mer (Inox, cours 1).</div>
+
+  <div class="fx"><div class="row big"><span>interstice → <span class="eps">O<sub>2</sub> ↓</span> → M<sup>n+</sup> + <span class="sig">Cl<sup>−</sup></span> → <span class="sig">pH 1 à 3</span> → <span class="tau">attaque</span></span></div><p class="cap">Une incubation de quelques jours ou semaines, puis une attaque qui s'accélère seule. Sans interstice, pas de caverne.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : la caverne</p>
+    <p class="lab-sub">Choisis l'assemblage, le milieu et l'inox, puis fais défiler les étapes : les jauges suivent l'oxygène, les chlorures et l'acidité dans l'interstice.<span class="predict">🔮 Prédis d'abord : un recouvrement en 316L soudé d'un seul côté tient-il en eau de mer ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn" data-g="bout" type="button">Bout à bout pénétré</button>
+      <button class="btn" data-g="racine" type="button">Racine non pénétrée</button>
+      <button class="btn on" data-g="recouv" type="button">Recouvrement d'un côté</button>
+      <button class="btn" data-g="boulon" type="button">Boulonné, joint fibreux</button>
+    </div>
+    <div class="btns" id="m3m">
+      <button class="btn" data-g="douce" type="button">Eau douce</button>
+      <button class="btn on" data-g="mer" type="button">Eau de mer</button>
+    </div>
+    <div class="btns" id="m3x">
+      <button class="btn" data-g="304L" type="button">304L</button>
+      <button class="btn on" data-g="316L" type="button">316L</button>
+      <button class="btn" data-g="sd" type="button">Super-duplex</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Laisser vieillir</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <svg id="m3svg" role="img" aria-label="Coupe de l'assemblage et jauges d'oxygène, de chlorures et d'acidité dans l'interstice"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Une soudure fabrique facilement des interstices : racine non pénétrée, manque de fusion débouchant, recouvrement soudé d'un seul côté, cordons discontinus, caniveaux, projections. Elle affaiblit aussi le film passif : <span class="tau">teintes d'oxydation</span> d'un envers mal protégé (Inox, cours 4), ségrégations du métal fondu qui y abaissent le PREN local. D'où les règles : souder pénétré et continu, meuler et décaper, puis repassiver ; pour les inox les plus alliés, un métal d'apport <span class="mat">sur-allié</span> en molybdène ou en nickel.</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Autre forme</th><th>Ce qui se passe</th><th>Lien avec le soudage, remède</th></tr></thead>
+    <tbody>
+      <tr><td>Intergranulaire</td><td>Les joints de grains, appauvris ou pollués, se dissolvent ; le métal se désagrège.</td><td>ZAT sensibilisée des inox : bas carbone ou stabilisé (Inox, cours 4).</td></tr>
+      <tr><td>Sélective</td><td>Un élément part seul : dézincification d'un laiton, qui rougit et devient spongieux.</td><td>Apport et métal adaptés (laiton à l'arsenic, cupronickel).</td></tr>
+      <tr><td>Érosion, cavitation</td><td>Un fluide rapide ou des bulles qui implosent arrachent le film protecteur.</td><td>Surépaisseur de racine excessive dans un tube : turbulences ; meuler, éviter les ressauts.</td></tr>
+      <tr><td>Frottement</td><td>De petits débattements sous charge usent le film à chaque cycle.</td><td>Lubrifier, durcir, supprimer les vibrations.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="warn"><b>⚠️ Piège : juger une piqûre au poids.</b> La perte de masse est négligeable, la paroi est percée. On contrôle la profondeur des piqûres, pas la masse perdue.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : potentiel et température de piqûre</summary>
+    <p>Sur une courbe de polarisation, un métal passif garde un courant très faible jusqu'au <b>potentiel de piqûre</b>, où le courant s'envole : plus il est haut, mieux le métal résiste. On compare aussi les inox par leur <b>température critique de piqûre</b> dans une solution de chlorure ferrique normalisée : au-dessus de cette température, des piqûres apparaissent. Les deux grandeurs montent avec le PREN.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Caverne : oxygène épuisé, chlorures, pH 1 à 3, attaque autocatalytique.</li>
+      <li>Souder pénétré, continu, sans recouvrement ouvert ; décaper, repassiver.</li>
+      <li>Intergranulaire, sélective, érosion, frottement : reconnaître la forme d'abord.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Corrosion et contraintes</h2><p>Le triangle de la corrosion sous contrainte, la fatigue et l'hydrogène</p></div>
+    <div class="c-img"><span class="ico">🔺</span><span><small>Image à retenir</small>Le triangle : un milieu, un matériau sensible à ce milieu, une traction ; les trois côtés réunis, la fissure traverse la paroi ; supprime un côté, elle ne naît pas</span></div>
+  </div>
+
+  <p>Un milieu presque inoffensif pour un métal au repos peut le fissurer de part en part s'il est tendu. La paroi ne s'amincit pas, aucune rouille ne prévient : des fissures fines et ramifiées la traversent. Et la traction, le soudage la fournit gratuitement : près d'un cordon brut, les <span class="frc">contraintes résiduelles</span> atteignent la limite d'élasticité. Il suffit alors du bon milieu et d'un matériau sensible à ce milieu.</p>
+
+  <div class="def"><b>📖 Corrosion sous contrainte (CSC).</b> Fissuration sous l'action conjointe d'une <b>contrainte de traction</b>, statique, appliquée ou résiduelle, et d'un <b>milieu spécifique</b> au matériau ; la compression, elle, protège. Couples classiques : inox austénitique et chlorures chauds (au-delà de 60 °C environ) ; acier au carbone et soude chaude (fragilité caustique) ; laiton et ammoniac ; acier et H<sub>2</sub>S humide, où la fissuration par l'hydrogène frappe les zones dures, d'où une dureté limitée vers 250 HV par l'ISO 15156. La <b>corrosion-fatigue</b> associe un milieu et des contraintes cycliques : il n'y a plus de limite d'endurance. La <b>fragilisation par l'hydrogène</b> vient de l'hydrogène atomique fourni par la corrosion, une protection cathodique trop poussée ou le soudage : cloques, décohésions, ruptures différées, hydrures dans le titane ou le zirconium.</div>
+
+  <div class="fx"><div class="row big"><span>CSC = <span class="sig">milieu</span> ∩ <span class="mat">matériau sensible</span> ∩ <span class="frc">traction</span></span></div><p class="cap">Les trois en même temps. Les remèdes en retirent un : changer de milieu ou de matériau, ou supprimer la traction en surface.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : le triangle</p>
+    <p class="lab-sub">Choisis le couple métal-milieu, l'état du joint et la contrainte de service : les côtés allumés en rouge sont réunis, ceux en vert pointillé manquent.<span class="predict">🔮 Prédis d'abord : un réservoir en inox austénitique brut de soudage, à vide (contrainte de service nulle), est-il à l'abri dans un milieu chloruré chaud ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn on" data-g="inox" type="button">Inox + chlorures chauds</button>
+      <button class="btn" data-g="duplex" type="button">Duplex + chlorures chauds</button>
+      <button class="btn" data-g="caus" type="button">Acier + soude chaude</button>
+      <button class="btn" data-g="laiton" type="button">Laiton + ammoniac</button>
+      <button class="btn" data-g="h2s" type="button">Acier + H₂S humide</button>
+    </div>
+    <div class="btns" id="m4t">
+      <button class="btn on" data-g="brut" type="button">Brut de soudage</button>
+      <button class="btn" data-g="detente" type="button">Détensionné</button>
+      <button class="btn" data-g="grenaille" type="button">Grenaillé</button>
+    </div>
+    <div class="ctrl"><label for="m4s">Contrainte de service</label><input type="range" id="m4s" min="0" max="60" step="5" value="0"><output id="m4so"></output></div>
+    <svg id="m4svg" role="img" aria-label="Triangle milieu, matériau, traction et jauge de la contrainte en surface"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Brut de soudage, la surface près du cordon est tendue à hauteur de la limite d'élasticité : même à vide, le réservoir en inox fissure. Détensionné, il ne garde qu'environ 20 % de R<sub>e</sub> (valeur du modèle) ; mais une contrainte de service de 30 % le refait basculer. Le <span class="mat">grenaillage</span> met la surface en compression, d'environ −40 % de R<sub>e</sub> dans le modèle, et protège même sous charge modérée. En milieu H<sub>2</sub>S, le détensionnement sert deux fois : il relâche les contraintes et abaisse la dureté de la ZAT, ce que le grenaillage ne fait pas. Contre les chlorures chauds, le plus sûr reste de changer de matériau : un duplex résiste bien mieux qu'un austénitique.</p>
+
+  <div class="warn"><b>⚠️ Piège : « pas de charge, pas de fissure ».</b> Les contraintes résiduelles d'un cordon brut suffisent à elles seules à la CSC ; la charge de service n'est pas nécessaire.</div>
+  <div class="weld"><b>🔥 Le soudeur agit sur deux côtés :</b> la traction (détensionnement, grenaillage, martelage, séquence de soudage) et le matériau (dureté de la ZAT, apport adapté, sensibilisation évitée).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : corrosion-fatigue et hydrogène</summary>
+    <p>Dans l'air, un acier a une limite d'endurance : en dessous, il supporte une infinité de cycles. En eau de mer, la courbe de Wöhler continue de descendre : chaque cycle rompt le film protecteur en fond de fissure, et la corrosion y entre. On réduit les contraintes, on soigne les pieds de cordon et l'on met la surface en compression. L'hydrogène atomique, lui, diffuse dans l'acier, se recombine en gaz dans les défauts (cloques) ou fragilise le réseau ; les aciers à haute résistance et les zones dures y sont les plus sensibles.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>CSC : milieu, matériau sensible, traction ; la compression protège.</li>
+      <li>Contraintes résiduelles ≈ R<sub>e</sub> : détensionner ou grenailler.</li>
+      <li>H<sub>2</sub>S : dureté limitée vers 250 HV ; fatigue en milieu : pas de limite d'endurance.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Se protéger</h2><p>Le bon métal, la bonne forme, un milieu adouci, une peau, un courant</p></div>
+    <div class="c-img"><span class="ico">🛡️</span><span><small>Image à retenir</small>Les cinq boucliers : choisir le métal, dessiner la pièce, adoucir le milieu, couvrir la surface, et faire passer un courant qui transforme toute la pièce en cathode</span></div>
+  </div>
+
+  <p>Chaque protection coupe un maillon de la pile du chapitre 1. Choisir un métal passif ou plus noble, c'est rendre l'anode paresseuse ; dessiner sans recoin ni rétention d'eau, c'est priver la pile d'électrolyte ; un inhibiteur freine une réaction ; un revêtement isole le métal ; la <span class="mat">protection cathodique</span>, enfin, force toute la pièce à devenir cathode. On les combine presque toujours.</p>
+
+  <div class="def"><b>📖 Les cinq moyens.</b> <b>Le matériau</b> : inox, cupronickel, titane, ou acier avec surépaisseur. <b>La géométrie</b> : drainage, pas de rétention, assemblages soudés continus plutôt que boulonnés ou rivetés, pas de changements brusques de section dans les conduites. <b>Les inhibiteurs</b>, ajoutés en petite quantité au milieu (eaux de refroidissement, acides) ; un inhibiteur passivant sous-dosé peut aggraver les piqûres. <b>Les revêtements</b> : <i>anodique</i>, moins noble que l'acier, comme le zinc de la galvanisation, qui protège même rayé ; <i>cathodique</i>, plus noble (nickel, étain, cuivre), qui ne protège que continu ; peintures de 100 à 200 µm en plusieurs couches. <b>La protection électrochimique</b> : <i>cathodique</i>, par anodes sacrificielles (zinc, aluminium, magnésium) ou par courant imposé ; <i>anodique</i>, qui maintient un métal passivable dans son domaine passif.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">E</span> ≤ −0,80 V (Ag/AgCl) ≈ −0,85 V (Cu/CuSO<sub>4</sub>) · <span class="eps">M</span> = <span class="frc">I</span>·t·8 760 / (C·u)</span></div><p class="cap">Critère usuel de protection de l'acier, et masse d'anodes : <span class="frc">I</span> courant (A), t durée (ans), C capacité de l'anode (environ 780 Ah/kg pour le zinc, 2 000 pour l'aluminium en eau de mer), u part consommable de l'anode, 0,9 ici.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : la pièce devenue cathode</p>
+    <p class="lab-sub">Protège 1 000 m² d'acier immergés en eau de mer, avec un besoin de 0,1 A/m² pour l'acier nu : choisis l'anode, la peinture et la durée.<span class="predict">🔮 Prédis d'abord : pour vingt ans, faut-il plus de zinc ou plus d'aluminium, et combien de fois plus ?</span></p>
+    <div class="btns" id="m5g">
+      <button class="btn" data-g="Zn" type="button">Zinc</button>
+      <button class="btn on" data-g="Al" type="button">Aluminium</button>
+      <button class="btn" data-g="Mg" type="button">Magnésium</button>
+    </div>
+    <div class="btns" id="m5p">
+      <button class="btn on" data-g="nu" type="button">Acier nu</button>
+      <button class="btn" data-g="peint" type="button">Acier peint</button>
+    </div>
+    <div class="btns" id="m5pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Allonger la durée</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m5a">Durée de protection <span class="mat">t</span></label><input type="range" id="m5a" min="5" max="30" step="1" value="20"><output id="m5ao"></output></div>
+    <svg id="m5svg" role="img" aria-label="Échelle des potentiels avec domaines de corrosion, de protection et de surprotection, et masse d'anodes"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exploitation.</b> Acier nu : I = 1 000 m² × 0,1 A/m² = 100 A. Pour vingt ans en aluminium : M = 100 × 20 × 8 760 / (2 000 × 0,9) ≈ 9 700 kg ; en zinc, 2,6 fois plus, environ 25 t. Peint, l'acier ne demande plus qu'une petite part du courant, ici un dixième : 970 kg d'aluminium. Peinture et protection cathodique travaillent ensemble. Les anodes de zinc et d'aluminium tirent l'acier vers −1,03 à −1,05 V : assez pour le protéger, pas assez pour le surprotéger. Le magnésium, vers −1,5 V, le surprotège en eau de mer ; on le réserve aux sols et aux eaux douces.</p>
+
+  <p>Côté soudage : cordons continus, pénétrés, sans interstice ; projections et laitier enlevés ; teintes des inox décapées puis repassivées. Une pièce destinée à la galvanisation garde des trous d'évent et de vidange, et l'on évite les recouvrements fermés. Sur un acier déjà galvanisé, on retire le zinc au droit du joint, on aspire les fumées, puis l'on reconstitue la protection (peinture riche en zinc ou métallisation).</p>
+
+  <div class="warn"><b>⚠️ Piège : protéger plus, c'est mieux.</b> En dessous d'environ −1,05 V (Ag/AgCl), la cathode dégage de l'hydrogène : la peinture se décolle et cloque, et les aciers à haute résistance se fragilisent.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le courant imposé</summary>
+    <p>Pour les grandes structures enterrées ou les longues conduites, un redresseur impose le courant entre la structure (cathode) et des anodes inertes : fer-silicium, graphite, titane revêtu d'oxydes ou platiné. Le réglage se fait sur le potentiel mesuré par des électrodes de référence placées le long de la structure. Plus souple que les anodes sacrificielles, ce système demande une surveillance, et un mauvais réglage surprotège.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Matériau, géométrie, inhibiteur, revêtement, courant : cinq boucliers combinés.</li>
+      <li>Zinc : revêtement anodique, protège même rayé ; nickel, étain : continus seulement.</li>
+      <li>Acier protégé sous −0,80 V (Ag/AgCl) ; M = I·t·8 760/(C·u).</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : chiffrer la corrosion d'une tôle, de rivets et d'un cordon en eau de mer, puis sauver un bac d'eau de mer chaude et son support</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction. Le premier exercice se vérifie dans les manipulations 1 et 2 ; le second se rejoue dans les manipulations 3, 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : une tôle, des rivets et un cordon en eau de mer <span class="lvtag">★ application · chapitres 1 et 2</span></h4>
+    <p>Une tôle d'acier immergée en eau de mer corrode avec une densité de courant mesurée de 8,6 µA/cm² ; elle a reçu une surépaisseur de corrosion de 3 mm. Pour l'acier, 1 µA/cm² ≈ 11,6 µm/an. Dans le modèle du chapitre 2, f(ΔE) ≈ 0,98 pour ΔE = 0,60 V et f(ΔE) ≈ 0,18 pour ΔE = 0,03 V.</p>
+    <p class="q"><b>a)</b> Quelle est la vitesse d'amincissement de la tôle, et combien de temps dure la surépaisseur ?</p>
+    <p class="q"><b>b)</b> On fixe sur une tôle d'inox 316 des rivets en acier ; la tôle a une surface mouillée 50 fois plus grande. Quel métal se corrode, et à quelle vitesse ?</p>
+    <p class="q"><b>c)</b> Sur la tôle d'acier, un cordon est moins noble de 30 mV que la tôle, vingt fois plus grande. Combien de temps dure la surépaisseur du joint ? Quel remède ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> v = 8,6 × 11,6 ≈ 100 µm/an = 0,10 mm/an. La surépaisseur dure 3 / 0,10 = 30 ans.</p>
+      <p><b>b)</b> L'acier, moins noble (ΔE ≈ 0,60 V), est l'anode, face à une cathode 50 fois plus grande : accélération ≈ 1 + 0,98 × 50 ≈ 50, soit environ 5 mm/an. Les rivets disparaissent en quelques mois. Il faut des rivets en inox ou un isolement.</p>
+      <p><b>c)</b> Accélération ≈ 1 + 0,18 × 20 ≈ 4,6, soit 0,46 mm/an : les 3 mm durent environ 6,5 ans au lieu de 30. Remède : un métal d'apport un peu plus noble que la tôle, légèrement allié (nickel, cuivre) ; la tôle, grande anode, s'en aperçoit à peine (manipulation 2, « cordon plus noble »).</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : un bac d'eau de mer chaude et son support <span class="lvtag">★★ synthèse · chapitres 3 à 5</span></h4>
+    <p>Un bac en inox 316L recevra de l'eau de mer à 70 °C. Le projet prévoit des tôles assemblées à recouvrement, soudées d'un seul côté, laissées brutes de soudage. Le bac repose sur une charpente en acier peint dont 1 000 m² seront immergés, à protéger pendant 25 ans.</p>
+    <p class="q"><b>a)</b> Le recouvrement est-il acceptable en eau de mer ? Que se passe-t-il dans l'interstice ?</p>
+    <p class="q"><b>b)</b> Même sans charge, le bac risque-t-il la corrosion sous contrainte ? Pourquoi ?</p>
+    <p class="q"><b>c)</b> Propose deux modifications et vérifie-les dans les manipulations 3 et 4.</p>
+    <p class="q"><b>d)</b> Quelle masse d'anodes en aluminium faut-il pour la charpente (0,1 A/m² pour l'acier nu, un dixième une fois peint, C = 2 000 Ah/kg, u = 0,9) ? Et en zinc (780 Ah/kg) ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Non. Dans l'interstice, l'oxygène s'épuise, les ions métalliques attirent les chlorures et s'hydrolysent, le pH tombe vers 1 à 3 et la couche passive du 316L cède : corrosion caverneuse (manipulation 3, recouvrement, eau de mer, 316L : étape 4).</p>
+      <p><b>b)</b> Oui : inox austénitique, chlorures au-dessus de 60 °C, et contraintes résiduelles du cordon brut proches de R<sub>e</sub>. Les trois côtés du triangle sont réunis sans aucune charge (manipulation 4).</p>
+      <p><b>c)</b> Assembler bout à bout, pénétré et meulé : plus d'interstice. Choisir un duplex ou un super-duplex : PREN ≈ 41, la caverne ne s'amorce plus (manipulation 3), et le côté « matériau » du triangle tombe (manipulation 4). Le détensionnement seul ne suffirait pas sous charge, et laisserait l'interstice.</p>
+      <p><b>d)</b> I = 1 000 × 0,1 × 0,1 = 10 A. M = 10 × 25 × 8 760 / (2 000 × 0,9) ≈ 1 220 kg d'aluminium ; en zinc, 10 × 25 × 8 760 / (780 × 0,9) ≈ 3 120 kg (manipulation 5).</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 2</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 1</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🔋</span><span><small>Image à retenir</small>La pile qu'on n'a pas voulue : une anode qui se dissout, une cathode qui reçoit les électrons, l'eau qui ferme le circuit ; coupe un maillon et la corrosion s'arrête</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">💧</div><h4>La pile</h4><div class="f">anode · cathode · électrolyte · contact</div><p>Anode : M → M<sup>n+</sup> + n e<sup>−</sup> ; cathode : O<sub>2</sub> ou H<sup>+</sup> réduits. Coupe un maillon.</p></div>
+    <div><div class="ic">⚖️</div><h4>Faraday</h4><div class="f"><span class="eps">v</span> = <span class="sig">i</span>·M / (n·F·ρ)</div><p>Acier : 1 µA/cm² ≈ 11,6 µm/an ; 0,1 mm/an ≈ 8,6 µA/cm².</p></div>
+    <div><div class="ic">🔋</div><h4>Le couple</h4><div class="f">Mg · Zn · Al · acier · Cu · inox passif · Ti</div><p>Le moins noble se corrode ; ΔE donne le sens, pas l'ampleur.</p></div>
+    <div><div class="ic">📐</div><h4>Les surfaces</h4><div class="f">× (1 + f·S<sub>c</sub>/S<sub>a</sub>)</div><p>Petite anode, grande cathode : danger. Cordon un peu plus noble ; peindre la cathode.</p></div>
+    <div><div class="ic">🕳️</div><h4>La caverne</h4><div class="f">O<sub>2</sub> ↓ · Cl<sup>−</sup> ↑ · pH 1 à 3</div><p>Interstices et piqûres ; souder pénétré et continu ; PREN &gt; 40 en eau de mer.</p></div>
+    <div><div class="ic">🧩</div><h4>Les autres formes</h4><div class="f">intergranulaire · sélective · érosion · frottement</div><p>ZAT sensibilisée, dézincification, turbulences, vibrations.</p></div>
+    <div><div class="ic">🔺</div><h4>Le triangle</h4><div class="f">milieu ∩ matériau ∩ traction</div><p>CSC ; σ<sub>rés</sub> ≈ R<sub>e</sub> : détensionner, grenailler. H<sub>2</sub>S : ≈ 250 HV au plus.</p></div>
+    <div><div class="ic">🛡️</div><h4>Les cinq boucliers</h4><div class="f">matériau · forme · inhibiteur · revêtement · courant</div><p>Zinc : anodique, protège même rayé ; nickel, étain : cathodiques, continus seulement.</p></div>
+    <div><div class="ic">⚡</div><h4>La cathode forcée</h4><div class="f">E ≤ −0,80 V (Ag/AgCl) · M = I·t·8 760/(C·u)</div><p>Zn 780, Al 2 000 Ah/kg ; surprotection sous −1,05 V : hydrogène.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">⚓ Fun fact : la protection qui marchait trop bien</span>En 1824, Humphry Davy, chargé par l'Amirauté britannique de sauver le doublage en cuivre des coques, y fixe de petites masses de fer ou de zinc : le cuivre cesse de se corroder. Premier navire équipé, le HMS Samarang. Mais le cuivre qui se dissolvait empoisonnait aussi les algues et les coquillages : protégé, il se couvre de salissures, et la marine abandonne le procédé. Il faudra un siècle pour que la protection cathodique du <a href="#c5">chapitre 5</a> s'impose, sur les oléoducs.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Aération différentielle</dt><dd>Pile formée entre une zone pauvre en oxygène, qui devient anode, et une zone aérée, qui devient cathode.</dd>
+    <dt>Anode</dt><dd>Zone où le métal s'oxyde et passe en solution ; dans une pile de corrosion, le pôle négatif.</dd>
+    <dt>Anode sacrificielle</dt><dd>Pièce de métal moins noble (zinc, aluminium, magnésium) reliée à la structure, qui se corrode à sa place.</dd>
+    <dt>Cathode</dt><dd>Zone où une espèce du milieu se réduit (oxygène, ions H<sup>+</sup>) en consommant les électrons de l'anode.</dd>
+    <dt>Corrosion caverneuse</dt><dd>Attaque d'un interstice où le milieu stagne, s'appauvrit en oxygène et s'acidifie.</dd>
+    <dt>Corrosion-fatigue</dt><dd>Fissuration sous contraintes cycliques en milieu corrosif, sans limite d'endurance.</dd>
+    <dt>Corrosion galvanique</dt><dd>Corrosion accélérée du moins noble de deux métaux en contact dans un électrolyte.</dd>
+    <dt>Corrosion intergranulaire</dt><dd>Attaque localisée des joints de grains, par exemple dans une ZAT d'inox sensibilisée.</dd>
+    <dt>Corrosion sélective</dt><dd>Dissolution d'un seul élément ou d'une seule phase, comme la dézincification d'un laiton.</dd>
+    <dt>Corrosion sous contrainte (CSC)</dt><dd>Fissuration par l'action conjointe d'une traction et d'un milieu spécifique au matériau.</dd>
+    <dt>Courant imposé</dt><dd>Protection cathodique où un redresseur fait passer le courant entre la structure et des anodes inertes.</dd>
+    <dt>Électrode de référence</dt><dd>Électrode de potentiel stable servant à mesurer celui d'un métal : calomel saturé (ECS), Ag/AgCl, Cu/CuSO<sub>4</sub>.</dd>
+    <dt>Électrolyte</dt><dd>Milieu conducteur ionique (eau, sol humide) qui ferme le circuit de la pile.</dd>
+    <dt>Inhibiteur</dt><dd>Substance ajoutée en petite quantité au milieu pour ralentir la corrosion.</dd>
+    <dt>Loi de Faraday</dt><dd>Proportionnalité entre la masse de métal dissoute et la charge électrique échangée.</dd>
+    <dt>Passivité</dt><dd>État d'un métal protégé par un film d'oxyde très mince et adhérent.</dd>
+    <dt>Piqûre</dt><dd>Attaque très localisée et profonde d'un métal passif, partie d'un défaut du film.</dd>
+    <dt>PREN</dt><dd>Indice de résistance aux piqûres d'un inox : Cr + 3,3 Mo + 16 N.</dd>
+    <dt>Revêtement anodique, cathodique</dt><dd>Revêtement moins noble que le support (zinc), qui le protège même rayé ; ou plus noble (nickel), qui doit rester continu.</dd>
+    <dt>Série galvanique</dt><dd>Classement des métaux selon leur potentiel mesuré dans un milieu donné.</dd>
+    <dt>Surprotection</dt><dd>Protection cathodique trop poussée : dégagement d'hydrogène, décollement des peintures, fragilisation.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais décrire la pile de corrosion : anode, cathode, électrolyte, contact électrique, et les réactions de chacun.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais calculer une vitesse de corrosion par la loi de Faraday (acier : 1 µA/cm² ≈ 11,6 µm/an).</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais lire une série galvanique et dire quel métal d'un couple se corrode.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais pourquoi une petite anode face à une grande cathode est dangereuse, et pourquoi le cordon doit être un peu plus noble que la tôle.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais expliquer la corrosion caverneuse et les piqûres, et citer les interstices qu'une soudure peut créer.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais reconnaître les corrosions intergranulaire, sélective, par érosion-cavitation et par frottement.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais énoncer les trois conditions de la corrosion sous contrainte et les remèdes du soudeur.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais distinguer corrosion sous contrainte, corrosion-fatigue et fragilisation par l'hydrogène.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais citer les cinq moyens de protection et distinguer revêtement anodique et revêtement cathodique.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais le critère de protection cathodique de l'acier et dimensionner une masse d'anodes sacrificielles.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 2 : l'usure et le rechargement dur.</b> Abrasion, adhésion, érosion et chocs ; reconstitution, couche tampon et dilution ; procédés, désignation EN 14700 et choix d'un rechargement.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 1 sur 2 de la série « Corrosion, usure et rechargement » (sujet 2.14 du planning, « Introduction à la corrosion »). Vocabulaire aligné sur le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+/* Modèles du cours (ordres de grandeur pédagogiques) */
+/* M1 : usure par abrasion selon le rapport des duretés surface / abrasif (HV) ; usure relative 1 sous 0,8, très faible au-delà de 1,3 */
+const ABRA={calc:{n:"calcaire",H:150},quartz:{n:"sable siliceux (quartz)",H:1100},alu:{n:"corindon (alumine)",H:1900}};
+const SURF={acier:{n:"acier de construction",H:180},mart:{n:"acier martensitique",H:650},crc:{n:"carbures de chrome",H:1500},wc:{n:"carbures de tungstène",H:2200}};
+function usure(Hs,Ha){const r=Hs/Ha,w=r<=0.8?1:r>=1.3?0.05:1-0.95*(r-0.8)/0.5;return {r:r,w:w};}
+/* M2 : dilution D = B/(A + B) ; teneur de la couche n : x_n = x_a + (x_b − x_a)·D^n */
+function couches(D,xa,xb,n){const L=[];for(let k=1;k<=n;k++)L.push(xa+(xb-xa)*Math.pow(D,k));return L;}
+const PROC_D={smaw:{n:"électrode enrobée",D:0.30},fcaw:{n:"fil fourré",D:0.25},saw:{n:"arc submergé",D:0.40},pta:{n:"plasma à poudre",D:0.08},laser:{n:"laser",D:0.04}};
+/* M3 : préchauffage de Seferian : Cch = C + (Mn + Cr)/9 + Ni/18 + 7·Mo/90 ; Cc = Cch·(1 + 0,005·e) ; Tp = 350·√(Cc − 0,25) */
+const BASE={s355:{n:"S355",C:0.20,Mn:1.5,Cr:0,Ni:0,Mo:0},c45:{n:"C45",C:0.45,Mn:0.65,Cr:0,Ni:0,Mo:0},crmo:{n:"42CrMo4",C:0.42,Mn:0.75,Cr:1.05,Ni:0,Mo:0.22},mn:{n:"acier au manganèse (X120Mn12)",C:1.2,Mn:12.5,Cr:0,Ni:0,Mo:0}};
+function seferian(k,e){const b=BASE[k],Cch=b.C+(b.Mn+b.Cr)/9+b.Ni/18+7*b.Mo/90,Cc=Cch*(1+0.005*e),Tp=Cc>0.25?350*Math.sqrt(Cc-0.25):0;return {Cch:Cch,Cc:Cc,Tp:Tp,mn:k==="mn"};}
+/* M4 : désignation EN 14700:2022 ; forme, alliage, dureté (HB ou HRC) */
+const FORME={E:"électrode enrobée",S:"fil plein ou baguette pleine",T:"fil fourré ou baguette fourrée",P:"poudre métallique"};
+const ALLIAGE={Fe1:{apt:"p",d:"acier faiblement allié, reconstitution et sous-couche",ty:"C0,2Cr2",HB:true,H:300},Fe9:{apt:"k p (n)",d:"acier austénitique au manganèse, chocs",ty:"C0,8Mn14",HB:true,H:220,Hw:50},Fe15:{apt:"g",d:"fonte au chrome, abrasion",ty:"C5Cr27",HB:false,H:60},Co2:{apt:"t z (c) (s)",d:"alliage de cobalt, chaud et frottement",ty:"C1,1Cr28W4",HB:false,H:42},Fe20:{apt:"c g t z",d:"carbures de tungstène dans une matrice de fer",ty:"WC60",HB:false,H:62}};
+function symDurete(H,HB){if(HB){const T=[[175,150],[225,200],[275,250],[325,300],[375,350],[450,400]];for(const t of T)if(H<=t[0])return String(t[1]);return "400";}
+  const T=[[42,40],[47,45],[52,50],[57,55],[62,60],[67,65]];for(const t of T)if(H<=t[0])return String(t[1]);return "70";}
+/* M5 : choisir une famille selon chocs (0-10), abrasion (0-10) et température ; positions des familles dans le plan chocs-abrasion */
+const FAM=[{n:"aciers austénitiques au manganèse",ch:9,ab:4,chaud:false},{n:"aciers faiblement alliés",ch:6,ab:3,chaud:false},{n:"aciers à outils",ch:6.5,ab:5.5,chaud:true},{n:"inox martensitiques",ch:4,ab:4.8,chaud:true},{n:"fontes au chrome",ch:2.5,ab:8,chaud:false},{n:"fontes au chrome à carbures complexes",ch:1.8,ab:9,chaud:true},{n:"carbures de tungstène",ch:1,ab:10,chaud:false},{n:"alliages de cobalt ou de nickel",ch:4,ab:6.5,chaud:true}];
+function choisir(ch,ab,chaud){let best=null,dm=1e9;FAM.forEach(f=>{const d=Math.hypot(f.ch-ch,f.ab-ab)+(chaud&&!f.chaud?4:0)+(!chaud&&f.chaud?1:0);if(d<dm){dm=d;best=f;}});return best;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(",")).join(" ")},a),svg);
+/* Modèles du cours Corrosion et usure 1 — fonctions pures, schémas pédagogiques */
+const FARADAY=96485,AN=3.15576e7;
+/* M1 : loi de Faraday, vitesse d'amincissement (µm/an) pour une densité de courant i (µA/cm²) */
+const METAUX={Fe:{n:"acier",M:55.85,z:2,rho:7.87},Zn:{n:"zinc",M:65.38,z:2,rho:7.14},Al:{n:"aluminium",M:26.98,z:3,rho:2.70},Cu:{n:"cuivre",M:63.55,z:2,rho:8.96}};
+function vitesse(met,i){const m=METAUX[met];return i*1e-6*m.M/(m.z*FARADAY)*AN/m.rho*1e4;}
+const MAILLON={tout:{n:"goutte d'eau salée sur la tôle",k:1},sec:{n:"surface sèche ou peinte",k:0},desaere:{n:"eau désaérée",k:0.02},cathodique:{n:"protection cathodique",k:0}};
+/* M2 : couple galvanique en eau de mer (potentiels en V par rapport à l'ECS, ordres de grandeur) */
+const POT={Zn:{n:"zinc",E:-1.00},Al:{n:"aluminium 5083",E:-0.85},Fe:{n:"acier",E:-0.65},cm:{n:"cordon moins noble",E:-0.68},cp:{n:"cordon plus noble",E:-0.62},Cu:{n:"cuivre",E:-0.33},Ix:{n:"inox 316 passif",E:-0.05},Ti:{n:"titane",E:0.0}};
+const V_ACIER=0.1;
+function couple(petit,grand,r){const a=POT[petit],b=POT[grand],dE=Math.abs(a.E-b.E),f=1-Math.exp(-dE/0.15);
+  if(a.E<b.E)return {anode:petit,dE:dE,R:r,acc:1+f*r};
+  if(a.E>b.E)return {anode:grand,dE:dE,R:1/r,acc:1+f/r};
+  return {anode:null,dE:0,R:1,acc:1};}
+/* M3 : la caverne, étapes atteintes selon la géométrie, le milieu et le PREN */
+const GEO={bout:{n:"bout à bout pénétré, meulé",cav:false},racine:{n:"racine non pénétrée",cav:true},recouv:{n:"recouvrement soudé d'un côté",cav:true},boulon:{n:"assemblage boulonné, joint fibreux",cav:true}};
+const MAT={"304L":{n:"inox 304L",pren:18},"316L":{n:"inox 316L",pren:24},sd:{n:"super-duplex",pren:41}};
+function etapeMax(geo,mer,mat){if(!GEO[geo].cav)return 0;if(!mer)return 2;return MAT[mat].pren>=40?3:4;}
+const ETAPES=[{o2:1,cl:1,ph:7.5},{o2:0.05,cl:1,ph:7},{o2:0,cl:3,ph:5},{o2:0,cl:5,ph:2.5},{o2:0,cl:6,ph:1.5}];
+/* M4 : le triangle de la corrosion sous contrainte */
+const CSC={inox:{n:"inox austénitique + chlorures chauds",mil:true,mat:true},duplex:{n:"inox duplex + chlorures chauds",mil:true,mat:false},caus:{n:"acier au carbone + soude chaude",mil:true,mat:true},laiton:{n:"laiton + ammoniac",mil:true,mat:true},h2s:{n:"acier + H₂S humide, ZAT dure",mil:true,mat:"durete"}};
+const RESID={brut:100,detente:20,grenaille:-40};
+function triangleCSC(cpl,trait,service){const c=CSC[cpl],sig=Math.min(100,service+RESID[trait]);
+  let mat=c.mat===true;if(c.mat==="durete")mat=trait!=="detente";
+  const ctr=sig>20;return {sig:sig,mil:c.mil,mat:mat,ctr:ctr,risque:c.mil&&mat&&ctr};}
+/* M5 : protection cathodique, potentiels par rapport à Ag/AgCl/eau de mer, masse d'anodes M = I·t·8 760 / (C·u) */
+const ANODE={Zn:{n:"zinc",E:-1.03,C:780},Al:{n:"aluminium-zinc-indium",E:-1.05,C:2000},Mg:{n:"magnésium",E:-1.55,C:null}};
+const E_LIBRE=-0.65,E_PROT=-0.80,E_SUR=-1.05,I_NU=0.1,S_STRUCT=1000,UTIL=0.9;
+function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[an];return {I:I,M:a.C?I*ans*8760/(a.C*UTIL):null};}
+
+/* =========================================================
+   M1 : la goutte d'Evans (les maillons de la pile, loi de Faraday)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sI=$("#m1i"),ro=$("#m1r"),msg=$("#m1msg");
+  let met="Fe",cas="tout";
+  function draw(){
+    const W=svgW(svg),n=W<560,i=+sI.value,k=MAILLON[cas].k,v=vitesse(met,i*k);clear(svg);
+    $("#m1io").textContent=nf(i,0)+NB+"µA/cm²";
+    const cx=W/2,y0=n?124:128,pw=Math.min(W-30,560),dw=pw*0.62,dh=n?70:84;
+    el("rect",{x:cx-pw/2,y:y0,width:pw,height:34,fill:mixc("var(--muted)",22),stroke:"var(--ink)"},svg);
+    {const t=lbl(svg,cx-pw/2+6,y0+22,METAUX[met].n,{fs:12,"font-weight":"700"});fitSize(t,pw/3,8);}
+    if(cas!=="sec"){
+      el("path",{d:"M"+(cx-dw/2)+","+y0+" Q"+cx+","+(y0-2*dh)+" "+(cx+dw/2)+","+y0+" Z",fill:mixc("var(--gam)",22),stroke:"var(--gam)","stroke-width":1.4},svg);
+      {const t=lbl(svg,cx,y0-dh*0.55,"eau salée (électrolyte)",{fs:11,"text-anchor":"middle",fill:"var(--gam)"});fitSize(t,dw*0.7,8);}
+      if(cas!=="cathodique"){el("rect",{x:cx-dw*0.16,y:y0-3,width:dw*0.32,height:6,fill:"var(--sig)"},svg);
+        const t=lbl(svg,cx,y0+50,"anode : le métal se dissout",{fs:11,"text-anchor":"middle",fill:"var(--sig)","font-weight":"700"});fitSize(t,pw*0.6,8);
+        arrow(svg,cx,y0-6,cx,y0-dh*0.32,"var(--sig)",1.6,7);}
+      if(cas!=="desaere"){[-1,1].forEach(s=>{el("rect",{x:cx+s*dw*0.42-dw*0.06,y:y0-3,width:dw*0.12,height:6,fill:"var(--eps)"},svg);
+        arrow(svg,cx+s*dw*0.56,y0-dh*0.75,cx+s*dw*0.42,y0-8,"var(--eps)",1.4,6);});
+        const t=lbl(svg,cx+dw*0.5,y0-dh*0.8,"O₂ de l'air",{fs:11,"text-anchor":"start",fill:"var(--eps)"});fitText(t,4,W-4);
+        const t2=lbl(svg,cx-dw*0.5,y0+50,"cathode : O₂ reçoit les électrons",{fs:10.5,fill:"var(--eps)","text-anchor":"start"});if(n)t2.setAttribute("y",y0+66);fitText(t2,4,W-4);}
+      if(k>=0.5){[-1,1].forEach(s=>{arrow(svg,cx+s*dw*0.1,y0+17,cx+s*dw*0.38,y0+17,"var(--frc)",1.6,6);});
+        const t=lbl(svg,cx,y0+30,"e⁻",{fs:11,"text-anchor":"middle",fill:"var(--frc)"});
+        [-1,1].forEach(s=>el("ellipse",{cx:cx+s*dw*0.27,cy:y0-4,rx:dw*0.06,ry:4,fill:mixc("var(--frc)",55,"var(--sig)")},svg));}
+    }else{const t=lbl(svg,cx,y0-24,"pas d'électrolyte : la pile ne se forme pas",{fs:12,"text-anchor":"middle",fill:"var(--mat)","font-weight":"700"});fitSize(t,pw,8);}
+    if(cas==="cathodique"){el("rect",{x:cx+pw/2-46,y:y0+48,width:40,height:22,fill:mixc("var(--mat)",35),stroke:"var(--mat)"},svg);
+      el("line",{x1:cx+pw/2-26,y1:y0+34,x2:cx+pw/2-26,y2:y0+48,stroke:"var(--frc)","stroke-width":2},svg);
+      const t=lbl(svg,cx+pw/2-50,y0+64,met==="Zn"?"anode de magnésium":"anode de zinc",{fs:11,"text-anchor":"end",fill:"var(--mat)","font-weight":"700"});fitText(t,4,W-4);}
+    setVB(svg,W,y0+(n?80:76));
+    ro.innerHTML=nbsp("<span>i : <b>"+nf(i*k,i*k<1?2:0)+" µA/cm²</b></span><span>perte : <b class='eps'>"+nf(v,v<10?1:0)+" µm/an</b></span><span>en 20 ans : "+nf(v*20/1000,2)+" mm</span>");
+    let st;
+    if(cas==="tout")st="Au centre de la goutte, sous l'eau la plus épaisse, l'oxygène manque : le métal s'y oxyde et passe en solution. Au bord, l'oxygène entre et capte les électrons venus par le métal. Avec "+nf(i,0)+" µA/cm², le "+METAUX[met].n+" perd "+nf(v,v<10?1:0)+" µm par an (loi de Faraday).";
+    else if(cas==="sec")st="Sans électrolyte, les ions ne peuvent pas circuler : la pile est coupée. C'est le rôle des peintures, du drainage et des pièces bien ventilées.";
+    else if(cas==="desaere")st="Sans oxygène, la réaction cathodique manque en eau neutre : la pile s'essouffle (ici à 2 % du courant). D'où la désaération des eaux de chaudière.";
+    else st="Relié à une anode de "+(met==="Zn"?"magnésium, encore moins noble":"zinc")+", tout le "+METAUX[met].n+" devient cathode : c'est l'anode qui se dissout à sa place. La perte de la tôle tombe à zéro.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> anode, cathode, électrolyte et contact : coupe un maillon, la corrosion s'arrête.";
+  }
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{met=b.dataset.g;setOn("#m1g",b);draw();}));
+  $$("#m1c .btn").forEach(b=>b.addEventListener("click",()=>{cas=b.dataset.g;setOn("#m1c",b);draw();}));
+  sI.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le couple galvanique (écart de potentiel, rapport des surfaces)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sR=$("#m2s"),ro=$("#m2r"),msg=$("#m2msg");
+  let petit="Fe",grand="Cu";
+  const rr=()=>Math.pow(10,+sR.value);
+  function draw(){
+    const W=svgW(svg),n=W<560,r=rr(),c=couple(petit,grand,r),A=POT[petit],B=POT[grand];clear(svg);
+    $("#m2so").textContent=nf(r,r<10?1:0)+" ×";
+    /* échelle des potentiels */
+    const ex=n?62:86,ey0=20,ey1=n?210:230,E=v=>ey0+(ey1-ey0)*(0.1-v)/1.2;
+    el("line",{x1:ex,y1:ey0,x2:ex,y2:ey1,class:"axis"},svg);
+    [0,-0.5,-1].forEach(v=>{el("line",{x1:ex-4,y1:E(v),x2:ex,y2:E(v),class:"tick"},svg);lbl(svg,ex-6,E(v)+4,nf(v,1)+" V",{fs:10,"text-anchor":"end"});});
+    lbl(svg,4,ey1+16,"potentiel en eau de mer (ECS)",{fs:10});
+    {const t=lbl(svg,ex+6,ey0+2,"noble",{fs:10,fill:"var(--muted)"});const t2=lbl(svg,ex+6,ey1,"actif",{fs:10,fill:"var(--muted)"});}
+    ["Zn","Al","Fe","Cu","Ix","Ti"].forEach(k=>{const on=k===petit||k===grand;el("circle",{cx:ex,cy:E(POT[k].E),r:on?5:3,fill:on?"var(--ink)":"var(--muted)"},svg);});
+    [petit,grand].forEach((k,j)=>{const y=E(POT[k].E),col=c.anode===k?"var(--sig)":"var(--eps)";el("circle",{cx:ex,cy:y,r:5.5,fill:col},svg);});
+    if(c.dE>0.005){darrow(svg,ex+18,E(Math.max(A.E,B.E)),E(Math.min(A.E,B.E)),"var(--frc)",1.4);
+      const t=lbl(svg,ex+24,(E(A.E)+E(B.E))/2+4,"Δ"+"E = "+nf(c.dE,2)+" V",{fs:11,fill:"var(--frc)","font-weight":"700"});halo(t,svg);}
+    /* pièces */
+    const px0=n?ex+80:ex+150,px1=W-10,pw=px1-px0,py=n?60:70,ph=n?70:80;
+    const colG=c.anode===grand?mixc("var(--sig)",30):mixc("var(--eps)",22),colP=c.anode===petit?"var(--sig)":"var(--eps)";
+    el("rect",{x:px0,y:py,width:pw,height:ph,fill:colG,stroke:"var(--ink)"},svg);
+    const sw=Math.max(6,pw/Math.sqrt(r)*0.5),sh=Math.max(6,ph/Math.sqrt(r)*0.5);
+    el("rect",{x:px0+pw/2-sw/2,y:py+ph/2-sh/2,width:sw,height:sh,fill:colP,stroke:"var(--ink)"},svg);
+    {const t=lbl(svg,px0+4,py-8,"grande pièce : "+B.n,{fs:11,"font-weight":"700"});fitSize(t,pw-4,8);}
+    {const t=lbl(svg,px0+pw/2,py+ph+16,"petite pièce : "+A.n,{fs:11,"text-anchor":"middle","font-weight":"700"});fitSize(t,pw-4,8);}
+    const gy=py+ph+44;
+    {const t=lbl(svg,px0,gy-6,"accélération de l'anode",{fs:11});fitSize(t,pw,8);}
+    const G=v=>px0+pw*Math.log10(Math.max(1,v))/2;
+    el("rect",{x:px0,y:gy,width:pw,height:14,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+    el("rect",{x:px0,y:gy,width:Math.max(2,G(Math.min(c.acc,100))-px0),height:14,fill:c.acc>3?"var(--sig)":c.acc>1.2?"var(--frc)":"var(--mat)"},svg);
+    [1,10,100].forEach(v=>lbl(svg,G(v),gy+28,"× "+v,{fs:10,"text-anchor":v===1?"start":v===100?"end":"middle"}));
+    setVB(svg,W,Math.max(ey1+24,gy+34));
+    const vac=(c.anode==="Fe"||c.anode==="cm")?" ; ≈ "+nf(V_ACIER*c.acc,2)+" mm/an":"";
+    ro.innerHTML=nbsp("<span>anode : <b class='sig'>"+(c.anode?POT[c.anode].n:"aucune")+"</b></span><span>ΔE : "+nf(c.dE,2)+" V</span><span>accélération : <b>× "+nf(c.acc,c.acc<10?2:0)+"</b>"+vac+"</span>");
+    let st;
+    if(!c.anode)st="Deux pièces du même métal : pas de couple, chacune se corrode à sa vitesse propre.";
+    else if(c.anode===petit)st="La petite pièce ("+A.n+") est l'anode, face à une cathode "+nf(r,0)+" fois plus grande : tout le courant que la grande surface réclame sort de la petite. Sa corrosion est multipliée par "+nf(c.acc,0)+".";
+    else st="La grande pièce ("+B.n+") est l'anode : le courant de la petite cathode se répartit sur une grande surface. L'accélération reste de × "+nf(c.acc,2)+".";
+    if(petit==="cm")st+=" C'est la corrosion préférentielle d'un cordon trop peu noble : 30 mV suffisent.";
+    if(petit==="cp")st+=" Le cordon un peu plus noble est protégé par la tôle, qui ne s'en aperçoit presque pas.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> petite anode et grande cathode, danger ; le cordon doit être un peu plus noble que la tôle.";
+  }
+  $$("#m2p .btn").forEach(b=>b.addEventListener("click",()=>{petit=b.dataset.g;setOn("#m2p",b);draw();}));
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{grand=b.dataset.g;setOn("#m2g",b);draw();}));
+  sR.addEventListener("input",draw);
+  player("m2pl",{get:()=>+sR.value/2,set:v=>{sR.value=Math.round(v*20)/10;draw();},dur:5000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : la caverne (aération différentielle, acidification)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const ro=$("#m3r"),msg=$("#m3msg");
+  let geo="recouv",mer=true,mat="316L",et=4;
+  const NOMS=["tout est aéré","l'oxygène s'épuise dans l'interstice","les ions métalliques s'accumulent, les chlorures entrent","hydrolyse : le pH chute","la couche passive cède : attaque"];
+  function joint(x,y,w,h){const g=GEO[geo];
+    const P=(px,py,pw,ph)=>el("rect",{x:px,y:py,width:pw,height:ph,fill:mixc("var(--muted)",20),stroke:"var(--ink)"},svg);
+    let cav=null;
+    if(geo==="bout"){P(x,y+h*0.4,w*0.45,h*0.2);P(x+w*0.55,y+h*0.4,w*0.45,h*0.2);el("path",{d:"M"+(x+w*0.45)+","+(y+h*0.4)+" L"+(x+w*0.55)+","+(y+h*0.4)+" L"+(x+w*0.55)+","+(y+h*0.6)+" L"+(x+w*0.45)+","+(y+h*0.6)+" Z",fill:"var(--weld)"},svg);}
+    else if(geo==="racine"){P(x,y+h*0.4,w*0.45,h*0.2);P(x+w*0.55,y+h*0.4,w*0.45,h*0.2);el("path",{d:"M"+(x+w*0.4)+","+(y+h*0.4)+" L"+(x+w*0.6)+","+(y+h*0.4)+" L"+(x+w*0.55)+","+(y+h*0.5)+" L"+(x+w*0.45)+","+(y+h*0.5)+" Z",fill:"var(--weld)"},svg);cav=[x+w*0.45,y+h*0.5,w*0.1,h*0.1];}
+    else if(geo==="recouv"){P(x,y+h*0.3,w*0.65,h*0.18);P(x+w*0.35,y+h*0.48,w*0.65,h*0.18);el("path",{d:"M"+(x+w*0.65)+","+(y+h*0.3)+" L"+(x+w*0.65)+","+(y+h*0.48)+" L"+(x+w*0.75)+","+(y+h*0.48)+" Z",fill:"var(--weld)"},svg);cav=[x+w*0.35,y+h*0.47,w*0.3,h*0.02+3];}
+    else{P(x,y+h*0.3,w,h*0.15);P(x,y+h*0.5,w,h*0.15);el("rect",{x:x+w*0.25,y:y+h*0.45,width:w*0.5,height:h*0.05,fill:mixc("var(--weld)",30)},svg);
+      el("rect",{x:x+w*0.47,y:y+h*0.2,width:w*0.06,height:h*0.55,fill:mixc("var(--ink)",55)},svg);cav=[x+w*0.1,y+h*0.45,w*0.15,h*0.05];}
+    if(cav&&et>0){const e=Math.min(et,etapeMax(geo,mer,mat));el("rect",{x:cav[0],y:cav[1]-1,width:cav[2],height:cav[3]+2,fill:e>=4?"var(--sig)":e>=3?"var(--tau)":mixc("var(--tau)",45)},svg);}
+    if(!g.cav){const t=lbl(svg,x+w/2,y+h*0.85,"pas d'interstice",{fs:11,"text-anchor":"middle",fill:"var(--mat)","font-weight":"700"});fitSize(t,w,8);}
+  }
+  function draw(){
+    const W=svgW(svg),n=W<560,mx=etapeMax(geo,mer,mat),e=Math.min(et,mx),s=ETAPES[e];clear(svg);
+    const jw=n?W-20:Math.min(300,W*0.42),jh=n?120:170;
+    joint(10,10,jw,jh);
+    const gx0=n?10:jw+40,gy0=n?jh+30:24,gw=(n?W-20:W-gx0-12);
+    const gauges=[["O₂ dans l'interstice",s.o2,1,"var(--eps)",nf(100*s.o2,0)+" %"],["chlorures (× milieu)",s.cl,6,"var(--tau)","× "+nf(s.cl,0)],["acidité (pH)",(7.5-s.ph)/6.5,1,"var(--sig)","pH "+nf(s.ph,1)]];
+    gauges.forEach((g,j)=>{const y=gy0+j*44;{const t=lbl(svg,gx0,y,g[0],{fs:11});fitSize(t,gw*0.6,8);}
+      el("rect",{x:gx0,y:y+6,width:gw,height:14,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+      el("rect",{x:gx0,y:y+6,width:Math.max(1,gw*Math.min(1,g[1]/g[2])),height:14,fill:g[3]},svg);
+      const t=lbl(svg,gx0+gw,y,g[4],{fs:11,"text-anchor":"end","font-weight":"700"});});
+    const ys=gy0+3*44+4;
+    {const t=lbl(svg,gx0,ys,"étape "+e+" : "+NOMS[e],{fs:11.5,"font-weight":"700",fill:e>=4?"var(--sig)":"var(--ink)"});fitSize(t,gw,8);}
+    setVB(svg,W,Math.max(n?0:jh+20,ys+12));
+    ro.innerHTML=nbsp("<span>"+GEO[geo].n+"</span><span>"+(mer?"eau de mer":"eau douce")+"</span><span>"+MAT[mat].n+" (PREN ≈ "+MAT[mat].pren+")</span>");
+    let st;
+    if(!GEO[geo].cav)st="Un bout à bout pénétré et meulé n'offre aucun interstice : l'eau se renouvelle partout, la couche passive tient.";
+    else if(mx===2)st="L'oxygène s'épuise dans l'interstice et des ions métalliques s'y accumulent, mais l'eau douce apporte trop peu de chlorures pour acidifier le fond : l'attaque ne démarre pas.";
+    else if(mx===3)st="En eau de mer, l'interstice s'acidifie, mais un super-duplex (PREN ≈ 41) garde sa couche passive dans ces conditions : l'attaque ne s'amorce pas.";
+    else st="Dans l'interstice privé d'oxygène, les ions métalliques attirent les chlorures, s'hydrolysent, et le pH tombe vers 1 à 3 : la couche passive du "+MAT[mat].n+" cède. L'attaque s'entretient d'elle-même pendant que la surface extérieure, aérée, sert de cathode.";
+    if(e<mx)st="Étape "+e+" : "+NOMS[e]+". "+st;
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> pas d'interstice, pas de caverne : souder pénétré, continu, et choisir un PREN adapté au milieu.";
+  }
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{geo=b.dataset.g;setOn("#m3g",b);et=4;draw();}));
+  $$("#m3m .btn").forEach(b=>b.addEventListener("click",()=>{mer=b.dataset.g==="mer";setOn("#m3m",b);et=4;draw();}));
+  $$("#m3x .btn").forEach(b=>b.addEventListener("click",()=>{mat=b.dataset.g;setOn("#m3x",b);et=4;draw();}));
+  player("m3pl",{get:()=>et/4,set:v=>{et=Math.round(v*4);draw();},dur:5000,steps:4});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : le triangle de la corrosion sous contrainte
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sS=$("#m4s"),ro=$("#m4r"),msg=$("#m4msg");
+  let cpl="inox",trait="brut";
+  const TR={brut:"brut de soudage",detente:"détensionné",grenaille:"grenaillé"};
+  function draw(){
+    const W=svgW(svg),n=W<560,s=+sS.value,t=triangleCSC(cpl,trait,s);clear(svg);
+    $("#m4so").textContent=nf(s,0)+NB+"% de R"+"e";
+    const cx=n?W/2:W*0.32,cy=n?110:120,R=n?80:92;
+    const P=[[cx,cy-R],[cx-R*0.87,cy+R*0.5],[cx+R*0.87,cy+R*0.5]];
+    const sides=[[P[1],P[0],t.mil,"milieu"],[P[0],P[2],t.mat,"matériau"],[P[2],P[1],t.ctr,"traction"]];
+    sides.forEach(q=>{el("line",{x1:q[0][0],y1:q[0][1],x2:q[1][0],y2:q[1][1],stroke:q[2]?"var(--sig)":"var(--mat)","stroke-width":q[2]?5:2,"stroke-dasharray":q[2]?"":"6 5"},svg);
+      const mx=(q[0][0]+q[1][0])/2,my=(q[0][1]+q[1][1])/2,dx=mx-cx,dy=my-cy,L=Math.hypot(dx,dy)||1;
+      const tt=lbl(svg,mx+dx/L*22,my+dy/L*22+4,q[3],{fs:12,"text-anchor":"middle","font-weight":"700",fill:q[2]?"var(--sig)":"var(--mat)"});halo(tt,svg);});
+    {const tt=lbl(svg,cx,cy+8,t.risque?"CSC":"✓",{fs:t.risque?20:24,"text-anchor":"middle","font-weight":"700",fill:t.risque?"var(--sig)":"var(--mat)"});}
+    /* jauge de contrainte */
+    const gx0=n?20:W*0.62,gw=n?W-40:W*0.34,gy=n?cy+R*0.5+50:60;
+    {const tt=lbl(svg,gx0,gy-8,"contrainte en surface (% de Re)",{fs:11});fitSize(tt,gw,8);}
+    const G=v=>gx0+gw*(v+50)/150;
+    el("rect",{x:gx0,y:gy,width:gw,height:16,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+    el("rect",{x:Math.min(G(0),G(t.sig)),y:gy,width:Math.abs(G(t.sig)-G(0)),height:16,fill:t.sig<0?"var(--eps)":t.ctr?"var(--frc)":mixc("var(--frc)",40)},svg);
+    el("line",{x1:G(20),y1:gy-4,x2:G(20),y2:gy+20,stroke:"var(--sig)","stroke-dasharray":"3 2"},svg);
+    el("line",{x1:G(0),y1:gy-4,x2:G(0),y2:gy+20,stroke:"var(--ink)"},svg);
+    [-50,0,50,100].forEach(v=>lbl(svg,G(v),gy+32,nf(v,0),{fs:10,"text-anchor":"middle"}));
+    {const tt=lbl(svg,G(-50),gy+46,"compression",{fs:10,fill:"var(--eps)"});const t2=lbl(svg,G(100),gy+46,"traction",{fs:10,"text-anchor":"end",fill:"var(--frc)"});}
+    setVB(svg,W,Math.max(cy+R*0.5+34,gy+54));
+    ro.innerHTML=nbsp("<span>"+CSC[cpl].n+"</span><span>"+TR[trait]+"</span><span>σ en surface ≈ <b>"+nf(t.sig,0)+" % de Re</b></span>");
+    let st;
+    if(t.risque)st="Les trois côtés sont réunis : milieu agressif pour ce métal, matériau sensible, traction en surface ("+(trait==="brut"?"les contraintes résiduelles du soudage atteignent la limite d'élasticité":nf(t.sig,0)+" % de Re")+"). Des fissures ramifiées peuvent traverser la paroi sans perte de masse visible.";
+    else if(!t.mat)st=cpl==="duplex"?"Un inox duplex résiste bien mieux à la corrosion sous contrainte par les chlorures : le côté « matériau » tombe.":"Le détensionnement abaisse aussi la dureté de la ZAT sous la limite exigée en milieu H₂S : le côté « matériau » tombe.";
+    else st="La surface n'est pas assez tendue ("+nf(t.sig,0)+" % de Re) : "+(trait==="grenaille"?"le grenaillage l'a mise en compression.":"le détensionnement a effacé l'essentiel des contraintes résiduelles.");
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> milieu, matériau sensible et traction : supprime un côté du triangle.";
+  }
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{cpl=b.dataset.g;setOn("#m4g",b);draw();}));
+  $$("#m4t .btn").forEach(b=>b.addEventListener("click",()=>{trait=b.dataset.g;setOn("#m4t",b);draw();}));
+  sS.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : la protection cathodique (potentiel, masse d'anodes)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sA=$("#m5a"),ro=$("#m5r"),msg=$("#m5msg");
+  let an="Al",peint=false;
+  function draw(){
+    const W=svgW(svg),n=W<560,ans=+sA.value,a=ANODE[an],m=masseAnodes(an,peint,ans);clear(svg);
+    $("#m5ao").textContent=nf(ans,0)+NB+"ans";
+    const ex=n?60:80,ey0=22,ey1=n?220:240,E=v=>ey0+(ey1-ey0)*(-0.5-v)/1.2,zw=n?70:110;
+    const Z=[[-0.5,E_PROT,"corrosion","var(--sig)"],[E_PROT,E_SUR,"protégé","var(--mat)"],[E_SUR,-1.7,"surprotection","var(--tau)"]];
+    Z.forEach(z=>{el("rect",{x:ex,y:E(z[0]),width:zw,height:E(z[1])-E(z[0]),fill:mixc(z[3],16),stroke:z[3],"stroke-width":0.6},svg);
+      const t=lbl(svg,ex+zw/2,(E(z[0])+E(z[1]))/2+4,z[2],{fs:10.5,"text-anchor":"middle",fill:z[3],"font-weight":"700"});fitSize(t,zw-4,7);});
+    [-0.6,-0.8,-1.0,-1.2,-1.4,-1.6].forEach(v=>{el("line",{x1:ex-4,y1:E(v),x2:ex,y2:E(v),class:"tick"},svg);lbl(svg,ex-6,E(v)+4,nf(v,1),{fs:10,"text-anchor":"end"});});
+    lbl(svg,4,ey1+16,"potentiel (V, Ag/AgCl, eau de mer)",{fs:10});
+    const mk=(v,txt,col)=>{el("line",{x1:ex,y1:E(v),x2:ex+zw+8,y2:E(v),stroke:col,"stroke-width":2},svg);const t=lbl(svg,ex+zw+12,E(v)+4,txt,{fs:11,fill:col,"font-weight":"700"});fitText(t,ex,W-4);};
+    mk(E_LIBRE,"acier libre "+nf(E_LIBRE,2)+" V","var(--sig)");
+    mk(a.E,"anode "+a.n+" "+nf(a.E,2)+" V","var(--eps)");
+    /* masse */
+    const bx0=n?ex:W*0.52,bw=n?W-ex-12:W*0.44,by=n?ey1+44:ey0+110;
+    if(m.M){const mmax=35000,Bx=v=>bx0+bw*Math.min(1,v/mmax);
+      {const t=lbl(svg,bx0,by-10,"masse d'anodes pour "+nf(S_STRUCT,0)+" m² "+(peint?"peints":"nus")+", "+nf(ans,0)+" ans",{fs:11});fitSize(t,bw,8);}
+      el("rect",{x:bx0,y:by,width:bw,height:18,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
+      el("rect",{x:bx0,y:by,width:Math.max(2,Bx(m.M)-bx0),height:18,fill:"var(--eps)"},svg);
+      const t=lbl(svg,bx0,by+34,"≈ "+nf(Math.round(m.M/10)*10,0)+" kg",{fs:12,"font-weight":"700",fill:"var(--eps)"});}
+    else{const t=lbl(svg,bx0,by,"non dimensionné en eau de mer",{fs:11.5,fill:"var(--tau)","font-weight":"700"});fitSize(t,bw,8);}
+    setVB(svg,W,n?by+44:Math.max(ey1+24,by+44));
+    ro.innerHTML=nbsp("<span>courant : <b>"+nf(m.I,0)+" A</b></span><span>anode : "+a.n+", "+nf(ans,0)+" ans</span><span>masse : <b class='eps'>"+(m.M?"≈ "+nf(Math.round(m.M/10)*10,0)+" kg":"—")+"</b></span>");
+    let st;
+    if(an==="Mg")st="Le magnésium tire l'acier vers −1,5 V : en eau de mer, c'est la surprotection (hydrogène, décollement des peintures, fragilisation des aciers à haute résistance), et l'anode s'use très vite. On le réserve aux sols et aux eaux douces, plus résistants.";
+    else st="L'anode de "+a.n+" ("+nf(a.E,2)+" V) amène l'acier dans le domaine protégé, sous −0,80 V. Il faut "+nf(m.I,0)+" A pour "+nf(S_STRUCT,0)+" m² "+(peint?"peints":"nus")+", soit environ "+nf(Math.round(m.M/10)*10,0)+" kg d'anodes pour "+nf(ans,0)+" ans."+(peint?" La peinture divise le courant, donc la masse, par dix.":"")+(an==="Zn"?" Le zinc, avec 780 Ah/kg, pèse 2,6 fois plus que l'aluminium.":"");
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> sous −0,80 V (Ag/AgCl), l'acier est protégé ; peinture et anodes travaillent ensemble.";
+  }
+  $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{an=b.dataset.g;setOn("#m5g",b);draw();}));
+  $$("#m5p .btn").forEach(b=>b.addEventListener("click",()=>{peint=b.dataset.g==="peint";setOn("#m5p",b);draw();}));
+  sA.addEventListener("input",draw);
+  player("m5pl",{get:()=>(+sA.value-5)/25,set:v=>{sA.value=Math.round(5+25*v);draw();},dur:5000,steps:25});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Dans une pile de corrosion, l'anode est la zone où :",o:["l'oxygène est réduit","l'hydrogène se dégage","le métal s'oxyde et passe en solution","le métal est protégé"],c:2,e:"Anode = <b>oxydation</b> : M → M<sup>n+</sup> + n e<sup>−</sup>. Dans une pile de corrosion, c'est le pôle négatif."},
+    {q:"Pour un acier, une densité de courant de corrosion de 1 µA/cm² correspond à une perte d'environ :",o:["1,2 µm par an","11,6 µm par an","116 µm par an","1,16 mm par an"],c:1,e:"Faraday : v = i·M/(n·F·ρ) ≈ <b>11,6 µm/an</b> par µA/cm² pour le fer."},
+    {q:"Des rivets d'acier dans une grande tôle de cuivre, en eau de mer :",o:["les rivets se corrodent très vite : petite anode, grande cathode","le cuivre se corrode à la place de l'acier","rien ne change, les deux métaux sont conducteurs","les rivets sont protégés par le cuivre"],c:0,e:"L'acier, moins noble, est l'anode ; la grande cathode de cuivre lui réclame tout son courant : <b>accélération de l'ordre de × 45</b> pour un rapport de surfaces de 50."},
+    {q:"Deux métaux en contact dans l'eau de mer : que peindre en priorité ?",o:["l'anode seulement","aucun : la peinture aggrave la corrosion galvanique","la cathode, ou les deux","le plus lourd des deux"],c:2,e:"Peindre l'anode seule transforme chaque rayure en <b>petite anode face à une grande cathode</b>. On peint la cathode, ou les deux."},
+    {q:"Pour souder un acier exposé à l'eau de mer, on choisit un métal d'apport :",o:["un peu moins noble que la tôle","un peu plus noble que la tôle","de potentiel exactement égal, sans exception","nettement plus noble, en inox"],c:1,e:"Le cordon, petite surface, doit être <b>un peu plus noble</b> : s'il était l'anode, la grande tôle-cathode le dissoudrait vite."},
+    {q:"Dans une crevasse d'inox en eau de mer, le milieu devient :",o:["basique et riche en oxygène","acide et riche en chlorures, sans oxygène","neutre et dessalé","saturé en hydrogène gazeux"],c:1,e:"Oxygène épuisé, ions métalliques hydrolysés, chlorures attirés : <b>pH 1 à 3</b> et couche passive détruite."},
+    {q:"Laquelle de ces soudures crée un interstice propice à la corrosion caverneuse ?",o:["un bout à bout pénétré et meulé","un cordon d'angle continu des deux côtés","un recouvrement soudé d'un seul côté","une soudure bout à bout décapée et repassivée"],c:2,e:"Le <b>recouvrement soudé d'un seul côté</b> laisse entre les tôles un interstice où le milieu stagne."},
+    {q:"Un laiton devient rouge, poreux et fragile sans changer de dimensions. C'est :",o:["une corrosion intergranulaire","une corrosion-fatigue","une corrosion par érosion","une dézincification, corrosion sélective"],c:3,e:"Le zinc part seul : <b>dézincification</b>, la forme la plus connue de corrosion sélective."},
+    {q:"Lequel de ces moyens NE supprime PAS un côté du triangle de la corrosion sous contrainte ?",o:["un détensionnement après soudage","un grenaillage de la surface","le passage à un inox duplex","une peinture décorative sur un inox en chlorures chauds"],c:3,e:"Le détensionnement et le grenaillage retirent la <b>traction</b>, le duplex retire le <b>matériau sensible</b>. Une peinture décorative ne garantit rien."},
+    {q:"En milieu H₂S humide, pourquoi limite-t-on la dureté des soudures d'acier vers 250 HV ?",o:["parce que les zones dures fissurent sous l'effet de l'hydrogène","pour faciliter l'usinage","pour améliorer la soudabilité","parce que l'H₂S attaque surtout les zones molles"],c:0,e:"L'H<sub>2</sub>S fournit de l'hydrogène qui fissure les <b>zones dures</b> sous contrainte ; d'où la limite de dureté de l'ISO 15156."},
+    {q:"Le critère usuel de protection cathodique d'un acier en eau de mer est :",o:["E ≤ −0,80 V par rapport à Ag/AgCl","E ≥ 0 V par rapport à l'ECS","E ≤ −1,60 V par rapport à Ag/AgCl","E = potentiel de corrosion libre"],c:0,e:"<b>−0,80 V (Ag/AgCl)</b>, soit environ −0,85 V par rapport à Cu/CuSO<sub>4</sub>. Bien plus bas, c'est la surprotection."},
+    {q:"Pourquoi une tôle galvanisée rayée ne rouille-t-elle pas au fond de la rayure ?",o:["parce que le zinc est plus noble que l'acier","parce que la rayure se referme seule","parce que l'acier est passif dans l'eau","parce que le zinc, moins noble, se corrode à la place de l'acier"],c:3,e:"Revêtement <b>anodique</b> : le zinc devient l'anode et protège l'acier mis à nu, comme une anode sacrificielle."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 2":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="corrosion-usure-cours1-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 2 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="corrosion-usure-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soudabilité, cours 1 : le cycle thermique et la structure du joint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Soudabilité des aciers</p>
+        <h1>Le cycle thermique et la structure du joint soudé : énergie, t<sub>8/5</sub>, bain, solidification, ZAT</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>1 sur 4 : de l'arc à la zone affectée</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 25 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>Ac<sub>1</sub>, Ac<sub>3</sub> et diagramme fer-carbone (Métallurgie, cours 1) ; diagrammes TRC (Métallurgie, cours 2) ; zones de la ZAT et t<sub>8/5</sub> (Métallurgie, cours 3) ; énergie de soudage d'une électrode (Électrode enrobée, cours 2)</b></div>
+      <div><small>À la fin tu sais</small><b>calculer l'énergie de l'arc et l'apport de chaleur d'un procédé ; décrire le cycle thermique d'un point et la forme des isothermes d'une source mobile ; calculer un t<sub>8/5</sub> en tôle mince ou épaisse (EN 1011-2) ; chiffrer la dilution et la composition du métal fondu ; prévoir la structure de solidification selon la vitesse ; situer les sous-zones de la ZAT et dire ce que les passes suivantes en font</b></div>
+    </div>
+  </div>
+  <p class="lede">Sous l'arc, chaque point du joint vit en quelques secondes ce qu'un traitement thermique fait en plusieurs heures : il chauffe, fond parfois, puis refroidit à une vitesse fixée par l'énergie, l'épaisseur et le préchauffage. De ce cycle naissent les zones du joint : un métal fondu, mélange dosé de tôle et d'apport, solidifié en grains colonnaires, et une zone affectée où le grain grossit, s'affine ou revient. Ce cours chiffre l'énergie et le t<sub>8/5</sub>, puis suit le métal du bain à la ZAT, passe après passe. Les manipulations font avancer la source, comparent tôle mince et tôle épaisse, dosent le bain, font pousser les grains et empilent les passes.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : la chaleur et les ennemis en rouge et violet, les réglages en vert, les effets mesurés en bleu et les zones en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="sig">T<sub>p</sub></span><span class="tau">fissure</span><span class="tau">zone fragile</span></div><p><span class="sig">rouge</span> : la chaleur et les températures (pic, fusion, Ac<sub>1</sub>, Ac<sub>3</sub>) ; <span class="tau">violet</span> : les ennemis (fissures, gros grains, îlots fragiles, ségrégation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">Q</span><span class="mat">k</span><span class="mat">v</span><span class="mat">T<sub>0</sub></span></div><p>en <span class="mat">vert</span> : ce qu'on règle (énergie, rendement du procédé, vitesse, préchauffage, préparation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">t<sub>8/5</sub></span><span class="eps">D</span><span class="eps">HV</span><span class="gam">ZAT</span><span class="gam">MF</span></div><p><span class="eps">bleu</span> : ce qu'on mesure ou calcule (temps de refroidissement, dilution, composition, dureté) ; <span class="gam">bleu-vert</span> : les zones et les structures (métal fondu, ZAT, grains, phases)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit et se déplace (l'arc, la source qui avance, le flux de chaleur, le retrait).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, épaisseur d, chanfreins, passes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers l'atelier et le chantier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 L'énergie</a>
+    <a href="#c2">2 Le t8/5</a>
+    <a href="#c3">3 Le bain</a>
+    <a href="#c4">4 La solidification</a>
+    <a href="#c5">5 ZAT et multipasse</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="sig">Ac<sub>1</sub></span> ≈ 720 °C · <span class="sig">Ac<sub>3</sub></span> ≈ 850 à 900 °C</div>Pour un acier de construction, l'austénite <span class="gam">γ</span> apparaît au-dessus d'Ac<sub>1</sub> et occupe tout le métal au-dessus d'Ac<sub>3</sub> (Métallurgie, cours 1).</div>
+    <div><div class="f">plus vite → <span class="gam">ferrite</span> → <span class="gam">bainite</span> → <span class="gam">martensite</span></div>Un diagramme TRC dit ce que devient l'austénite selon la vitesse de refroidissement ; en soudage, on le lit au <span class="eps">t<sub>8/5</sub></span> (Métallurgie, cours 2 et 3).</div>
+    <div><div class="f"><span class="eps">E</span> = <span class="mat">U</span>·<span class="mat">I</span>/<span class="mat">v</span></div>L'énergie de l'arc par millimètre de cordon : tension fois intensité, divisées par la vitesse d'avance (Électrode enrobée, cours 2).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.5 « Structure du joint soudé »</b>, dans le domaine « Aciers et leur soudabilité » du référentiel de l'IIW. Attendus de l'IWE (<i>International Welding Engineer</i>, ingénieur international en soudage) : prévoir l'effet de l'apport de chaleur, de la vitesse de refroidissement et du multipasse sur la solidification et la microstructure, en monopasse et en multipasse ; identifier les zones du joint et les sous-zones de la ZAT ; régler l'apport de chaleur et le cycle thermique pour obtenir les meilleures propriétés.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1011-1:2009</b> : recommandations générales, avec le rendement thermique k des procédés ; <b>EN 1011-2:2001</b> : soudage des aciers ferritiques, dont l'annexe D calcule le t<sub>8/5</sub> ; <b>EN ISO 15614-1:2017</b> : qualification des modes opératoires, qui borne l'apport de chaleur qualifié ; <b>ISO/TR 17671-1</b> et <b>ISO/TR 18491</b> : apport de chaleur et énergie de l'arc ; <b>ISO/TR 581</b> : principes de la soudabilité. <b>MB</b>, <b>MA</b>, <b>MF</b> : métal de base, d'apport, fondu ; <b>ZF</b> : zone fondue ; <b>ZAT</b> (ou ZAC) : zone affectée thermiquement ; <b>GG</b>, <b>GF</b>, <b>IC</b>, <b>SC</b> : sous-zones à gros grains, à grains fins, intercritique, subcritique ; <b>T<sub>p</sub></b> : température de pic ; <b>T<sub>0</sub></b> : température initiale ou de préchauffage. Teneurs en % massique. Les manipulations sont des modèles pédagogiques : tendances et ordres de grandeur ; la norme et le mode opératoire qualifié font foi.</div>
+
+  <div class="def"><b>📖 La soudabilité</b>. Un métal est soudable, à un degré donné, avec un procédé et pour un usage donnés, si l'on sait l'assembler par un mode opératoire adapté de façon que le joint réponde aux exigences (ISO/TR 581). Trois faces : <b>métallurgique</b> (le métal supporte-t-il le cycle thermique ?), <b>opératoire</b> (le procédé peut-il faire le joint, dans cette position, sur ce chantier ?) et <b>globale</b> ou constructive (l'ouvrage soudé résiste-t-il en service ?). Cette série traite la face métallurgique des aciers.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Toutes les fissures et toutes les fragilités des cours suivants naissent du cycle thermique et de la structure qu'il laisse. Régler l'énergie, le préchauffage et l'ordre des passes, c'est choisir cette structure.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="here"><b>1 Le cycle thermique et la structure du joint</b>Énergie, t<sub>8/5</sub>, bain, dilution, solidification, ZAT et multipasse.</div>
+    <div><b>2 La fissuration à froid et le préchauffage</b>Hydrogène, dureté, carbone équivalent, méthodes de l'EN 1011-2.</div>
+    <div><b>3 Fissuration à chaud, au réchauffage, arrachement lamellaire</b>Les autres fissures : où, quand, pourquoi, comment les éviter.</div>
+    <div><b>4 Les traitements thermiques après soudage</b>Détente, revenu, normalisation : quand, comment, à quel prix.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>L'énergie et le cycle thermique</b><p>Ce que l'arc donne à la tôle, et ce qu'en vit chaque point.</p></li>
+    <li><span class="dot">2</span><b>Le t<sub>8/5</sub> : tôle mince, tôle épaisse</b><p>Le chiffre qui résume le refroidissement, et son calcul normalisé.</p></li>
+    <li><span class="dot">3</span><b>Le bain : un creuset qui avance</b><p>Réactions, dilution et composition du métal fondu.</p></li>
+    <li><span class="dot">4</span><b>La solidification du bain</b><p>Épitaxie, grains colonnaires, forme du bain et ségrégation.</p></li>
+    <li><span class="dot">5</span><b>La ZAT et le multipasse</b><p>Les sous-zones, et ce que chaque passe fait des précédentes.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>L'énergie et le cycle thermique</h2><p>Ce que l'arc donne à la tôle, et ce qu'en vit chaque point</p></div>
+    <div class="c-img"><span class="ico">☄️</span><span><small>Image à retenir</small>La comète : la source avance et sa chaleur traîne derrière elle ; chaque point de la tôle voit passer la comète une fois</span></div>
+  </div>
+
+  <p>Regarde un cordon se faire : la tache lumineuse avance, et derrière elle une traînée rouge s'étire puis s'éteint. C'est une <span class="frc">comète</span>. Vue d'un point fixe de la tôle, la comète arrive, chauffe en une ou deux secondes jusqu'à un <span class="sig">pic</span>, puis s'éloigne, et le point refroidit d'abord vite, puis de plus en plus lentement. Tout ce que ce point deviendra est écrit dans cette courbe.</p>
+
+  <div class="def"><b>📖 Énergie de l'arc et apport de chaleur.</b> L'<b>énergie de l'arc</b> <span class="eps">E</span> est l'énergie électrique fournie par millimètre de cordon. L'<b>apport de chaleur</b> <span class="mat">Q</span> en est la part qui entre dans la tôle : on la multiplie par le <b>rendement thermique</b> <span class="mat">k</span> du procédé, le reste partant en rayonnement, en convection et dans l'électrode. Le <b>cycle thermique</b> d'un point est sa courbe température-temps ; sa température maximale est la <span class="sig">température de pic T<sub>p</sub></span>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="mat">Q</span> = <span class="mat">k</span> · <span class="mat">U</span> · <span class="mat">I</span> / <span class="mat">v</span> · 10<sup>−3</sup></span></div><p class="cap">Q en kJ/mm, U tension à l'arc en V, I intensité en A, v vitesse d'avance en mm/s. Rendement k de l'EN 1011-1:2009 : <b>1,0</b> pour l'arc sous flux (121), <b>0,8</b> pour l'électrode enrobée (111) et le MIG-MAG avec fil plein ou fourré (131, 135, 136, 137, 114), <b>0,6</b> pour le TIG (141) et le plasma (15).</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : la comète thermique</p>
+    <p class="lab-sub">En haut, la tôle vue de dessus et ses isothermes ; en bas, les cycles de trois points de la ZAT. La lecture fait passer la source.<span class="predict">🔮 Prédis d'abord : à Q égal, si tu doubles la vitesse, la ZAT s'élargit-elle ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="mag" type="button">MAG, 30 mm</button>
+      <button class="btn" data-g="saw" type="button">Sous flux, 30 mm</button>
+      <button class="btn" data-g="tig" type="button">TIG, 4 mm</button>
+    </div>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Faire passer la source</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m1q" min="0.4" max="3" step="0.1" value="1"><output id="m1qo"></output></div>
+    <div class="ctrl"><label for="m1v">Vitesse <span class="mat">v</span></label><input type="range" id="m1v" min="2" max="12" step="0.5" value="5"><output id="m1vo"></output></div>
+    <div class="ctrl"><label for="m1d">Épaisseur <b>d</b></label><input type="range" id="m1d" min="3" max="40" step="1" value="30"><output id="m1do"></output></div>
+    <svg id="m1svg" role="img" aria-label="Isothermes d'une source mobile vues de dessus, et cycles thermiques de trois points de la zone affectée"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Une passe MAG à <span class="m">U = 25 V</span>, <span class="m">I = 250 A</span>, <span class="m">v = 5 mm/s</span> : <span class="m">E = 25 × 250 / 5 × 10<sup>−3</sup> = 1,25 kJ/mm</span> et <span class="m">Q = 0,8 × 1,25 = 1,0 kJ/mm</span>. Une passe sous flux à 32 V, 600 A et 8 mm/s apporte <span class="m">Q = 1,0 × 32 × 600/8 × 10<sup>−3</sup> = 2,4 kJ/mm</span> ; un TIG à 12 V, 120 A et 1,5 mm/s, <span class="m">0,6 × 0,96 ≈ 0,58 kJ/mm</span>. Ordres de grandeur : quelques dixièmes de kJ/mm en TIG, 0,5 à 2 kJ/mm en MAG et à l'électrode, jusqu'à 3 ou 4 kJ/mm sous flux.</p>
+
+  <p><b>Même énergie, autre cordon.</b> À 30 V, 300 A et 5 mm/s, ou 450 A et 7,5 mm/s, donnent la même <span class="eps">E = 1,8 kJ/mm</span>. Le second pénètre pourtant plus et s'étale moins : l'intensité creuse, la vitesse étire. L'énergie fixe le <b>refroidissement</b> ; la forme du cordon dépend du couple I, v. Dans la manipulation, à Q égal, la vitesse allonge le bain sans élargir la ZAT.</p>
+
+  <div class="warn"><b>⚠️ Piège : E ou Q ?</b> Un procès-verbal doit dire lequel il donne. L'EN ISO 15614-1 admet l'un ou l'autre : l'énergie de l'arc selon l'ISO/TR 18491, ou l'apport de chaleur avec le k de l'ISO/TR 17671-1. Le choix est documenté.</div>
+  <div class="mnemo"><b>🧠 « 1 ; 0,8 ; 0,6 »</b> : sous flux, l'arc est enfoui et ne perd presque rien ; avec un fil ou une électrode, la goutte apporte sa chaleur ; avec le tungstène, l'électrode emporte sa part.</div>
+  <div class="weld"><b>🔥 À l'atelier :</b> la tension se mesure au plus près de l'arc, la vitesse se chronomètre sur une longueur repérée. En niveau 2 de l'EN ISO 15614-1, l'apport qualifié s'étend de 25 % au-dessus du coupon si des résiliences sont exigées, de 25 % en dessous si une dureté l'est.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la source mobile de Rosenthal, la densité de puissance</summary>
+    <p><b>Le modèle.</b> Une source ponctuelle de puissance <span class="mat">q = k·U·I</span> avance à vitesse constante sur une tôle épaisse. En régime établi, vue de la source, la température est fixe : <span class="m">T − T<sub>0</sub> = q / (2πλR) · exp[−v(R + ξ)/(2a)]</span>, où ξ est la distance à la source le long du cordon (positive devant), R la distance à la source, λ la conductivité thermique et a la diffusivité. Hypothèses : régime établi, source ponctuelle, pas de pertes en surface, propriétés constantes, pas de chaleur latente. Faux dans le bain, le modèle est juste loin de lui : c'est celui de la manipulation, et il donne à l'EN 1011-2 la forme de ses équations (chapitre 2).</p>
+    <p><b>Ce qu'il dit.</b> Loin de la source, le pic ne dépend que de Q : <span class="m">T<sub>p</sub> − T<sub>0</sub> ≈ 0,234·Q/(ρc·r²)</span> en tôle épaisse. La longueur du bain suit la puissance q : doubler la vitesse à Q égal double q et allonge le bain.</p>
+    <p><b>Densité de puissance.</b> À puissance égale, une source concentrée fond avant de chauffer ses voisins : environ 10³ W/cm² pour la flamme, 10⁴ pour le TIG, 10⁵ pour le plasma, 10⁶ à 10⁷ pour le laser et le faisceau d'électrons. Plus elle est haute, plus la ZAT est étroite et le refroidissement rapide.</p>
+    <p><b>Rendements mesurés.</b> Les mesures calorimétriques dispersent autour des valeurs conventionnelles, selon le métal, la longueur d'arc et le mode de transfert. Les k de l'EN 1011-1:2009 sont des conventions de calcul ; l'annexe D de l'EN 1011-2:2001 imprime encore 0,85 pour le 111 et le 135.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Q = k·U·I/v ; k vaut 1 sous flux, 0,8 avec fil ou électrode, 0,6 en TIG.</li>
+      <li>Chaque point vit un cycle : chauffe éclair, pic qui baisse en s'éloignant, refroidissement.</li>
+      <li>L'énergie fixe le refroidissement ; le couple I, v fixe la forme du cordon.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Le t8/5 : tôle mince, tôle épaisse</h2><p>Le chiffre qui résume le refroidissement, et son calcul normalisé</p></div>
+    <div class="c-img"><span class="ico">🛣️</span><span><small>Image à retenir</small>Les trois routes : une tôle épaisse évacue la chaleur par les deux côtés et par le fond ; dans une tôle mince, le fond est fermé, il ne reste que deux routes</span></div>
+  </div>
+
+  <p>Sous le cordon, la chaleur s'en va par conduction. Dans une tôle épaisse, elle a <span class="frc">trois routes</span> : à gauche, à droite et vers le fond. Dans une tôle mince, la face arrière arrive vite et ferme la troisième : la chaleur reste coincée, la tôle refroidit plus lentement. Au-delà d'une certaine épaisseur, ajouter du métal ne change plus rien : la chaleur n'atteint jamais le fond.</p>
+
+  <div class="def"><b>📖 Le t<sub>8/5</sub>.</b> Durée de refroidissement entre 800 et 500 °C, l'intervalle où l'austénite d'un acier de construction se transforme en ferrite, bainite ou martensite. Les cycles de toute la ZAT se rejoignent sous 700 °C environ : un seul t<sub>8/5</sub> décrit donc toute la zone. Il se lit sur un TRC de soudage. L'<b>épaisseur de transition</b> <b>d<sub>t</sub></b> sépare l'écoulement <b>3D</b> (tôle épaisse, t<sub>8/5</sub> indépendant de d) de l'écoulement <b>2D</b> (tôle mince). Le <b>facteur de forme</b> <span class="mat">F</span> corrige le calcul selon le joint.</div>
+
+  <div class="fx"><div class="row"><span>3D : <span class="eps">t<sub>8/5</sub></span> = (6 700 − 5<span class="mat">T<sub>0</sub></span>) · <span class="mat">Q</span> · [1/(500 − <span class="mat">T<sub>0</sub></span>) − 1/(800 − <span class="mat">T<sub>0</sub></span>)] · <span class="mat">F<sub>3</sub></span></span></div><div class="row"><span>2D : <span class="eps">t<sub>8/5</sub></span> = (4 300 − 4,3<span class="mat">T<sub>0</sub></span>) · 10<sup>5</sup> · (<span class="mat">Q</span>²/d²) · [1/(500 − <span class="mat">T<sub>0</sub></span>)² − 1/(800 − <span class="mat">T<sub>0</sub></span>)²] · <span class="mat">F<sub>2</sub></span></span></div><p class="cap">EN 1011-2:2001, annexe D, aciers non alliés et faiblement alliés : t<sub>8/5</sub> en s, Q en kJ/mm, d en mm, T<sub>0</sub> en °C. On calcule les deux et l'on garde <b>le plus grand</b> : c'est l'écoulement qui l'emporte. F vaut 1 pour un cordon sur tôle (ligne de fusion), 0,9 entre les cordons d'une soudure bout à bout, environ 0,67 pour une soudure d'angle monopasse.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : le t<sub>8/5</sub> selon l'épaisseur</p>
+    <p class="lab-sub">La courbe donne le t<sub>8/5</sub> en fonction de l'épaisseur : branche 2D en tôle mince, palier 3D au-delà de d<sub>t</sub>. Le point bleu est ta tôle.<span class="predict">🔮 Prédis d'abord : à 1,5 kJ/mm, une tôle de 15 mm refroidit-elle plus vite qu'une de 30 mm ?</span></p>
+    <div class="btns" id="m2g">
+      <button class="btn on" data-g="1" type="button">Cordon sur tôle (F = 1)</button>
+      <button class="btn" data-g="0.9" type="button">Entre cordons (F = 0,9)</button>
+      <button class="btn" data-g="0.67" type="button">Angle (F = 0,67)</button>
+    </div>
+    <div class="ctrl"><label for="m2q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m2q" min="0.4" max="3.5" step="0.1" value="1.5"><output id="m2qo"></output></div>
+    <div class="ctrl"><label for="m2d">Épaisseur <b>d</b></label><input type="range" id="m2d" min="4" max="60" step="1" value="15"><output id="m2do"></output></div>
+    <div class="ctrl"><label for="m2t">Préchauffage <span class="mat">T<sub>0</sub></span></label><input type="range" id="m2t" min="20" max="250" step="10" value="20"><output id="m2to"></output></div>
+    <svg id="m2svg" role="img" aria-label="Temps de refroidissement t8/5 en fonction de l'épaisseur, branche 2D et palier 3D"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> À <span class="m">Q = 1,5 kJ/mm</span> sans préchauffage, en cordon sur tôle. En 30 mm, la formule 3D donne <span class="m">6 600 × 1,5 × (1/480 − 1/780) ≈ 7,9 s</span> ; la 2D n'en donne que 2,8 : l'écoulement est 3D. En 15 mm, la 2D donne <span class="m">4 214 × 10<sup>5</sup> × (1,5²/15²) × (1/480² − 1/780²) ≈ 11,4 s</span>, plus que les 7,9 s de la 3D : écoulement 2D. La transition tombe vers <b>18 mm</b>. Doubler Q multiplie le t<sub>8/5</sub> par 2 en 3D, par 4 en 2D. Un préchauffage de 100 °C le porte de 7,9 à 10,0 s en 30 mm, de 11,4 à 16,3 s en 15 mm.</p>
+
+  <p><b>Ordres de grandeur.</b> Pour les passes de remplissage et de finition des aciers non alliés à haute résistance et faiblement alliés, l'EN 1011-2 situe le t<sub>8/5</sub> le plus souvent entre <b>10 et 25 s</b>. Le soudage par résistance, le laser et le faisceau d'électrons descendent sous quelques secondes ; une forte passe sous flux sur tôle moyenne dépasse 30 s.</p>
+
+  <div class="warn"><b>⚠️ Piège : « tôle épaisse » n'est pas une épaisseur fixe.</b> d<sub>t</sub> monte avec Q et avec le préchauffage : 15 mm est épais à 1 kJ/mm, mince à 2 kJ/mm. On calcule les deux formules, on garde la plus grande.</div>
+  <div class="mnemo"><b>🧠 « Mince : Q au carré, épais : Q tout court ».</b> En 2D, le t<sub>8/5</sub> suit Q²/d² ; en 3D, il suit Q et ignore d.</div>
+  <div class="weld"><b>🔥 Au bureau des méthodes :</b> le t<sub>8/5</sub> visé se lit sur la fiche de l'aciériste ou sur un TRC de soudage ; on en déduit la plage de Q et de préchauffage, puis on la vérifie sur le coupon de qualification (dureté et résilience de la ZAT).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : d'où viennent les formules, l'épaisseur de transition</summary>
+    <p><b>Rosenthal, encore.</b> Sur l'axe derrière la source, le modèle du chapitre 1 donne en 3D <span class="m">t<sub>8/5</sub> = Q/(2πλ) · [1/(500 − T<sub>0</sub>) − 1/(800 − T<sub>0</sub>)]</span>, et en 2D <span class="m">t<sub>8/5</sub> = Q²/(4πλρc·d²) · [1/(500 − T<sub>0</sub>)² − 1/(800 − T<sub>0</sub>)²]</span> (équations D.1 et D.3 de l'EN 1011-2). Les coefficients 6 700 et 4 300 × 10<sup>5</sup> calent λ et ρc sur des mesures, et leurs termes en T<sub>0</sub> traduisent la variation des propriétés avec la température.</p>
+    <p><b>L'épaisseur de transition</b> s'obtient en égalant les deux formules : <span class="m">d<sub>t</sub>² = (4 300 − 4,3T<sub>0</sub>) × 10<sup>5</sup> · Q · [1/(500 − T<sub>0</sub>) + 1/(800 − T<sub>0</sub>)] / (6 700 − 5T<sub>0</sub>)</span>. Elle croît comme √Q.</p>
+    <p><b>Pourquoi un seul t<sub>8/5</sub> ?</b> Sous 700 °C, le point le plus chaud et le plus froid de la ZAT ont la même histoire : la chaleur a eu le temps de se répartir. D'un bord à l'autre de la ZAT, l'écart reste de 15 % au plus dans la manipulation 1. On parle aussi de t<sub>7/3</sub> (700 à 300 °C), utile pour la diffusion de l'hydrogène.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>t<sub>8/5</sub> : 800 à 500 °C, le même dans toute la ZAT.</li>
+      <li>Tôle épaisse (3D) : t<sub>8/5</sub> ∝ Q ; tôle mince (2D) : t<sub>8/5</sub> ∝ Q²/d².</li>
+      <li>Calculer les deux formules de l'EN 1011-2, garder la plus grande.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Le bain : un creuset qui avance</h2><p>Réactions, dilution et composition du métal fondu</p></div>
+    <div class="c-img"><span class="ico">🍹</span><span><small>Image à retenir</small>Le cocktail : le bain se dose comme un cocktail, une part de tôle fondue, le reste de métal d'apport, et un zeste de laitier et de gaz</span></div>
+  </div>
+
+  <p>Le bain n'est pas du métal d'apport coulé dans un moule : c'est un <span class="frc">creuset</span> de quelques centimètres cubes qui avance, où se mélangent la tôle fondue, le fil ou l'électrode, et où gaz et laitier échangent des éléments avec le métal. Comme un barman, le soudeur dose le <span class="eps">cocktail</span> : la part de tôle fixe une bonne partie de la composition du métal fondu, donc ses propriétés.</p>
+
+  <div class="def"><b>📖 La dilution.</b> Part du métal de base dans le métal fondu, mesurée sur une coupe : <span class="eps">D</span> = A<sub>MB</sub> / (A<sub>MB</sub> + A<sub>MA</sub>), où A<sub>MB</sub> est l'aire de tôle fondue (sous la surface d'origine et dans les bords du chanfrein) et A<sub>MA</sub> l'aire de métal d'apport déposé. Pour un élément ni perdu ni gagné dans l'arc, la teneur du métal fondu est la moyenne pondérée des deux.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">X<sub>MF</sub></span> = <span class="eps">D</span> · X<sub>MB</sub> + (1 − <span class="eps">D</span>) · X<sub>MA</sub></span></div><p class="cap">X : teneur en % massique d'un élément dans le métal fondu (MF), le métal de base (MB) et le métal d'apport déposé (MA, composition du « métal déposé pur » donnée par la norme du produit d'apport).</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le cocktail du bain</p>
+    <p class="lab-sub">Choisis une passe ou règle la dilution : la coupe montre la tôle fondue et l'apport déposé, les barres la composition du métal fondu.<span class="predict">🔮 Prédis d'abord : en TIG sans métal d'apport, combien de carbone dans le métal fondu d'une S355 ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn" data-g="tig" type="button">TIG sans apport</button>
+      <button class="btn" data-g="saw" type="button">Sous flux, bords droits</button>
+      <button class="btn" data-g="rac" type="button">Racine MAG</button>
+      <button class="btn on" data-g="rem" type="button">Remplissage</button>
+    </div>
+    <div class="ctrl"><label for="m3d">Dilution <span class="eps">D</span></label><input type="range" id="m3d" min="0" max="100" step="1" value="30"><output id="m3do"></output></div>
+    <div class="ctrl"><label for="m3c">Carbone du métal de base</label><input type="range" id="m3c" min="0.05" max="0.25" step="0.01" value="0.17"><output id="m3co"></output></div>
+    <svg id="m3svg" role="img" aria-label="Coupe d'un cordon : tôle fondue et apport déposé, et barres de composition du métal fondu"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Une S355 à 0,17 % C et 0,025 % S (teneur maximale de la nuance J2), soudée avec un fil à 0,08 % C et 0,010 % S. En remplissage MAG, <span class="m">D ≈ 30 %</span> : <span class="m">C = 0,30 × 0,17 + 0,70 × 0,08 ≈ 0,11 %</span> et <span class="m">S ≈ 0,015 %</span>. En une passe sous flux sur bords droits, <span class="m">D ≈ 65 %</span> : <span class="m">C ≈ 0,14 %</span> et <span class="m">S ≈ 0,020 %</span>. Le métal fondu se rapproche de la tôle : plus trempant, plus soufré, plus sensible à la fissuration (cours 2 et 3).</p>
+
+  <p><b>Ce qui fait varier D.</b> Le <b>procédé</b> : 100 % en TIG sans apport, de l'ordre de 60 à 70 % pour une passe sous flux sur bords droits, 20 à 40 % pour un remplissage à l'électrode ou en MAG. La <b>préparation</b> : un chanfrein ouvert apporte la place du métal d'apport, des bords droits jointifs obligent à fondre la tôle. L'<b>énergie</b> et l'intensité : plus elles montent, plus la tôle fond. La <b>place de la passe</b> : la racine dilue plus que le remplissage.</p>
+
+  <p><b>Les réactions.</b> Dans l'arc, les gouttes dépassent largement 2 000 °C : les éléments volatils s'évaporent (manganèse, zinc, magnésium), l'oxygène, l'azote et l'hydrogène se dissolvent. Le laitier ou le flux protège, <b>désoxyde</b> par le silicium et le manganèse (les oxydes formés restent en partie en inclusions), retire du soufre et du phosphore, et peut <b>ajouter</b> des éléments : manganèse, nickel, chrome, molybdène, poudre de fer qui augmente le taux de dépôt.</p>
+
+  <div class="warn"><b>⚠️ Piège : le métal fondu n'est pas le métal d'apport.</b> La norme du fil donne la composition du métal déposé pur, sans dilution. Sur une passe très diluée, le soufre et le carbone de la tôle passent dans le bain.</div>
+  <div class="weld"><b>🔥 Mesurer D :</b> sur la macrographie du joint (Essais, cours 3), on trace la surface d'origine de la tôle et les bords du chanfrein, puis on mesure les deux aires. Pour un dépôt de surface, on vise une dilution faible ; pour un bord droit pénétré, on l'accepte.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la zone partiellement fondue, l'oxygène du métal fondu</summary>
+    <p><b>La zone partiellement fondue.</b> Entre le liquide et le solide, une bande étroite chauffe entre solidus et liquidus : les joints de grains les plus chargés en impuretés y fondent les premiers. C'est là que naît la fissuration par liquation (cours 3).</p>
+    <p><b>L'oxygène, utile à petite dose.</b> Un métal fondu d'acier contient quelques centaines de ppm d'oxygène, piégé en fines inclusions d'oxydes. Ces inclusions, surtout celles qui contiennent du titane, font germer la ferrite aciculaire, très tenace (chapitre 4). Trop d'oxygène multiplie les inclusions et fait baisser la résilience ; c'est un enjeu du choix du flux et du gaz.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Dilution D = aire de tôle fondue / aire totale fondue.</li>
+      <li>X<sub>MF</sub> = D·X<sub>MB</sub> + (1 − D)·X<sub>MA</sub>, pour un élément ni perdu ni gagné.</li>
+      <li>D monte avec l'énergie, les bords droits et la racine ; 100 % sans apport.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>La solidification du bain</h2><p>Épitaxie, grains colonnaires, forme du bain et ségrégation</p></div>
+    <div class="c-img"><span class="ico">🌾</span><span><small>Image à retenir</small>Les épis : les grains poussent du bord du bain vers son centre, comme des épis couchés par le vent du soudage</span></div>
+  </div>
+
+  <p>Le bain ne fabrique pas ses grains à partir de rien : il les <span class="gam">prolonge</span>. À la ligne de fusion, chaque grain de la tôle à demi fondu sert de germe, et le solide repousse dans le bain avec la même orientation. Ces grains s'allongent vers le centre, guidés par la chaleur qui fuit vers la tôle : ce sont des <span class="gam">épis</span>, que la source qui avance couche dans le sens du soudage.</p>
+
+  <div class="def"><b>📖 Épitaxie et croissance compétitive.</b> L'<b>épitaxie</b> : les grains du métal fondu naissent sur ceux de la ZAT, sans germination nouvelle ; un gros grain de ZAT donne un gros grain colonnaire. La <b>croissance compétitive</b> : les grains dont la direction de croissance facile (⟨100⟩ dans les cubiques) suit le gradient de température, perpendiculaire au bord du bain, avancent plus vite et étouffent les autres. Le mode de solidification dépend du rapport <span class="eps">G/R</span>, où <span class="sig">G</span> est le gradient de température au front (°C/mm) et <span class="eps">R</span> la vitesse du front (mm/s) ; la finesse dépend du produit <span class="eps">G·R</span>, la vitesse de refroidissement.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">R</span> = <span class="mat">v</span> · cos α</span></div><p class="cap">α : angle entre le sens de soudage et la normale au bord arrière du bain. Au bord (α = 90°), R est nul et G maximal : front plan ou cellulaire. Sur l'axe (α ≈ 0), R vaut v et G est faible : dendrites colonnaires, parfois grains équiaxes au centre.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : les épis du bain</p>
+    <p class="lab-sub">Le bain vu de dessus et ses grains colonnaires, qui suivent la normale au front. La lecture monte la vitesse de soudage.<span class="predict">🔮 Prédis d'abord : à grande vitesse, les grains arrivent-ils sur l'axe en biais ou face à face ?</span></p>
+    <div class="btns" id="m4pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Accélérer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m4v">Vitesse de soudage <span class="mat">v</span></label><input type="range" id="m4v" min="2" max="14" step="0.5" value="3"><output id="m4vo"></output></div>
+    <svg id="m4svg" role="img" aria-label="Bain de fusion vu de dessus, avec les grains colonnaires et les modes de solidification du bord au centre"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>La forme du bain.</b> À faible vitesse, le bain est <b>elliptique</b> : son bord arrière tourne doucement, et les grains se courbent pour finir alignés dans le sens du soudage. À grande vitesse, il s'étire en <b>goutte d'eau</b> : le bord arrière devient presque droit, les grains restent droits et se rencontrent sur l'axe, face à face. Dans la manipulation, ils arrivent sur l'axe couchés dans le sens du soudage à 3 mm/s, et sous près de 70° à 12 mm/s.</p>
+
+  <p><b>La ségrégation.</b> Le solide accepte moins de soluté que le liquide (coefficient de partage <span class="eps">k</span> &lt; 1) : le carbone, le soufre et le phosphore sont repoussés devant le front et s'accumulent entre les dendrites, puis là où le métal se solidifie en dernier. Dans un bain en goutte d'eau, ce dernier liquide, chargé, se retrouve sur l'axe, pris entre deux rangées de grains qui tirent en se contractant : c'est le berceau de la <span class="tau">fissuration à chaud</span> (cours 3).</p>
+
+  <p><b>Ce que devient le métal fondu d'un acier C-Mn.</b> Les grains colonnaires sont d'abord de l'austénite, qui se transforme ensuite. Aux joints de ces grains se forme de la ferrite en liseré, puis des plaquettes parallèles de ferrite de Widmanstätten ; à l'intérieur, si le refroidissement et les inclusions s'y prêtent, la <span class="gam">ferrite aciculaire</span> : de fines aiguilles enchevêtrées qui arrêtent les fissures. Plus elle domine, plus le métal fondu est tenace.</p>
+
+  <div class="warn"><b>⚠️ Piège : aller plus vite n'est pas toujours mieux.</b> Une vitesse élevée affine la structure (G·R plus grand), mais le bain en goutte d'eau concentre la ségrégation sur l'axe et favorise la fissuration à chaud.</div>
+  <div class="mnemo"><b>🧠 « G/R pour la forme, G·R pour la finesse ».</b> Du bord au centre, G/R baisse : plan, cellulaire, dendritique colonnaire, dendritique équiaxe.</div>
+  <div class="weld"><b>🔥 Sur la macrographie :</b> les grains colonnaires dessinent des chevrons qui pointent dans le sens du soudage ; une ligne centrale nette signale un bain en goutte d'eau et une ségrégation à surveiller.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : surfusion constitutionnelle, loi de Scheil, classification de l'IIW</summary>
+    <p><b>Surfusion constitutionnelle.</b> Le soluté rejeté abaisse la température de liquidus juste devant le front. Si le gradient réel est faible, une couche de liquide se retrouve sous son liquidus : une bosse du front y avance plus vite, et le front plan se déstabilise en cellules puis en dendrites. D'où le critère : front plan si G/R dépasse ΔT/D<sub>L</sub> (intervalle de solidification sur diffusivité du soluté dans le liquide).</p>
+    <p><b>Loi de Scheil.</b> Sans diffusion dans le solide et avec un liquide homogène, la teneur du solide qui se forme vaut <span class="m">X<sub>S</sub> = k·X<sub>0</sub>·(1 − f<sub>S</sub>)<sup>k−1</sup></span> : elle monte sans limite vers la fin de la solidification, d'autant plus que k est loin de 1. Le soufre et le phosphore, très peu solubles dans le solide, ségrègent fortement.</p>
+    <p><b>Les constituants du métal fondu</b> se nomment selon une classification de l'IIW : ferrite primaire aux joints ou dans les grains, ferrite aciculaire, ferrite avec seconde phase alignée (Widmanstätten, bainite) ou non, agrégats ferrite-carbures, martensite. On les compte au microscope pour expliquer une résilience.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Épitaxie et croissance compétitive : grains colonnaires perpendiculaires au bord du bain.</li>
+      <li>Lent : bain elliptique, grains courbes ; rapide : goutte d'eau, axe ségrégé.</li>
+      <li>G/R fixe le mode de solidification, G·R sa finesse.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>La ZAT et le multipasse</h2><p>Les sous-zones, et ce que chaque passe fait des précédentes</p></div>
+    <div class="c-img"><span class="ico">📜</span><span><small>Image à retenir</small>Le palimpseste : chaque passe gratte et réécrit la structure laissée par les précédentes ; un joint multipasse est un parchemin réécrit</span></div>
+  </div>
+
+  <p>En une passe, la ZAT est un dégradé simple : plus on s'approche de la ligne de fusion, plus le pic est haut. En multipasse, chaque nouvelle passe est un nouveau cycle pour tout ce qui l'entoure, y compris les passes précédentes. Elle <span class="frc">gratte et réécrit</span> la structure, comme le copiste d'un <span class="gam">palimpseste</span> : parfois elle l'améliore, parfois elle la fragilise.</p>
+
+  <div class="def"><b>📖 Les sous-zones de la ZAT</b> (rappel de Métallurgie, cours 3), selon le pic <span class="sig">T<sub>p</sub></span> d'un acier de construction : <b>gros grains</b> (GG, au-delà d'environ 1 100 à 1 200 °C : la zone la plus trempante et la moins tenace) ; <b>grains fins</b> (GF, d'Ac<sub>3</sub> à 1 100 °C : une normalisation) ; <b>intercritique</b> (IC, d'Ac<sub>1</sub> à Ac<sub>3</sub> : austénitisation partielle) ; <b>subcritique</b> (SC, sous Ac<sub>1</sub> : un revenu). Le pic baisse avec la distance y à la ligne de fusion, d'autant plus lentement que l'énergie est forte.</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">T<sub>p</sub></span> − <span class="mat">T<sub>0</sub></span> = (<span class="sig">T<sub>f</sub></span> − <span class="mat">T<sub>0</sub></span>) · R² / (R + y)²</span></div><p class="cap">Tôle épaisse : loin de la source, le pic décroît comme l'inverse du carré de la distance (modèle de Rosenthal). R est le rayon de la zone fondue, qui croît comme √Q ; y la distance à la ligne de fusion, en mm ; T<sub>f</sub> ≈ 1 500 °C. La ZAT s'élargit avec Q et avec le préchauffage.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le palimpseste</p>
+    <p class="lab-sub">Coupe d'un dépôt de passes juxtaposées : la lecture les dépose une à une, la carte montre ce que chaque passe fait des précédentes.<span class="predict">🔮 Prédis d'abord : une deuxième couche réduit-elle la zone à gros grains brute de la tôle ?</span></p>
+    <div class="btns" id="m5g">
+      <button class="btn on" data-g="1" type="button">Une couche</button>
+      <button class="btn" data-g="2" type="button">Deux couches</button>
+    </div>
+    <div class="btns" id="m5pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'une passe">◀ Passe</button>
+      <button class="btn play" data-a="play" type="button">▶ Déposer les passes</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'une passe">Passe ▶</button>
+    </div>
+    <div class="ctrl"><label for="m5q">Apport de chaleur <span class="mat">Q</span></label><input type="range" id="m5q" min="0.8" max="2.5" step="0.1" value="1.5"><output id="m5qo"></output></div>
+    <div class="ctrl"><label for="m5p">Pas entre passes</label><input type="range" id="m5p" min="40" max="100" step="5" value="70"><output id="m5po"></output></div>
+    <svg id="m5svg" role="img" aria-label="Coupe d'un dépôt multipasse colorée selon les zones : métal fondu brut ou régénéré, gros grains, grains fins, intercritique, revenu"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Ce que fait la passe suivante</b> à une zone à gros grains, selon le pic qu'elle y impose : au-dessus d'Ac<sub>3</sub>, elle la <b>régénère</b> en grains fins, la meilleure issue ; entre Ac<sub>1</sub> et Ac<sub>3</sub>, elle la rend <span class="tau">intercritique</span> : l'austénite reformée aux joints, riche en carbone, se transforme en îlots durs de martensite et d'austénite (îlots M-A), et la ténacité chute ; sous Ac<sub>1</sub>, elle la <b>revient</b> et l'adoucit. Le métal fondu vit la même chose : en multipasse, une bonne part des grains colonnaires est régénérée, d'où un métal fondu plus tenace qu'en une seule grosse passe.</p>
+
+  <p><b>Exemple</b> (modèle de la manipulation, 1,5 kJ/mm) : la zone à gros grains s'étend sur environ 0,65 mm et la ZAT jusqu'à Ac<sub>1</sub> sur 2,1 mm ; à 1 kJ/mm, 0,5 et 1,7 mm ; à 2,5 kJ/mm, 0,8 et 2,7 mm. Avec un pas de 70 % de la largeur de passe, la seconde couche ramène la zone à gros grains brute de la tôle d'environ 18 à 11 mm², et la part de métal fondu brut de solidification de 67 % à 49 %.</p>
+
+  <div class="warn"><b>⚠️ Piège : la zone fragile n'est pas toujours la plus chaude.</b> En multipasse, la zone à gros grains réchauffée dans l'intercritique, mince et discontinue, est souvent la plus fragile du joint. Les essais de ténacité des structures en mer visent précisément la ligne de fusion pour la trouver.</div>
+  <div class="mnemo"><b>🧠 « Au-dessus d'Ac<sub>3</sub>, je répare ; entre les deux, je fragilise ; en dessous, j'adoucis ».</b> Ce que fait une passe dépend du pic qu'elle impose à la précédente.</div>
+  <div class="weld"><b>🔥 Tirer parti des passes :</b> passes minces et nombreuses plutôt qu'une grosse passe quand la ténacité compte ; passes décalées et <b>cordons de revenu</b> (une passe de finition posée sur la précédente sans toucher la tôle) pour régénérer et revenir la ZAT de la dernière couche. Le cas des Cr-Mo est traité en Cr-Mo, cours 4.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : retrait et contraintes, la technique de la demi-passe</summary>
+    <p><b>Le cycle thermique fait aussi bouger le métal.</b> La zone chauffée se dilate, bridée par le métal froid qui l'entoure ; au refroidissement, elle se contracte et ne peut plus revenir : retrait transversal, retrait longitudinal, déformations, et contraintes résiduelles proches de la limite d'élasticité dans le cordon. Le sujet revient avec les déformations et la fatigue des assemblages.</p>
+    <p><b>La demi-passe et les couches de revenu</b> (réparation sans traitement thermique). On dépose une première couche à faible énergie, on en meule parfois la moitié, puis une deuxième couche plus chaude, réglée pour que son domaine au-dessus d'Ac<sub>3</sub> atteigne la zone à gros grains de la première, sans que sa propre zone à gros grains pénètre dans la tôle. Le réglage s'appuie sur des profondeurs mesurées sur coupe, et se qualifie.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Sous-zones : gros grains, grains fins, intercritique, subcritique, selon le pic.</li>
+      <li>Passe suivante : au-dessus d'Ac<sub>3</sub> elle régénère, sous Ac<sub>1</sub> elle revient.</li>
+      <li>Gros grains réchauffés entre Ac<sub>1</sub> et Ac<sub>3</sub> : îlots M-A, zone fragile.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : chiffrer l'énergie et le t<sub>8/5</sub> d'une passe, puis comparer deux façons de souder la même tôle</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la relation, puis les valeurs (tensions en V, intensités en A, vitesses en mm/s, énergies en kJ/mm, épaisseurs en mm, températures en °C, temps en s). Le premier exercice se vérifie dans la manipulation 2 ; le second se rejoue dans les manipulations 2, 3 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : l'énergie et le t<sub>8/5</sub> d'une passe <span class="lvtag">★ application · chapitres 1 et 2</span></h4>
+    <p>Une passe de remplissage MAG (135) d'un joint bout à bout en S355 de 20 mm se fait à U = 28 V, I = 260 A et v = 6 mm/s.</p>
+    <p class="q"><b>a)</b> Calcule l'énergie de l'arc E et l'apport de chaleur Q.</p>
+    <p class="q"><b>b)</b> Sans préchauffage, l'écoulement est-il 2D ou 3D ? Calcule le t<sub>8/5</sub> (passe entre cordons).</p>
+    <p class="q"><b>c)</b> Même calcul avec un préchauffage de 100 °C.</p>
+    <p class="q"><b>d)</b> Le mode opératoire est qualifié avec cette passe, au niveau 2 de l'EN ISO 15614-1. Quelle plage d'apport de chaleur couvre-t-il si l'on exige des résiliences ? une dureté ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">E = U·I/v × 10<sup>−3</sup> = 28 × 260 / 6 × 10<sup>−3</sup> ≈ 1,21 kJ/mm</span> ; <span class="m">Q = k·E = 0,8 × 1,21 ≈ 0,97 kJ/mm</span> (k = 0,8 pour le 135, EN 1011-1).</p>
+      <p><b>b)</b> 3D : <span class="m">t<sub>3</sub> = 6 600 × 0,97 × (1/480 − 1/780) × 0,9 ≈ 4,6 s</span>. 2D : <span class="m">t<sub>2</sub> = 4 214 × 10<sup>5</sup> × (0,97²/20²) × (1/480² − 1/780²) × 0,9 ≈ 2,4 s</span>. Le plus grand est t<sub>3</sub> : écoulement <b>3D</b> (d<sub>t</sub> ≈ 14 mm &lt; 20 mm), <span class="m">t<sub>8/5</sub> ≈ 4,6 s</span>.</p>
+      <p><b>c)</b> <span class="m">t<sub>3</sub> = (6 700 − 500) × 0,97 × (1/400 − 1/700) × 0,9 ≈ 5,8 s</span> ; d<sub>t</sub> ≈ 15 mm, toujours 3D. Le préchauffage allonge le t<sub>8/5</sub> d'un quart environ, mais il reste court : ZAT trempante, dureté à vérifier (cours 2).</p>
+      <p><b>d)</b> Résiliences exigées : la limite haute qualifiée est <span class="m">1,25 × 0,97 ≈ 1,21 kJ/mm</span>. Dureté exigée : la limite basse est <span class="m">0,75 × 0,97 ≈ 0,73 kJ/mm</span>. Si les deux sont exigées, la plage va de 0,73 à 1,21 kJ/mm.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : une grosse passe ou six petites ? <span class="lvtag">★★ synthèse · chapitres 2 à 5</span></h4>
+    <p>Une tôle de 12 mm en S355 (0,17 % C, 0,025 % S) se soude bout à bout de deux façons, avec un fil à 0,08 % C et 0,010 % S. <b>A</b> : sous flux, bords droits, une passe par face à 32 V, 650 A et 10 mm/s. <b>B</b> : MAG en chanfrein en V, six passes à 24 V, 220 A et 5 mm/s.</p>
+    <p class="q"><b>a)</b> Calcule l'apport de chaleur Q d'une passe de A et d'une passe de B.</p>
+    <p class="q"><b>b)</b> Calcule le t<sub>8/5</sub> de chacune, sans préchauffage (A : F = 1 ; B : F = 0,9). Vérifie dans la manipulation 2.</p>
+    <p class="q"><b>c)</b> Avec une dilution d'environ 65 % pour A et 30 % pour B, quelles teneurs en carbone et en soufre dans le métal fondu ? Vérifie dans la manipulation 3.</p>
+    <p class="q"><b>d)</b> Compare la structure du métal fondu et de la ZAT, et dis ce qu'il faut vérifier pour chacun. Rejoue-les dans la manipulation 5 (2,1 kJ/mm en une couche, puis 0,8 kJ/mm en deux couches).</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> A : <span class="m">Q = 1,0 × 32 × 650 / 10 × 10<sup>−3</sup> ≈ 2,08 kJ/mm</span>. B : <span class="m">Q = 0,8 × 24 × 220 / 5 × 10<sup>−3</sup> ≈ 0,84 kJ/mm</span>.</p>
+      <p><b>b)</b> A : d<sub>t</sub> ≈ 21 mm &gt; 12 mm, écoulement 2D : <span class="m">t<sub>8/5</sub> = 4 214 × 10<sup>5</sup> × (2,08²/12²) × (1/480² − 1/780²) ≈ 34 s</span>. B : d<sub>t</sub> ≈ 13,5 mm &gt; 12 mm, 2D aussi : <span class="m">t<sub>8/5</sub> = 4 214 × 10<sup>5</sup> × (0,84²/12²) × (1/480² − 1/780²) × 0,9 ≈ 5,1 s</span>.</p>
+      <p><b>c)</b> A : <span class="m">C = 0,65 × 0,17 + 0,35 × 0,08 ≈ 0,14 %</span>, <span class="m">S = 0,65 × 0,025 + 0,35 × 0,010 ≈ 0,020 %</span>. B : <span class="m">C ≈ 0,11 %</span>, <span class="m">S ≈ 0,015 %</span>.</p>
+      <p><b>d)</b> <b>A</b> : refroidissement lent, ZAT large à gros grains, gros grains colonnaires et métal fondu très dilué, plus soufré : ténacité de la ZAT et du métal fondu à vérifier par des résiliences, et sensibilité à la fissuration à chaud (cours 3). Dans la manipulation 5, une seule couche laisse la majeure partie du métal fondu brut de solidification. <b>B</b> : t<sub>8/5</sub> court, ZAT dure : dureté et risque de fissuration à froid à maîtriser (préchauffage, cours 2) ; en revanche, les passes se régénèrent les unes les autres, et le métal fondu, plus affiné, est le plus tenace. A est productif, B est plus sûr en ténacité.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 2</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 1</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">☄️</span><span><small>Image à retenir</small>La comète : la source avance et sa chaleur traîne derrière elle ; chaque point de la tôle voit passer la comète une fois, et en garde la trace</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">☄️</div><h4>La comète</h4><div class="f"><span class="mat">Q</span> = <span class="mat">k</span>·<span class="mat">U</span>·<span class="mat">I</span>/<span class="mat">v</span> · 10<sup>−3</sup> kJ/mm</div><p>k : 1 sous flux, 0,8 fil ou électrode, 0,6 TIG et plasma (EN 1011-1). E sans k (ISO/TR 18491).</p></div>
+    <div><div class="ic">🎚️</div><h4>Même énergie, autre cordon</h4><div class="f">300 A, 5 mm/s = 450 A, 7,5 mm/s (30 V)</div><p>Q fixe le refroidissement et la ZAT ; I creuse, v étire. Qualification niveau 2 : ±25 %.</p></div>
+    <div><div class="ic">🛣️</div><h4>Les trois routes</h4><div class="f">3D : <span class="eps">t<sub>8/5</sub></span> = (6 700 − 5T<sub>0</sub>)·Q·[1/(500 − T<sub>0</sub>) − 1/(800 − T<sub>0</sub>)]·F<sub>3</sub></div><p>Tôle épaisse : t<sub>8/5</sub> ∝ Q, indépendant de d. 1,5 kJ/mm, 30 mm : 7,9 s.</p></div>
+    <div><div class="ic">📐</div><h4>Tôle mince</h4><div class="f">2D : <span class="eps">t<sub>8/5</sub></span> ∝ Q²/d² ; garder le plus grand</div><p>d<sub>t</sub> ≈ 18 mm à 1,5 kJ/mm, monte avec Q et T<sub>0</sub>. F : 1 ; 0,9 entre cordons ; ≈ 0,67 angle. Courant : 10 à 25 s.</p></div>
+    <div><div class="ic">🍹</div><h4>Le cocktail</h4><div class="f"><span class="eps">X<sub>MF</sub></span> = D·X<sub>MB</sub> + (1 − D)·X<sub>MA</sub></div><p>D = A<sub>MB</sub>/(A<sub>MB</sub> + A<sub>MA</sub>) : 100 % TIG sans apport, ≈ 65 % sous flux bords droits, 20 à 40 % remplissage.</p></div>
+    <div><div class="ic">🌾</div><h4>Les épis</h4><div class="f">épitaxie + croissance compétitive</div><p>Grains colonnaires nés sur la ZAT, perpendiculaires au bord du bain. G/R : mode ; G·R : finesse.</p></div>
+    <div><div class="ic">💧</div><h4>La goutte d'eau</h4><div class="f"><span class="eps">R</span> = <span class="mat">v</span>·cos α</div><p>Lent : bain elliptique, grains courbes. Rapide : goutte d'eau, grains droits, axe ségrégé (S, P) : fissuration à chaud.</p></div>
+    <div><div class="ic">🗺️</div><h4>La ZAT</h4><div class="f">GG &gt; 1 100 °C · GF Ac<sub>3</sub> à 1 100 · IC Ac<sub>1</sub> à Ac<sub>3</sub> · SC &lt; Ac<sub>1</sub></div><p>Pic : T<sub>p</sub> − T<sub>0</sub> = (T<sub>f</sub> − T<sub>0</sub>)·R²/(R + y)² ; plus large quand Q monte.</p></div>
+    <div><div class="ic">📜</div><h4>Le palimpseste</h4><div class="f">&gt; Ac<sub>3</sub> régénère · Ac<sub>1</sub>-Ac<sub>3</sub> fragilise · &lt; Ac<sub>1</sub> revient</div><p>Gros grains réchauffés intercritiques : îlots M-A. Passes minces, cordons de revenu.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">☄️ Fun fact : une comète née en 1935</span>Le modèle de la source mobile date de 1935 : cette année-là, Daniel Rosenthal publie la première application à l'arc de soudage de la théorie exacte de la chaleur d'une source qui se déplace. Il la développe en 1941 dans le <i>Welding Journal</i>, puis en 1946 dans les <i>Transactions of the ASME</i>. Plus de cinquante ans avant l'EN 1011-2, sans ordinateur, il avait trouvé la forme des équations que la norme utilise encore pour le t<sub>8/5</sub> : c'est la comète du <a href="#c1">chapitre 1</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Ac<sub>1</sub>, Ac<sub>3</sub></dt><dd>Températures de début et de fin de formation de l'austénite au chauffage ; vers 720 °C et 850 à 900 °C pour un acier de construction.</dd>
+    <dt>Apport de chaleur Q</dt><dd>Part de l'énergie de l'arc qui entre dans la tôle, par millimètre de cordon : Q = k·U·I/v (kJ/mm).</dd>
+    <dt>Croissance compétitive</dt><dd>Sélection, à la solidification, des grains dont la direction de croissance facile suit le gradient de température.</dd>
+    <dt>Cycle thermique</dt><dd>Courbe température-temps d'un point du joint pendant le passage de la source.</dd>
+    <dt>Cordon de revenu</dt><dd>Passe déposée sur la précédente, sans toucher la tôle, pour régénérer et revenir la ZAT de la dernière couche.</dd>
+    <dt>Dilution D</dt><dd>Part du métal de base dans le métal fondu, en aire sur une coupe : A<sub>MB</sub>/(A<sub>MB</sub> + A<sub>MA</sub>).</dd>
+    <dt>Énergie de l'arc E</dt><dd>Énergie électrique fournie par millimètre de cordon, U·I/v, sans rendement (ISO/TR 18491).</dd>
+    <dt>Épaisseur de transition d<sub>t</sub></dt><dd>Épaisseur au-delà de laquelle le refroidissement ne dépend plus de l'épaisseur (écoulement 3D) ; en dessous, écoulement 2D.</dd>
+    <dt>Épitaxie</dt><dd>Croissance des grains du métal fondu sur ceux de la ZAT, avec la même orientation, sans germination nouvelle.</dd>
+    <dt>Facteur de forme F<sub>2</sub>, F<sub>3</sub></dt><dd>Correction du t<sub>8/5</sub> selon la forme du joint, en écoulement 2D ou 3D (EN 1011-2).</dd>
+    <dt>Ferrite aciculaire</dt><dd>Fines aiguilles de ferrite enchevêtrées, nées sur les inclusions à l'intérieur des grains du métal fondu ; très tenace.</dd>
+    <dt>G, R</dt><dd>Gradient de température au front de solidification (°C/mm) ; vitesse d'avance de ce front (mm/s). G/R fixe le mode, G·R la finesse.</dd>
+    <dt>GG, GF, IC, SC</dt><dd>Sous-zones de la ZAT : à gros grains, à grains fins, intercritique, subcritique.</dd>
+    <dt>Îlots M-A</dt><dd>Petits îlots de martensite et d'austénite résiduelle, nés d'une austénite riche en carbone ; fragilisent la zone à gros grains réchauffée entre Ac<sub>1</sub> et Ac<sub>3</sub>.</dd>
+    <dt>MB, MA, MF, ZF</dt><dd>Métal de base, métal d'apport, métal fondu, zone fondue.</dd>
+    <dt>Rendement thermique k</dt><dd>Fraction de l'énergie de l'arc transmise à la tôle, conventionnelle par procédé (EN 1011-1).</dd>
+    <dt>Ségrégation</dt><dd>Variation de composition née de la solidification : le solide rejette le soluté, qui s'accumule entre les dendrites et dans le dernier liquide.</dd>
+    <dt>Soudabilité</dt><dd>Aptitude d'un métal à être assemblé, par un procédé et pour un usage donnés, en un joint qui répond aux exigences (ISO/TR 581) ; métallurgique, opératoire, globale.</dd>
+    <dt>t<sub>8/5</sub></dt><dd>Durée de refroidissement de 800 à 500 °C, presque la même dans toute la ZAT.</dd>
+    <dt>Température de pic T<sub>p</sub></dt><dd>Température maximale atteinte par un point pendant son cycle thermique.</dd>
+    <dt>ZAT (ZAC)</dt><dd>Zone affectée thermiquement : métal de base resté solide dont la structure a changé sous l'effet du cycle thermique.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais calculer l'énergie de l'arc E et l'apport de chaleur Q, et donner le rendement k de l'arc sous flux, de l'électrode enrobée, du MIG-MAG et du TIG.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais dire pourquoi deux réglages de même énergie donnent des cordons différents.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais décrire le cycle thermique d'un point de la ZAT et la forme des isothermes d'une source qui avance.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais définir le t<sub>8/5</sub> et dire pourquoi il est presque le même dans toute la ZAT.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais choisir entre écoulement 2D et 3D par l'épaisseur de transition, et calculer le t<sub>8/5</sub> avec l'EN 1011-2.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais prévoir l'effet de l'énergie, de l'épaisseur, du préchauffage et de la forme du joint sur le t<sub>8/5</sub>.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais définir la dilution, la mesurer sur une macrographie et calculer la composition du métal fondu.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais expliquer l'épitaxie, la croissance compétitive et le rôle de la vitesse sur la forme du bain et des grains.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais relier G/R et G·R au mode et à la finesse de solidification, et dire où se loge la ségrégation.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais situer les sous-zones de la ZAT et dire ce qu'une passe suivante fait d'une zone à gros grains.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🔭 <b>Au prochain épisode, cours 2 : la fissuration à froid et le préchauffage.</b> Le t<sub>8/5</sub> fixe la dureté de la ZAT ; l'hydrogène et les contraintes font le reste. On verra d'où vient l'hydrogène, comment le carbone équivalent prévoit la dureté sous cordon, et comment l'EN 1011-2 calcule le préchauffage.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 1 sur 4 de la série « Soudabilité des aciers » (sujet 2.5 du planning, « Structure du joint soudé »). Vocabulaire aligné sur l'EN 1011-1, l'EN 1011-2, l'EN ISO 15614-1, l'ISO/TR 17671-1, l'ISO/TR 18491, l'ISO/TR 581 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Soudabilité 1 — fonctions pures, partagées par labs.js et les vérifications */
+/* ---------- Thermique : Rosenthal calé sur l'EN 1011-2 (annexe D) ---------- */
+/* lambda et rho.c déduits des coefficients des équations D.2 et D.4, pour que t8/5 sur l'axe redonne la norme */
+function thProps(T0){const lam=1e6/(2*Math.PI*(6700-5*T0)), lrc=1e18/(4*Math.PI*(4300-4.3*T0)*1e5);
+  const rc=lrc/lam; return {lam:lam, rc:rc, a:lam/rc};} /* SI : W/(m.K), J/(m3.K), m2/s */
+/* fonction de Bessel K0 (approximation polynomiale, Abramowitz & Stegun 9.8.5-6) */
+function besselI0(x){const t=x/3.75;if(x<3.75){const y=t*t;return 1+y*(3.5156229+y*(3.0899424+y*(1.2067492+y*(0.2659732+y*(0.0360768+y*0.0045813)))));}
+  const y=3.75/x;return Math.exp(x)/Math.sqrt(x)*(0.39894228+y*(0.01328592+y*(0.00225319+y*(-0.00157565+y*(0.00916281+y*(-0.02057706+y*(0.02635537+y*(-0.01647633+y*0.00392377))))))));}
+function besselK0(x){if(x<=2){const y=x*x/4;return -Math.log(x/2)*besselI0(x)+(-0.57721566+y*(0.42278420+y*(0.23069756+y*(0.03488590+y*(0.00262698+y*(0.00010750+y*0.0000074))))));}
+  const y=2/x;return Math.exp(-x)/Math.sqrt(x)*(1.25331414+y*(-0.07832358+y*(0.02189568+y*(-0.01062446+y*(0.00587872+y*(-0.00251540+y*0.00053208))))));}
+/* Q en kJ/mm, v en mm/s, d en mm, T0 en °C ; xi (mm) : distance à la source, positive devant ; y (mm) : distance à l'axe */
+function t85(Q,d,T0,F){F=F||1;const a=1/(500-T0),b=1/(800-T0);
+  const t3=(6700-5*T0)*Q*(a-b)*F, t2=(4300-4.3*T0)*1e5*(Q*Q/(d*d))*(a*a-b*b)*F;
+  const dt=Math.sqrt((4300-4.3*T0)*1e5*Q*(a+b)/(6700-5*T0));
+  return t2>t3?{t:t2,dim:"2D",dt:dt,t2:t2,t3:t3}:{t:t3,dim:"3D",dt:dt,t2:t2,t3:t3};}
+function rosenthal(Q,v,d,T0,dim){const p=thProps(T0),q=Q*1e6*v*1e-3; /* puissance nette W = Q(J/m)·v(m/s) */
+  const k=v*1e-3/(2*p.a); /* 1/m */
+  if(dim==="3D")return function(xi,y){const R=Math.max(1e-5,Math.hypot(xi,y)*1e-3);return T0+q/(2*Math.PI*p.lam*R)*Math.exp(-k*(R+xi*1e-3));};
+  return function(xi,y){const r=Math.max(1e-5,Math.hypot(xi,y)*1e-3);return T0+q/(2*Math.PI*p.lam*d*1e-3)*Math.exp(-k*xi*1e-3)*besselK0(k*r);};}
+/* température maximale vue par un point à la distance y de l'axe */
+function tpic(f,y,v){let lo=-200,hi=20; /* xi en mm ; le pic est derrière la source */
+  for(let i=0;i<80;i++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(f(m1,y)<f(m2,y))lo=m1;else hi=m2;}
+  return f((lo+hi)/2,y);}
+/* distance y où le pic vaut Tp (recherche par dichotomie) */
+function yPour(f,Tp){let lo=0.001,hi=80;if(tpic(f,hi)>Tp)return hi;
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(tpic(f,m)>Tp)lo=m;else hi=m;}return (lo+hi)/2;}
+/* demi-largeur d'une isotherme à l'abscisse xi (0 si l'axe n'y atteint pas Tiso) */
+function demiLargeur(f,xi,Tiso){if(f(xi,0.001)<Tiso)return 0;let lo=0.001,hi=80;
+  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(f(xi,m)>Tiso)lo=m;else hi=m;}return (lo+hi)/2;}
+/* étendue de l'isotherme sur l'axe : avant (xf > 0) et arrière (xr < 0) */
+function etendue(f,Tiso){let lo=0.001,hi=300;if(f(lo,0.001)<Tiso)return null;
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(f(m,0.001)>Tiso)lo=m;else hi=m;}const xf=(lo+hi)/2;
+  lo=-0.001;hi=-3000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m,0.001)>Tiso)lo=m;else hi=m;}return {xf:xf,xr:(lo+hi)/2};}
+/* cycle thermique d'un point fixe : t = -xi/v */
+function cycle(f,y,v,t){return f(-v*t,y);}
+/* temps de refroidissement entre deux températures pour un point (balayage) */
+function tEntre(f,y,v,Th,Tb){let t=0,dt=0.01,tH=null,tB=null,Tm=-1;for(let i=0;i<200000;i++){const T=cycle(f,y,v,t);if(T>Tm)Tm=T;
+  if(T<Tm){if(tH===null&&T<=Th)tH=t;if(T<=Tb){tB=t;break;}}t+=dt;if(t>2)dt=0.05;}return tH===null||tB===null?null:tB-tH;}
+/* ---------- Rendement thermique (EN 1011-1:2009, tableau 1) ---------- */
+const KPROC={"121":1.0,"111":0.8,"135":0.8,"141":0.6};
+function energie(U,I,v,k){return k*U*I/v*1e-3;} /* kJ/mm */
+/* ---------- Dilution ---------- */
+function dilution(Amb,Ama){return Amb/(Amb+Ama);}
+function compoMF(D,xMB,xMA){return D*xMB+(1-D)*xMA;}
+/* ---------- Forme du bain et grains colonnaires ---------- */
+/* arrière du bain : xi = g(u), u = y/w ; s = 0 ellipse, s = 1 goutte d'eau */
+function gArr(u,L,s){u=Math.min(1,Math.max(0,u));return -L*Math.sqrt(1-u)*Math.pow(1+u,(1-s)/2);}
+function formeBain(v){const w=4,L=w*(1+0.35*v),s=Math.min(1,Math.max(0,(v-3)/9));return {w:w,L:L,s:s,Lf:w*0.9};}
+/* trajectoire d'un grain partant de la ligne de fusion à (x0, y0=w·u0) : dx/dy = -1/g'(y) */
+function grain(B,x0,u0){const P=[[x0,B.w*u0]];let x=x0,u=u0,du=0.004;
+  while(u>0.0005){const h=1e-4,gp=(gArr(Math.min(1,u+h),B.L,B.s)-gArr(Math.max(0,u-h),B.L,B.s))/(Math.min(1,u+h)-Math.max(0,u-h))/B.w;
+    if(gp<0.05&&u<0.5)break; /* grain couché dans le sens du soudage */
+    const dy=-Math.min(du,u)*B.w;x+=-dy/Math.max(gp,1e-3);u+=dy/B.w;P.push([x,u*B.w]);if(P.length>3000)break;}
+  return P;}
+/* angle d'arrivée sur l'axe (degrés par rapport au sens de soudage) */
+function angleAxe(B){const h=1e-3,gp=(gArr(h,B.L,B.s)-gArr(0,B.L,B.s))/h/B.w;return Math.atan(gp)*180/Math.PI;}
+/* vitesse de croissance R = v·cos(angle entre normale au front et sens de soudage), le long de l'arrière */
+function Rfront(B,u,v){const h=1e-4,uu=Math.min(1-h,Math.max(h,u)),gp=(gArr(uu+h,B.L,B.s)-gArr(uu-h,B.L,B.s))/(2*h)/B.w;return v/Math.sqrt(1+gp*gp);}
+/* ---------- Multipasse : carte des zones ---------- */
+/* rayon de la zone fondue (mm) d'une passe d'énergie Q (kJ/mm), pic à la distance s de la ligne de fusion */
+function rayonZF(Q){return 3.7*Math.sqrt(Q);}
+function picDistance(s,R,T0){const Tf=1500;return T0+(Tf-T0)*R*R/((R+s)*(R+s));}
+const AC1=720,AC3=860,TGG=1150,TREV=500;
+/* états : 0 MB, 1 MF brut, 2 gros grains, 3 grains fins, 4 intercritique (MB), 5 gros grains réchauffé intercritique, 6 revenu, 7 MF régénéré */
+function evolue(e,Tp){
+  if(Tp>=TGG)return 2; if(Tp>=AC3)return (e===1||e===7)?7:3;
+  if(Tp>=AC1)return (e===2||e===5)?5:(e===0?4:e);
+  if(Tp>=TREV)return (e===2||e===1||e===5)?6:e;
+  return e;}
+function passes(n,pas,R,deux){/* centres des passes (y, z) : z > 0 vers le haut ; couche 1 sur la tôle (z = 0) */
+  const P=[];for(let i=0;i<n;i++)P.push([i*pas,0]);
+  if(deux)for(let i=0;i<n-1;i++)P.push([(i+0.5)*pas,0.55*R]);return P;}
+function carte(Q,pas,deux,T0,nmax,grid){/* grid : {y0,y1,z0,z1,h} ; renvoie la matrice d'états après nmax passes */
+  const R=rayonZF(Q),P=passes(4,pas,R,deux).slice(0,nmax),ny=Math.round((grid.y1-grid.y0)/grid.h),nz=Math.round((grid.z1-grid.z0)/grid.h);
+  const S=[],Fd=[];for(let j=0;j<nz;j++){S.push(new Array(ny).fill(-1));Fd.push(new Array(ny).fill(false));}
+  for(let j=0;j<nz;j++)for(let i=0;i<ny;i++){const z=grid.z1-(j+0.5)*grid.h;S[j][i]=z<=0?0:-1;}
+  P.forEach(c=>{for(let j=0;j<nz;j++)for(let i=0;i<ny;i++){const y=grid.y0+(i+0.5)*grid.h,z=grid.z1-(j+0.5)*grid.h,r=Math.hypot(y-c[0],z-c[1]);
+      if(r<=R&&z<=c[1]+0.6*R){S[j][i]=1;Fd[j][i]=true;continue;} /* zone fondue et surépaisseur déposée */
+      if(S[j][i]<0)continue;S[j][i]=evolue(S[j][i],picDistance(r-R,R,T0));}});
+  return {S:S,F:Fd,R:R,P:P,ny:ny,nz:nz};}
+function bilan(C,h){/* aires (mm²) : zones de la tôle restée solide (mb) et du métal fondu (mf) */
+  const mb=new Array(8).fill(0),mf=new Array(8).fill(0);C.S.forEach((row,j)=>row.forEach((e,i)=>{if(e<0)return;(C.F[j][i]?mf:mb)[e]++;}));
+  return {mb:mb.map(k=>k*h*h),mf:mf.map(k=>k*h*h)};}
+/* =========================================================
+   M1 : la comète thermique (Rosenthal calé sur l'EN 1011-2, isothermes et cycles de trois points)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sQ=$("#m1q"),sV=$("#m1v"),sD=$("#m1d"),ro=$("#m1r"),msg=$("#m1msg");
+  const PRE={mag:[1,5,30],saw:[2.4,8,30],tig:[0.6,2,4]};
+  const ISO=[[1500,"fusion","var(--sig)"],[1150,"1 150 °C","var(--tau)"],[860,"Ac3","var(--gam)"],[720,"Ac1","var(--eps)"],[500,"500 °C","var(--muted)"]];
+  const PTS=[[1300,"A","var(--sig)"],[950,"B","var(--frc)"],[780,"C","var(--eps)"]];
+  let tau=0,key="",C=null;
+  function calc(){const Q=+sQ.value,v=+sV.value,d=+sD.value,k=Q+"|"+v+"|"+d;if(k===key)return C;key=k;
+    const r=t85(Q,d,20,1),f=rosenthal(Q,v,d,20,r.dim),e=etendue(f,1500);
+    const ys=PTS.map(p=>yPour(f,p[0])),yf=yPour(f,1500),y1=yPour(f,720),ymax=yPour(f,500)+1.2;
+    let tE=4;while(tE<150&&cycle(f,ys[0],v,tE)>300)tE*=1.12;
+    /* t8/5 lu sur le cycle du point A */
+    let a8=null,a5=null,Tm=0;for(let t=0;t<Math.min(tE,150)*1.5;t+=0.02){const T=cycle(f,ys[0],v,t);if(T>Tm)Tm=T;else{if(a8===null&&T<=800)a8=t;if(T<=500){a5=t;break;}}}
+    C={Q,v,d,r,f,e,ys,yf,y1,ymax,tE:Math.min(tE,150),a8,a5};return C;}
+  function draw(){
+    const c=calc(),W=svgW(svg),n=W<560;clear(svg);
+    $("#m1qo").textContent=nf(c.Q,1)+NB+"kJ/mm";$("#m1vo").textContent=nf(c.v,1)+NB+"mm/s";$("#m1do").textContent=nf(c.d,0)+NB+"mm";
+    const x0=n?6:10,x1=W-(n?6:10),H1=n?110:122,y0=22,s=H1/(2*c.ymax),span=(x1-x0)/s;
+    const xiR=Math.min(span*0.25,Math.max(5,c.e.xf+5)),xiL=xiR-span;
+    const X=xi=>x0+(xi-xiL)*s,Y=y=>y0+H1/2-y*s;
+    {const t=tx(svg,x0,y0-8,"la tôle vue de dessus ("+(c.r.dim==="3D"?"tôle épaisse, 3D":"tôle mince, 2D")+") ; la source avance vers la droite",{class:"lbl"});fitSize(t,x1-x0,8);}
+    el("rect",{x:x0,y:y0,width:x1-x0,height:H1,fill:mixc("var(--muted)",5),stroke:"var(--line)"},svg);
+    for(let i=ISO.length-1;i>=0;i--){const T=ISO[i][0],N=n?80:130,up=[],dn=[];
+      for(let j=0;j<=N;j++){const xi=xiL+(xiR-xiL)*j/N,w=Math.min(demiLargeur(c.f,xi,T),c.ymax);if(w>0){up.push([X(xi),Y(w)]);dn.push([X(xi),Y(-w)]);}}
+      if(up.length<2)continue;
+      el("polygon",{points:pts(up.concat(dn.reverse())),fill:i===0?mixc("var(--sig)",60):mixc(ISO[i][2],i===4?6:12),stroke:ISO[i][2],"stroke-width":i===0?1.8:1.1},svg);}
+    el("line",{x1:x0,y1:Y(0),x2:x1,y2:Y(0),stroke:"var(--line)","stroke-dasharray":"4 4"},svg);
+    el("circle",{cx:X(0),cy:Y(0),r:5,fill:"var(--frc)",stroke:"var(--card)","stroke-width":1.5},svg);
+    arrow(svg,X(0)+8,y0+10,X(0)+Math.min(40,x1-X(0)-4),y0+10,"var(--frc)",2,8);
+    /* temps courant et points */
+    const tS=-xiR/c.v,t=tS+tau*(c.tE-tS);
+    PTS.forEach((p,k)=>{const xi=-c.v*t;if(xi<xiL||xi>xiR)return;const cx=X(xi),cy=Y(c.ys[k]);
+      el("circle",{cx:cx,cy:cy,r:6.5,fill:"var(--card)",stroke:p[2],"stroke-width":2.2},svg);
+      const q=tx(svg,cx,cy+4,p[1],{"text-anchor":"middle","font-weight":"700",fill:p[2]});q.style.fontSize="10px";});
+    const ly=legend(svg,x0,y0+H1+6,ISO.map(q=>[q[0]===1500?mixc("var(--sig)",60):mixc(q[2],30),q[1]]),x1);
+    /* cycles */
+    const ya=ly+28,yb=ya+(n?125:135),xa=x0+(n?34:42);
+    const A=axes(svg,xa,x1-6,ya,yb,tS,c.tE,0,1600,"temps (s)","T (°C)",niceStep(c.tE-tS,n?5:8),400);
+    [800,500].forEach(T=>{el("line",{x1:xa,y1:A.Y(T),x2:x1-6,y2:A.Y(T),stroke:"var(--muted)","stroke-dasharray":"5 4"},svg);});
+    PTS.forEach((p,k)=>{let d="";for(let j=0;j<=240;j++){const tt=tS+(c.tE-tS)*j/240,T=Math.min(1600,cycle(c.f,c.ys[k],c.v,tt));d+=(d?"L":"M")+A.X(tt).toFixed(1)+" "+A.Y(T).toFixed(1)+" ";}
+      el("path",{d:d,fill:"none",stroke:p[2],"stroke-width":2.2},svg);
+      const Tn=Math.min(1600,cycle(c.f,c.ys[k],c.v,t));el("circle",{cx:A.X(t),cy:A.Y(Tn),r:4,fill:p[2]},svg);});
+    if(c.a8!==null&&c.a5!==null&&c.a5<=c.tE){const yb2=A.Y(650),xa8=A.X(c.a8),xa5=A.X(c.a5);
+      el("line",{x1:xa8,y1:yb2,x2:xa5,y2:yb2,stroke:"var(--eps)","stroke-width":2},svg);
+      [xa8,xa5].forEach(x=>el("line",{x1:x,y1:yb2-5,x2:x,y2:yb2+5,stroke:"var(--eps)","stroke-width":2},svg));
+      const q=tx(svg,(xa8+xa5)/2,yb2-8,"t8/5",{class:"lbl","text-anchor":"middle",fill:"var(--eps)","font-weight":"700"});halo(q,svg);}
+    el("line",{x1:A.X(t),y1:ya,x2:A.X(t),y2:yb,stroke:"var(--frc)","stroke-width":1.2,"stroke-dasharray":"3 3"},svg);
+    const lg=PTS.map((p,k)=>[p[2],p[1]+" : "+nf(p[0],0)+" °C à "+nf(c.ys[k],1)+" mm","o"]);
+    const yl=legend(svg,xa,yb+40,lg,x1);
+    setVB(svg,W,yl+6);
+    const zat=c.y1-c.yf,L=c.e.xf-c.e.xr,qk=c.Q*c.v;
+    ro.innerHTML=nbsp("<span>bain ≈ "+nf(2*c.yf,1)+" × "+nf(L,0)+" mm</span><span>ZAT ≈ "+nf(zat,1)+" mm</span><span>t<sub>8/5</sub> ≈ <b class='eps'>"+nf(c.r.t,1)+" s</b> ("+c.r.dim+")</span><span>q ≈ "+nf(qk,1)+" kW</span>");
+    let st="q = Q·v ≈ "+nf(qk,1)+" kW. Pics de 1 300, 950 et 780 °C en A, B et C, mais les courbes se rejoignent sous 700 °C : un seul t8/5 ≈ "+nf(c.r.t,1)+" s ("+(c.r.dim==="3D"?"tôle épaisse":"tôle mince")+").";
+    msg.innerHTML=fr(st).replace(/Ac([13])/g,"Ac<sub>$1</sub>").replace(/t8\/5/g,"t<sub>8/5</sub>")+"<br><b>À retenir :</b> à Q égal, la vitesse allonge le bain sans élargir la ZAT ; Q fixe la largeur de ZAT et le t<sub>8/5</sub>.";
+  }
+  player("m1pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:8000,steps:24});
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{const p=PRE[b.dataset.g];sQ.value=p[0];sV.value=p[1];sD.value=p[2];tau=0;setOn("#m1g",b);draw();}));
+  [sQ,sV,sD].forEach(e=>e.addEventListener("input",()=>{setOn("#m1g",null);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le t8/5 selon l'épaisseur (EN 1011-2, annexe D)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sQ=$("#m2q"),sD=$("#m2d"),sT=$("#m2t"),ro=$("#m2r"),msg=$("#m2msg");
+  let F=1;
+  function draw(){
+    const W=svgW(svg),n=W<560,Q=+sQ.value,d=+sD.value,T0=+sT.value,r=t85(Q,d,T0,F);clear(svg);
+    $("#m2qo").textContent=nf(Q,1)+NB+"kJ/mm";$("#m2do").textContent=nf(d,0)+NB+"mm";$("#m2to").textContent=nf(T0,0)+NB+"°C";
+    const x0=n?42:50,x1=W-12,y0=26,y1=y0+(n?200:230),lmin=Math.log10(1),lmax=Math.log10(300);
+    const X=v=>x0+(x1-x0)*(v-4)/56,Y=t=>y1-(y1-y0)*(Math.log10(Math.max(1,Math.min(300,t)))-lmin)/(lmax-lmin);
+    /* bande 10-25 s */
+    el("rect",{x:x0,y:Y(25),width:x1-x0,height:Y(10)-Y(25),fill:mixc("var(--mat)",14)},svg);
+    {const t=tx(svg,x1-4,Y(25)+13,"10 à 25 s : plage courante (EN 1011-2)",{class:"lbl","text-anchor":"end",fill:"var(--mat)"});fitSize(t,x1-x0-10,8);}
+    [1,2,5,10,20,50,100,200].forEach(v=>{el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,nf(v,0),{class:"lbl","text-anchor":"end"});});
+    for(let v=10;v<=60;v+=10){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,nf(v,0),{class:"lbl","text-anchor":"middle"});}
+    el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+    tx(svg,x0+4,y0-10,"t8/5 (s, échelle log)",{class:"lbl"});tx(svg,x1,y1+32,"épaisseur d (mm)",{class:"lbl","text-anchor":"end"});
+    let p2="",p3="",pe="";
+    for(let v=4;v<=60.001;v+=0.25){const q=t85(Q,v,T0,F);p2+=(p2?"L":"M")+X(v).toFixed(1)+" "+Y(q.t2).toFixed(1)+" ";p3+=(p3?"L":"M")+X(v).toFixed(1)+" "+Y(q.t3).toFixed(1)+" ";pe+=(pe?"L":"M")+X(v).toFixed(1)+" "+Y(q.t).toFixed(1)+" ";}
+    el("path",{d:p2,fill:"none",stroke:"var(--gam)","stroke-width":1.2,"stroke-dasharray":"5 4"},svg);
+    el("path",{d:p3,fill:"none",stroke:"var(--gam)","stroke-width":1.2,"stroke-dasharray":"5 4"},svg);
+    el("path",{d:pe,fill:"none",stroke:"var(--eps)","stroke-width":3},svg);
+    if(r.dt>=4&&r.dt<=60){el("line",{x1:X(r.dt),y1:y0,x2:X(r.dt),y2:y1,stroke:"var(--ink)","stroke-width":1.2,"stroke-dasharray":"2 3"},svg);
+      const t=tx(svg,X(r.dt)+4,y0+12,"d_t ≈ "+nf(r.dt,1)+" mm",{class:"lbl"});halo(t,svg);fitText(t,x0,x1,4);}
+    {const t=tx(svg,X(5)+2,Y(t85(Q,5,T0,F).t2)+(t85(Q,5,T0,F).t2>250?18:-6),"2D",{class:"lbl","font-weight":"700",fill:"var(--gam)"});halo(t,svg);}
+    {const t=tx(svg,x1-4,Y(r.t3)-6,"3D",{class:"lbl","text-anchor":"end","font-weight":"700",fill:"var(--gam)"});halo(t,svg);}
+    el("circle",{cx:X(d),cy:Y(r.t),r:7,fill:"var(--eps)",stroke:"var(--card)","stroke-width":2},svg);
+    {const t=tx(svg,X(d)+10,Y(r.t)-10,nf(r.t,1)+" s",{class:"lbl","font-weight":"700",fill:"var(--eps)"});halo(t,svg);fitText(t,x0,x1,10);}
+    setVB(svg,W,y1+40);
+    ro.innerHTML=nbsp("<span>t<sub>8/5</sub> ≈ <b class='eps'>"+nf(r.t,1)+" s</b></span><span>écoulement "+r.dim+"</span><span>d<sub>t</sub> ≈ "+nf(r.dt,1)+" mm</span><span>F = "+nf(F,F===1?0:2)+"</span>");
+    let st=r.dim==="3D"?"Tôle de "+nf(d,0)+" mm plus épaisse que d_t ≈ "+nf(r.dt,1)+" mm : écoulement 3D, le t8/5 ne dépend plus de l'épaisseur et suit Q.":"Tôle de "+nf(d,0)+" mm plus mince que d_t ≈ "+nf(r.dt,1)+" mm : écoulement 2D, le t8/5 suit Q²/d² ; la chaleur, coincée, refroidit plus lentement.";
+    st+=r.t<10?" t8/5 sous 10 s : ZAT trempante, dureté à vérifier.":r.t>25?" t8/5 au-delà de 25 s : grain grossi, ténacité à vérifier.":" Dans la plage courante de 10 à 25 s.";
+    msg.innerHTML=fr(st.replace(/d_t/g,"d<sub>t</sub>").replace(/t8\/5/g,"t<sub>8/5</sub>"))+"<br><b>À retenir :</b> on calcule les deux formules et l'on garde la plus grande ; d<sub>t</sub> monte avec Q et le préchauffage.";
+  }
+  $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{F=+b.dataset.g;setOn("#m2g",b);draw();}));
+  [sQ,sD,sT].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le cocktail du bain (dilution et composition du métal fondu)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sD=$("#m3d"),sC=$("#m3c"),ro=$("#m3r"),msg=$("#m3msg");
+  const PRE={tig:100,saw:65,rac:45,rem:30},MA={C:0.08,S:0.010},SMB=0.025,AT=40,HA=6;
+  function draw(){
+    const W=svgW(svg),n=W<560,D=+sD.value/100,cMB=+sC.value,cMF=compoMF(D,cMB,MA.C),sMF=compoMF(D,SMB,MA.S);clear(svg);
+    $("#m3do").textContent=nf(100*D,0)+NB+"%";$("#m3co").textContent=nf(cMB,2)+NB+"%";
+    /* coupe */
+    const wA=n?W-16:Math.round(W*0.52),xA=8,yS=n?78:92,s=Math.min((wA-20)/(4*HA),n?10:12),xc=xA+wA/2;
+    const p=2*AT*D/(Math.PI*HA),h=2*AT*(1-D)/(Math.PI*HA);
+    {const t=tx(svg,xA,16,"coupe schématique d'un cordon (aire fondue "+AT+" mm²)",{class:"lbl"});fitSize(t,wA,8);}
+    el("rect",{x:xA,y:yS,width:wA,height:(n?60:70),fill:mixc("var(--ink)",8),stroke:"var(--line)"},svg);
+    const ell=(rx,ry,up)=>{let P=[];for(let j=0;j<=48;j++){const a=Math.PI*j/48;P.push([xc-rx*s*Math.cos(a),yS+(up?-1:1)*ry*s*Math.sin(a)]);}return P;};
+    if(p>0.02)el("polygon",{points:pts(ell(HA,p,false)),fill:mixc("var(--ink)",30),stroke:"var(--ink)","stroke-width":1},svg);
+    if(h>0.02)el("polygon",{points:pts(ell(HA,h,true)),fill:mixc("var(--gam)",45),stroke:"var(--gam)","stroke-width":1.2},svg);
+    el("line",{x1:xA,y1:yS,x2:xA+wA,y2:yS,stroke:"var(--ink)","stroke-width":1.4},svg);
+    if(p>0.6){const t=tx(svg,xc,yS+Math.min(p*s*0.55,40)+4,"tôle fondue",{class:"lbl","text-anchor":"middle",fill:"var(--ink)"});fitSize(t,HA*s*1.6,8);}
+    if(h>0.6){const t=tx(svg,xc,yS-Math.min(h*s*0.4,30),"apport",{class:"lbl","text-anchor":"middle",fill:"var(--ink)"});fitSize(t,HA*s*1.6,8);}
+    /* barres */
+    const xB=n?8:xA+wA+18,yB=n?yS+80:30,wB=n?W-16:W-xB-8,hb=n?96:120;
+    const bars=(x,w,lab,vMB,vMA,vMF,max,fmt)=>{const bw=Math.min(34,(w-30)/3.6),g=(w-3*bw)/4,Yb=v=>yB+hb-(hb)*v/max;
+      {const t=tx(svg,x,yB-8,lab,{class:"lbl","font-weight":"700"});fitSize(t,w,8);}
+      [[vMB,"MB",mixc("var(--ink)",30)],[vMA,"MA",mixc("var(--gam)",45)],[vMF,"MF","var(--eps)"]].forEach((q,i)=>{const bx=x+g+i*(bw+g);
+        el("rect",{x:bx,y:Yb(q[0]),width:bw,height:yB+hb-Yb(q[0]),fill:q[2],stroke:"var(--ink)","stroke-width":0.6},svg);
+        const t=tx(svg,bx+bw/2,Yb(q[0])-5,fmt(q[0]),{class:"lbl","text-anchor":"middle","font-weight":i===2?"700":"400",fill:i===2?"var(--eps)":"var(--ink)"});t.style.fontSize="10.5px";
+        tx(svg,bx+bw/2,yB+hb+15,q[1],{class:"lbl","text-anchor":"middle"});});
+      el("line",{x1:x,y1:yB+hb,x2:x+w,y2:yB+hb,class:"axis"},svg);};
+    bars(xB,wB/2-6,"carbone (%)",cMB,MA.C,cMF,0.28,v=>nf(v,2));
+    bars(xB+wB/2+6,wB/2-6,"soufre (%)",SMB,MA.S,sMF,0.03,v=>nf(v,3));
+    setVB(svg,W,Math.max(yS+(n?60:70),yB+hb+22)+6);
+    ro.innerHTML=nbsp("<span>D = <b class='eps'>"+nf(100*D,0)+" %</b></span><span>C<sub>MF</sub> ≈ "+nf(cMF,3)+" %</span><span>S<sub>MF</sub> ≈ "+nf(sMF,4)+" %</span>");
+    let st;
+    if(D<0.05)st="Presque pas de tôle fondue : le dépôt repose sur la tôle sans s'y lier. C'est un collage, un défaut, pas un idéal.";
+    else if(D>0.95)st="Pas de métal d'apport : le métal fondu a la composition de la tôle, carbone et soufre compris. C'est le cas du TIG sans apport.";
+    else st="Le métal fondu prend "+nf(100*D,0)+" % de tôle et "+nf(100-100*D,0)+" % d'apport : "+nf(cMF,2)+" % C et "+nf(sMF,3)+" % S, entre le fil ("+nf(MA.C,2)+" % C) et la tôle ("+nf(cMB,2)+" % C).";
+    st+=D>=0.5&&D<=0.95?" Forte dilution : la tôle impose sa composition au bain.":"";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> X<sub>MF</sub> = D·X<sub>MB</sub> + (1 − D)·X<sub>MA</sub> ; la dilution monte avec l'énergie, les bords droits et la racine.";
+  }
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{sD.value=PRE[b.dataset.g];setOn("#m3g",b);draw();}));
+  sD.addEventListener("input",()=>{setOn("#m3g",null);draw();});sC.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : les épis du bain (forme du bain, grains colonnaires, ligne centrale)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sV=$("#m4v"),ro=$("#m4r"),msg=$("#m4msg");
+  function inside(B,xi,y){const a=Math.abs(y);if(a>=B.w)return false;if(xi>=0)return (xi/B.Lf)*(xi/B.Lf)+(a/B.w)*(a/B.w)<1;return xi>gArr(a/B.w,B.L,B.s);}
+  function draw(){
+    const W=svgW(svg),n=W<560,v=+sV.value,B=formeBain(v);clear(svg);
+    $("#m4vo").textContent=nf(v,1)+NB+"mm/s";
+    const Lmax=formeBain(14).L,x0=8,x1=W-8,xiR=B.Lf+2,xiL=xiR-Math.max(Lmax+10,(x1-x0)/(n?11:16)),s=(x1-x0)/(xiR-xiL),y0=24,H=2*(B.w+1.2)*s;
+    const X=xi=>x1-(xiR-xi)*s,Y=y=>y0+H/2-y*s;
+    {const t=tx(svg,x0,y0-8,"le bain vu de dessus ; la source avance vers la droite",{class:"lbl"});fitSize(t,x1-x0,8);}
+    el("rect",{x:x0,y:Y(B.w+1.2),width:x1-x0,height:H,fill:mixc("var(--ink)",7)},svg);
+    el("rect",{x:x0,y:Y(B.w),width:X(0)-x0,height:2*B.w*s,fill:mixc("var(--gam)",14)},svg);
+    /* grains : trajectoires décalées tous les dx, partie solide seulement */
+    const dx=n?1.1:0.8,G=grain(B,0,0.999);
+    for(let x0g=xiL-25;x0g<=0;x0g+=dx){[1,-1].forEach(sg=>{let d="",open=false;
+      G.forEach(q=>{const xi=x0g+q[0],y=sg*q[1];if(xi<xiL||xi>xiR||inside(B,xi,y)){open=false;return;}d+=(open?"L":"M")+X(xi).toFixed(1)+" "+Y(y).toFixed(1)+" ";open=true;});
+      if(d)el("path",{d:d,fill:"none",stroke:"var(--gam)","stroke-width":1},svg);});}
+    /* grains équiaxes au centre à grande vitesse */
+    if(B.s>0.65){const r=rng(7);for(let xi=xiL+1;xi<-B.L;xi+=0.9){const yy=(r()-0.5)*0.9;el("circle",{cx:X(xi),cy:Y(yy),r:Math.max(2,0.28*s),fill:"none",stroke:"var(--tau)","stroke-width":1},svg);}}
+    /* bain */
+    let P=[];for(let j=0;j<=40;j++){const a=Math.PI/2*j/40;P.push([X(B.Lf*Math.cos(a)),Y(B.w*Math.sin(a))]);}
+    for(let j=0;j<=60;j++){const u=1-j/60;P.push([X(gArr(u,B.L,B.s)),Y(B.w*u)]);}
+    for(let j=1;j<=60;j++){const u=j/60;P.push([X(gArr(u,B.L,B.s)),Y(-B.w*u)]);}
+    for(let j=40;j>=0;j--){const a=Math.PI/2*j/40;P.push([X(B.Lf*Math.cos(a)),Y(-B.w*Math.sin(a))]);}
+    el("polygon",{points:pts(P),fill:mixc("var(--sig)",45),stroke:"var(--sig)","stroke-width":1.6},svg);
+    el("line",{x1:x0,y1:Y(B.w),x2:X(0),y2:Y(B.w),stroke:"var(--ink)","stroke-width":1.2},svg);
+    el("line",{x1:x0,y1:Y(-B.w),x2:X(0),y2:Y(-B.w),stroke:"var(--ink)","stroke-width":1.2},svg);
+    el("line",{x1:x0,y1:Y(0),x2:x1,y2:Y(0),stroke:"var(--line)","stroke-dasharray":"4 4"},svg);
+    arrow(svg,X(B.Lf)-34,Y(B.w+1.2)+10,X(B.Lf)+2,Y(B.w+1.2)+10,"var(--frc)",2,8);
+    /* modes le long du bord arrière */
+    const yM=y0+H+16,ang=angleAxe(B);
+    const items=[[mixc("var(--sig)",45),"bain liquide"],["var(--gam)","grains colonnaires"]];if(B.s>0.65)items.push(["var(--tau)","grains équiaxes sur l'axe","o"]);
+    const yl=legend(svg,x0,yM,items,x1);
+    const yt=yl+18,t1=tx(svg,x0,yt,"bord du bain : R ≈ 0, G maximal → front plan, puis cellulaire",{class:"lbl"});fitSize(t1,x1-x0,8);
+    const t2=tx(svg,x0,yt+16,"axe : R = v = "+nf(v,1)+" mm/s, G faible → dendrites"+(B.s>0.65?", puis grains équiaxes":""),{class:"lbl"});fitSize(t2,x1-x0,8);
+    setVB(svg,W,yt+26);
+    ro.innerHTML=nbsp("<span>v = "+nf(v,1)+" mm/s</span><span>bain "+(B.s<0.2?"elliptique":B.s<0.65?"intermédiaire":"en goutte d'eau")+"</span><span>arrivée sur l'axe ≈ "+nf(ang,0)+"°</span><span>R<sub>axe</sub> = "+nf(v,1)+" mm/s</span>");
+    let st;
+    if(B.s<0.2)st="Bain elliptique : le bord arrière tourne doucement, les grains se courbent et finissent couchés dans le sens du soudage. Le dernier liquide se répartit le long du cordon.";
+    else if(B.s<0.65)st="Le bain s'étire : les grains se courbent moins et arrivent sur l'axe sous environ "+nf(ang,0)+"°.";
+    else st="Bain en goutte d'eau : les grains, presque droits, se rencontrent sur l'axe sous environ "+nf(ang,0)+"°. Le dernier liquide, chargé en soufre et en phosphore, se concentre sur la ligne centrale : risque de fissuration à chaud.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> lent, bain elliptique et grains courbes ; rapide, goutte d'eau, grains droits et ligne centrale ségrégée.";
+  }
+  player("m4pl",{get:()=>(+sV.value-2)/12,set:t=>{sV.value=(2+12*t).toFixed(1);draw();},dur:7000,steps:24});
+  sV.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le palimpseste (carte des zones d'un dépôt multipasse)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sQ=$("#m5q"),sP=$("#m5p"),ro=$("#m5r"),msg=$("#m5msg");
+  let deux=false,k=0;
+  const COLS=[mixc("var(--ink)",6),mixc("var(--gam)",50),mixc("var(--tau)",55),mixc("var(--eps)",22),mixc("var(--tau)",20),"var(--sig)",mixc("var(--weld)",40),mixc("var(--gam)",20)];
+  const NOMS=["tôle","MF brut","gros grains","grains fins","intercritique","GG réchauffés IC","revenu","MF régénéré"];
+  const N=()=>deux?7:4;
+  function draw(){
+    const W=svgW(svg),n=W<560,Q=+sQ.value,f=+sP.value/100,R=rayonZF(Q),pas=f*2*R;clear(svg);
+    $("#m5qo").textContent=nf(Q,1)+NB+"kJ/mm";$("#m5po").textContent=nf(100*f,0)+NB+"%";
+    const g={y0:-R-4,y1:3*pas+R+4,z0:-R-4.5,z1:1.25*R};g.h=Math.max(0.15,(g.y1-g.y0)/(n?150:230));
+    const C=carte(Q,pas,deux,20,k,g),s=Math.min((W-16)/(g.y1-g.y0),n?10:16),x0=(W-(g.y1-g.y0)*s)/2,x1=W-x0,y0=26,H=(g.z1-g.z0)*s;
+    const X=y=>x0+(y-g.y0)*s,Z=z=>y0+(g.z1-z)*s;
+    {const t=tx(svg,x0,y0-8,"coupe : "+k+" passe"+(k>1?"s":"")+" déposée"+(k>1?"s":"")+" sur "+N(),{class:"lbl"});fitSize(t,x1-x0,8);}
+    for(let j=0;j<C.nz;j++){let i=0;while(i<C.ny){const e=C.S[j][i];let i2=i;while(i2<C.ny&&C.S[j][i2]===e)i2++;
+      if(e>=0)el("rect",{x:(x0+i*g.h*s).toFixed(1),y:(y0+j*g.h*s).toFixed(1),width:((i2-i)*g.h*s+0.6).toFixed(1),height:(g.h*s+0.6).toFixed(1),fill:COLS[e]},svg);i=i2;}}
+    el("line",{x1:x0,y1:Z(0),x2:x1,y2:Z(0),stroke:"var(--ink)","stroke-width":0.8,"stroke-dasharray":"3 3"},svg);
+    C.P.forEach((c,i)=>{const t=tx(svg,X(c[0]),Z(c[1]+0.25*R)+4,String(i+1),{"text-anchor":"middle","font-weight":"700",fill:"var(--ink)"});t.style.fontSize="11px";halo(t,svg);});
+    const yl=legend(svg,x0,y0+H+8,[1,7,2,5,3,4,6].map(e=>[COLS[e],NOMS[e]]),x1);
+    setVB(svg,W,yl+6);
+    const b=bilan(C,g.h),mf=b.mf.reduce((a,c)=>a+c,0);
+    const pc=v=>mf>0?nf(100*v/mf,0)+" %":"—";
+    ro.innerHTML=nbsp("<span>GG brute (tôle) ≈ "+nf(b.mb[2],1)+" mm²</span><span>GG→IC ≈ "+nf(b.mb[5]+b.mf[5],1)+" mm²</span><span>MF brut "+pc(b.mf[1])+"</span><span>MF régénéré "+pc(b.mf[7])+"</span>");
+    let st;
+    if(k===0)st="Tôle vierge. Lance la lecture, ou avance passe par passe.";
+    else if(k===1)st="Une passe : sous la zone fondue, la ZAT en dégradé (gros grains, grains fins, intercritique, revenu). Le métal fondu est brut de solidification.";
+    else st="Chaque passe réchauffe ses voisines : au-dessus d'Ac3, elle régénère les gros grains et le métal fondu en grains fins ; sous Ac1, elle les revient. Là où une zone à gros grains est réchauffée entre Ac1 et Ac3, des îlots fragiles apparaissent (rouge).";
+    if(k===N())st+=" Bilan : "+nf(b.mb[2],1)+" mm² de gros grains bruts dans la tôle, métal fondu brut "+pc(b.mf[1])+", régénéré "+pc(b.mf[7])+".";
+    msg.innerHTML=fr(st).replace(/Ac([13])/g,"Ac<sub>$1</sub>")+"<br><b>À retenir :</b> au-dessus d'Ac<sub>3</sub>, la passe suivante régénère ; entre Ac<sub>1</sub> et Ac<sub>3</sub>, elle fragilise les gros grains ; sous Ac<sub>1</sub>, elle revient.";
+  }
+  player("m5pl",{get:()=>k/N(),set:t=>{const x=t*N();k=Math.max(0,Math.min(N(),x>k?Math.ceil(x-1e-6):Math.floor(x+1e-6)));draw();},dur:6000,steps:28});
+  $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{deux=b.dataset.g==="2";k=N();setOn("#m5g",b);draw();}));
+  [sQ,sP].forEach(e=>e.addEventListener("input",()=>{k=N();draw();}));
+  k=N();redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Une passe MAG à 25 V, 250 A et 5 mm/s apporte une chaleur Q de :",o:["0,8 kJ/mm","1,0 kJ/mm","1,25 kJ/mm","1,56 kJ/mm"],c:1,e:"<span class='m'>E = 25 × 250 / 5 × 10<sup>−3</sup> = 1,25 kJ/mm</span>, puis <span class='m'>Q = 0,8 × 1,25 = 1,0 kJ/mm</span> (k = 0,8 pour le 135, EN 1011-1)."},
+    {q:"Le rendement thermique conventionnel k du TIG (141) selon l'EN 1011-1 vaut :",o:["0,6","0,8","0,85","1,0"],c:0,e:"<b>0,6</b> pour le TIG et le plasma, 0,8 pour l'électrode enrobée et le MIG-MAG, 1,0 pour l'arc sous flux."},
+    {q:"À apport de chaleur Q égal, on double la vitesse de soudage. Que se passe-t-il ?",o:["la ZAT s'élargit et le t<sub>8/5</sub> double","le bain raccourcit et le t<sub>8/5</sub> est divisé par deux","le bain s'allonge, mais la largeur de ZAT et le t<sub>8/5</sub> changent peu","rien ne change, ni le bain ni la ZAT"],c:2,e:"À Q égal, la puissance q = Q·v double : le bain s'allonge. Mais la largeur de ZAT et le t<sub>8/5</sub> dépendent de Q (manipulation 1)."},
+    {q:"Pourquoi un seul t<sub>8/5</sub> suffit-il à décrire toute la ZAT ?",o:["parce que tous les points atteignent le même pic","parce que la ZAT est trop étroite pour qu'on la découpe","parce que l'EN 1011-2 l'impose par convention","parce que sous 700 °C environ, les cycles de tous les points se rejoignent"],c:3,e:"Les pics diffèrent, mais <b>sous 700 °C environ</b> les cycles se rejoignent : la chaleur a eu le temps de se répartir."},
+    {q:"À 1,5 kJ/mm sans préchauffage, une tôle de 15 mm et une de 30 mm. Laquelle refroidit le plus lentement ?",o:["celle de 30 mm, plus massive","les deux pareil : le t<sub>8/5</sub> ne dépend pas de l'épaisseur","aucune des deux ne dépasse 2 s","celle de 15 mm : plus mince que d<sub>t</sub> ≈ 18 mm, elle est en écoulement 2D"],c:3,e:"En 15 mm, écoulement 2D : <span class='m'>t<sub>8/5</sub> ≈ 11,4 s</span> ; en 30 mm, 3D : <span class='m'>≈ 7,9 s</span>. La tôle mince garde sa chaleur."},
+    {q:"En écoulement 2D (tôle mince), doubler l'apport de chaleur multiplie le t<sub>8/5</sub> par :",o:["√2","2","4","8"],c:2,e:"En 2D, le t<sub>8/5</sub> suit <b>Q²/d²</b> : ×4. En 3D, il suit Q : ×2."},
+    {q:"Le facteur de forme F de l'EN 1011-2 pour un cordon déposé sur tôle (ligne de fusion) vaut :",o:["0,45","0,67","0,9","1"],c:3,e:"<b>1</b> pour un cordon sur tôle, 0,9 entre les cordons d'une soudure bout à bout, environ 0,67 pour une soudure d'angle monopasse."},
+    {q:"Une S355 à 0,17 % C est soudée avec un fil à 0,08 % C et une dilution de 30 %. Le métal fondu contient environ :",o:["0,08 % C","0,11 % C","0,14 % C","0,17 % C"],c:1,e:"<span class='m'>0,30 × 0,17 + 0,70 × 0,08 ≈ 0,11 % C</span>."},
+    {q:"Quelle passe dilue le plus ?",o:["un remplissage MAG en chanfrein ouvert","un rechargement soigné en plusieurs couches","une passe sous flux sur bords droits jointifs","une passe de finition à l'électrode"],c:2,e:"Sur <b>bords droits</b>, il faut fondre la tôle pour faire le joint : de l'ordre de 60 à 70 % de dilution sous flux."},
+    {q:"L'épitaxie, à la solidification du bain, signifie que :",o:["les grains du métal fondu naissent sur ceux de la ZAT, avec la même orientation","des grains équiaxes germent au centre du bain","les dendrites croissent toutes dans le sens du soudage","le métal fondu prend la composition du métal de base"],c:0,e:"Pas de germination nouvelle : les grains <b>prolongent</b> ceux de la ZAT. Un gros grain de ZAT donne un gros grain colonnaire."},
+    {q:"Un bain en goutte d'eau, à grande vitesse, favorise surtout :",o:["une ségrégation sur l'axe du cordon, berceau de la fissuration à chaud","une ZAT plus large","des grains courbés dans le sens du soudage","une dilution nulle"],c:0,e:"Les grains, presque droits, se rencontrent sur l'axe : le dernier liquide, chargé en S et P, s'y concentre."},
+    {q:"En multipasse, une zone à gros grains réchauffée par la passe suivante entre Ac<sub>1</sub> et Ac<sub>3</sub> devient :",o:["une zone à grains fins, la meilleure du joint","une zone fragile à îlots M-A","une zone fondue","une zone simplement revenue, plus tenace"],c:1,e:"Austénitisée en partie, elle forme des <b>îlots M-A</b> riches en carbone : c'est souvent la zone la plus fragile du joint."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 2":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="soudabilite-cours1-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 2 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="soudabilite-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

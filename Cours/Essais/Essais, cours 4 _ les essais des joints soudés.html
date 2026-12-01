@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Essais, cours 4 : les essais des joints soudés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+
+
+/* Photographies documentées : compléments aux manipulations, lisibles hors ligne. */
+.photo-study{margin:1.8rem 0 2rem;padding-top:.4rem;border-top:3px solid var(--weld,var(--cL,#a46d40))}
+.photo-study>h3{margin:.6rem 0;font-size:1.65rem}
+.photo-intro{color:var(--muted,var(--ink2,#65717e));font-size:.96rem}
+.photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.course-photo{min-width:0;margin:1rem 0;background:var(--card,var(--paper,#fff));border:1.5px solid var(--line,var(--rule,#aeb9c2));border-radius:7px;overflow:hidden}
+.photo-media{position:relative;width:fit-content;max-width:100%;margin-inline:auto;line-height:0}
+.photo-media>img{display:block;max-width:100%;width:auto;height:auto;max-height:55vh;background:#fff}
+.course-photo figcaption{padding:12px 15px;font-size:.94rem}
+.photo-title{display:block;font-family:var(--font-head,inherit);font-size:1.3rem;line-height:1.2;color:var(--ink)}
+.photo-legend p{margin:.55rem 0}
+.photo-credit{font-size:.78rem;line-height:1.5;color:var(--muted,var(--ink2,#65717e));overflow-wrap:anywhere}
+.photo-open.btn{position:absolute;right:6px;bottom:calc(6px + var(--photo-footer,0%));display:grid;place-items:center;width:36px;height:36px;min-height:0;margin:0;padding:7px;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(10,18,24,.48);color:#fff;opacity:.8;cursor:pointer;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.photo-open.btn:hover,.photo-open.btn:focus-visible{opacity:1;background:rgba(10,18,24,.8)}
+.photo-open.btn:focus-visible{outline:3px solid #f09828;outline-offset:2px}
+.photo-open svg{display:block;width:20px;height:20px;max-width:none;pointer-events:none}
+.photo-open.btn[hidden]{display:none}
+.photo-scale{font-size:.86rem;color:var(--muted,var(--ink2,#65717e))}
+.photo-question{padding:12px 16px;border-left:4px solid var(--mat,var(--good,#278158));background:var(--paper-2,var(--bg,#eef1f4));border-radius:0 5px 5px 0;font-size:.96rem}
+.photo-question details{margin-bottom:0}
+.photo-viewer{width:min(1120px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border:2px solid var(--line,var(--rule,#aeb9c2));border-radius:10px;background:var(--card,var(--paper,#fff));color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.photo-viewer::backdrop{background:rgba(0,0,0,.78)}
+.photo-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;background:var(--card,var(--paper,#fff));padding:8px 0;z-index:1}
+.photo-viewer-title{font-family:var(--font-head,inherit);font-size:1.45rem;font-weight:700;line-height:1.2;margin:0}
+.photo-viewer-head .btn{flex:none;min-height:42px}
+.photo-viewer-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.photo-viewer-toolbar p{font-size:.82rem;color:var(--muted,var(--ink2,#65717e));margin:0}
+.photo-viewer-stage{max-height:58vh;max-height:58dvh;overflow:auto;background:#e8e8e8;overscroll-behavior:contain;outline-offset:2px}
+.photo-viewer-stage:focus-visible{outline:3px solid var(--eps,var(--cL,#dc8c28))}
+.photo-viewer-stage img{display:block;max-height:58vh;max-height:58dvh;max-width:100%;width:auto;height:auto;margin:auto}
+.photo-viewer-stage.is-zoomed img{max-width:none;max-height:none;margin:0}
+.photo-viewer-caption{font-size:.94rem}
+body.photo-modal-open{overflow:hidden}
+@media(max-width:620px){.photo-pair{grid-template-columns:1fr}.photo-viewer{padding:12px}.photo-viewer-head{top:-12px}.photo-viewer-title{font-size:1.2rem}.photo-viewer-stage,.photo-viewer-stage img{max-height:48dvh}}
+@media print{.photo-open,.photo-viewer{display:none}.course-photo{break-inside:avoid}.photo-study{border-top-color:#555}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Essais destructifs, série 2.23 : mesurer et observer ce que cache un métal</p>
+        <h1>Les essais des joints soudés : traction, pliage, résilience, dureté, texture</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>4 sur 4, le dernier de la série : éprouver un assemblage soudé</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>cours 1 à 3 de la série (traction, dureté, métallographie) ; essai Charpy (Rupture, cours 2) ; zones du joint et fissurations (Soudabilité, cours 1 à 3)</b></div>
+      <div><small>À la fin tu sais</small><b>établir le programme d'essais d'une qualification de mode opératoire (EN ISO 15614-1) ; conduire et interpréter une traction transversale et une traction du métal fondu ; choisir le type de pliage, le diamètre du poinçon et lire le résultat ; placer et désigner une éprouvette de résilience, et poser une filiation de dureté ; réaliser un essai de texture et une macrographie ; prononcer le verdict d'un procès-verbal</b></div>
+    </div>
+  </div>
+  <p class="lede">Un mode opératoire de soudage ne vaut que s'il a été éprouvé : on soude un coupon, puis on le découpe en éprouvettes qu'on tire, plie, casse et raye. Chaque essai répond à une question précise sur le joint, et chaque norme dit où prélever, comment essayer et quand conclure. Ce cours suit le coupon de qualification jusqu'au verdict du procès-verbal. Les manipulations découpent le coupon, font casser l'éprouvette de traction, plient la fibre externe, placent les entailles et rendent le verdict.</p>
+
+  <h4>Le code couleur de la série</h4>
+  <div class="cc" role="img" aria-label="Code couleur : les causes en rouge et violet, les paramètres en vert, les effets en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">T</span><span class="tau">100</span><span class="tau">2011</span><span class="tau">401</span></div><p><span class="sig">rouge</span> : ce qui charge la matière (échauffement de découpe, efforts de polissage) ; <span class="tau">violet</span> : les ennemis (défauts numérotés selon l'ISO 6520-1, couche écrouie, rayures, artefacts)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les paramètres</small><div class="cc-syms"><span class="mat">P</span><span class="mat">t</span><span class="mat">ON</span><span class="mat">M</span></div><p>en <span class="mat">vert</span> : les choix et réglages (grade P du papier, taille d'abrasif, durée d'attaque t, réactif, ouverture numérique ON, grossissement M, énergie de soudage)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">Ra</span><span class="eps">r</span><span class="eps">a</span><span class="gam">G</span></div><p><span class="eps">bleu</span> : ce qu'on obtient et mesure (rugosité Ra, résolution r, gorge a, pénétration, dilution) ; <span class="gam">bleu-vert</span> : la structure révélée (grains, indice G, phases, zone affectée)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : les forces et les actions (lame, disque, polissage, faisceau).</div>
+    <div><b>Noir</b> : la géométrie dessinée (coupes, chanfreins, cotes).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers le laboratoire et l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Le programme</a>
+    <a href="#c2">2 La traction</a>
+    <a href="#c3">3 Le pliage</a>
+    <a href="#c4">4 Résilience et dureté</a>
+    <a href="#c5">5 Texture et verdict</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="eps">R<sub>m</sub></span> = F<sub>m</sub>/S<sub>0</sub> · A = (L<sub>u</sub> − L<sub>0</sub>)/L<sub>0</sub></div>La traction donne la résistance et l'allongement d'un métal homogène (cours 1).</div>
+    <div><div class="f"><span class="eps">KV</span> (J) à T (°C)</div>Le mouton-pendule Charpy mesure l'énergie pour rompre une éprouvette entaillée en V ; elle chute sous la température de transition (Rupture, cours 2).</div>
+    <div><div class="f">HV10 · macrographie</div>La filiation de dureté et la coupe attaquée montrent les zones du joint, ses passes et ses défauts (cours 2 et 3).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>2.23 « Essais des soudures »</b>, avec les essais des matériaux du même sujet, dans le domaine « Essais des joints soudés » du référentiel de l'IIW. Attendus de l'IWE : choisir les essais destructifs d'un assemblage soudé et les spécifier ; interpréter leurs résultats ; relier un résultat à une cause métallurgique ou opératoire.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN ISO 15614-1</b> : qualification d'un mode opératoire de soudage (niveaux 1 et 2) ; <b>ISO 4136</b> : traction transversale ; <b>ISO 5178</b> : traction longitudinale du métal fondu ; <b>ISO 5173</b> : pliage ; <b>ISO 9016</b> : flexion par choc sur soudure ; <b>ISO 148-1</b> : essai Charpy ; <b>ISO 9015-1</b> : dureté des assemblages soudés à l'arc ; <b>ISO 9017</b> : essai de texture ; <b>ISO 17639</b> : examens macroscopique et microscopique. <b>QMOS</b> : qualification d'un mode opératoire de soudage ; <b>PV</b> : procès-verbal ; <b>t<sub>s</sub></b> : épaisseur de l'éprouvette ; <b>d</b> : diamètre du poinçon ; <b>VWT</b>, <b>VHT</b> : éprouvettes Charpy en V entaillées dans le métal fondu ou la ZAT ; <b>MB</b>, <b>MF</b>, <b>ZAT</b> : métal de base, métal fondu, zone affectée thermiquement. Les manipulations sont des modèles pédagogiques ; la norme d'application et le PV font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le coordinateur en soudage commande les essais, lit le PV du laboratoire et signe la qualification. Un essai mal prélevé ou mal interprété peut valider un mode opératoire fragile, ou en refuser un bon.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div><b>1 L'essai de traction</b>Élasticité, plasticité, lecture de la courbe, striction, influences, réalisation pratique.</div>
+    <div><b>2 Les essais de dureté</b>Brinell, Vickers, Rockwell, conversions, filiations de dureté sur les soudures.</div>
+    <div><b>3 Les examens métallographiques</b>Macro et micro, découpe, polissage, attaque, microscopes, lecture d'une macrographie.</div>
+    <div class="here"><b>4 Les essais des joints soudés</b>Programme d'une qualification, traction, pliage, résilience, dureté, texture, verdict.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Le programme d'essais</b><p>Un coupon, une dizaine d'éprouvettes, une question chacune.</p></li>
+    <li><span class="dot">2</span><b>La traction</b><p>Où casse l'éprouvette transversale, ce que dit celle du métal fondu.</p></li>
+    <li><span class="dot">3</span><b>Le pliage</b><p>La fibre externe qui s'allonge, et le défaut qui s'ouvre.</p></li>
+    <li><span class="dot">4</span><b>Résilience et dureté</b><p>Placer l'entaille, poser la filiation.</p></li>
+    <li><span class="dot">5</span><b>Texture, macrographie et verdict</b><p>Casser le cordon, couper le joint, juger le PV.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Le programme d'essais</h2><p>Un coupon, une dizaine d'éprouvettes, une question chacune</p></div>
+    <div class="c-img"><span class="ico">✂️</span><span><small>Image à retenir</small>Le coupon découpé : un assemblage soudé devient une dizaine d'éprouvettes, chacune répond à une question</span></div>
+  </div>
+
+  <p>Pour qualifier un mode opératoire, on soude un <span class="frc">coupon</span> dans les conditions de production, on le contrôle sans le détruire, puis on le <span class="frc">découpe</span> comme un gâteau. Chaque part répond à une question : le joint est-il aussi résistant que la tôle (traction) ? assez ductile, sans défaut caché (pliage) ? assez tenace à froid (résilience) ? pas trop dur (dureté) ? bien fondu, bien pénétré (macrographie) ?</p>
+
+  <div class="def"><b>📖 Le programme de l'EN ISO 15614-1</b> pour un bout à bout à pleine pénétration, <b>niveau 2</b> : contrôle visuel, radiographie ou ultrasons et contrôle de surface à 100 % ; <b>2 tractions transversales</b> ; <b>4 pliages transversaux</b> ; <b>2 jeux de 3 résiliences</b> (métal fondu et ZAT) dès 12 mm quand la résilience est exigée, 2 jeux de plus en racine au-delà de 50 mm ; une <b>filiation de dureté</b> (sauf pour le sous-groupe 1.1) ; <b>1 macrographie</b>. Pour un T ou une soudure d'angle : contrôles, dureté et 2 macrographies. Le <b>niveau 1</b> s'en tient au visuel, aux tractions et aux pliages (bout à bout) ou aux macrographies (angle).</div>
+
+  <div class="fx"><div class="row big"><span>coupon → END → éprouvettes : <span class="eps">2 T</span> + <span class="eps">4 P</span> + <span class="eps">2 × 3 KV</span> + <span class="eps">HV</span> + <span class="eps">1 macro</span></span></div><p class="cap">T : traction transversale (ISO 4136) ; P : pliage (ISO 5173) ; KV : flexion par choc (ISO 9016) ; HV : dureté (ISO 9015-1) ; macro : examen macroscopique (ISO 17639). Les END sont acceptés avant tout prélèvement, et un TTAS spécifié est fait avant eux.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : le coupon découpé</p>
+    <p class="lab-sub">Règle l'épaisseur et le groupe de l'acier : le coupon vu de dessus montre les éprouvettes à prélever, la liste les compte.<span class="predict">🔮 Prédis d'abord : pour un coupon de 20 mm, plie-t-on de côté ou endroit-envers ?</span></p>
+    <div class="btns" id="m1g">
+      <button class="btn on" data-g="12" type="button">S355 (1.2), résilience exigée</button>
+      <button class="btn" data-g="11" type="button">S235 (1.1), sans résilience</button>
+    </div>
+    <div class="ctrl"><label for="m1t">Épaisseur du coupon <b>t</b></label><input type="range" id="m1t" min="4" max="80" step="1" value="20"><output id="m1to"></output></div>
+    <svg id="m1svg" role="img" aria-label="Coupon de qualification vu de dessus avec l'emplacement des éprouvettes"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Coupon bout à bout de 20 mm en S355J2 (sous-groupe 1.2), résilience exigée : 2 tractions transversales, 4 pliages de côté (t ≥ 12 mm), 2 jeux de 3 éprouvettes Charpy (VWT dans le métal fondu, VHT dans la ZAT), une filiation de dureté HV10, une macrographie : 14 éprouvettes, 13 si la filiation se fait sur la coupe macrographique, après des contrôles volumique et de surface conformes. En 8 mm de S235 (1.1) : 2 tractions, 2 pliages endroit et 2 envers, une macrographie, ni dureté ni résilience exigées.</p>
+
+  <p><b>Prélever sans fausser.</b> Les éprouvettes se taillent par usinage, sciage ou électroérosion ; tout métal échauffé par un coupage thermique ou écroui par un cisaillage est enlevé mécaniquement. Les extrémités du coupon, où le soudage démarre et s'arrête, sont chutées. On peut éviter les zones de défauts acceptés par les END.</p>
+
+  <div class="warn"><b>⚠️ Piège : « deux pliages suffisent ».</b> Il en faut quatre pour un bout à bout ; et l'on ne prélève les éprouvettes qu'après des END conformes, sur un coupon déjà traité thermiquement si un TTAS est prévu.</div>
+  <div class="mnemo"><b>🧠 « 2, 4, 2 × 3, 1 ».</b> Deux tractions, quatre pliages, deux jeux de trois Charpy, une macro, plus la dureté.</div>
+  <div class="weld"><b>🔥 Préparer le coupon :</b> assez long pour toutes les éprouvettes et les chutes, soudé dans la position la plus défavorable prévue, avec les paramètres enregistrés (intensité, tension, vitesse, préchauffage, entre-passes) qui fixeront le domaine de validité.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les autres parties de l'ISO 15614</summary>
+    <p>L'ISO 15614-1 couvre l'arc et la flamme sur aciers et alliages de nickel ; l'ISO 15614-2 l'aluminium ; d'autres parties traitent les fontes, le cuivre, le titane, le rechargement, le laser, le faisceau d'électrons. Les codes de produits (récipients sous pression, charpente, tuyauteries) peuvent ajouter des essais, par exemple une traction du métal fondu ou des résiliences à plus basse température.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Niveau 2, bout à bout : 2 tractions, 4 pliages, 2 × 3 Charpy, dureté, 1 macro.</li>
+      <li>END conformes d'abord ; TTAS éventuel avant les END.</li>
+      <li>Prélever sans échauffer ni écrouir ; chuter les extrémités.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>La traction</h2><p>Où casse l'éprouvette transversale, ce que dit celle du métal fondu</p></div>
+    <div class="c-img"><span class="ico">⛓️</span><span><small>Image à retenir</small>La chaîne et son maillon faible : l'éprouvette transversale traverse le métal de base, la ZAT et le métal fondu, et casse au maillon le plus faible</span></div>
+  </div>
+
+  <p>Une éprouvette de traction <b>transversale</b> est une <span class="frc">chaîne</span> : métal de base, ZAT, métal fondu, ZAT, métal de base. On la tire jusqu'à rupture, et elle casse au <span class="tau">maillon le plus faible</span>. Ce qu'on juge, c'est sa résistance R<sub>m</sub>, comparée à celle exigée de la tôle, et l'endroit de la rupture, qui dit quel maillon a cédé.</p>
+
+  <div class="def"><b>📖 Deux essais de traction.</b> <b>Traction transversale</b> (ISO 4136) : éprouvette perpendiculaire au joint, surépaisseurs arasées, partie calibrée d'au moins L<sub>s</sub> + 60 mm (L<sub>s</sub> : largeur du cordon), largeur de 25 mm pour une tôle de plus de 2 mm ; on note R<sub>m</sub> et le lieu de rupture. Critère (EN ISO 15614-1) : R<sub>m</sub> au moins égale au minimum spécifié du métal de base. <b>Traction longitudinale du métal fondu</b> (ISO 5178) : éprouvette taillée dans le seul métal fondu, homogène ; un extensomètre mesure R<sub>e</sub> ou R<sub>p0,2</sub>, R<sub>m</sub> et A, comme pour un métal de base. Elle sert à classer les produits d'apport et quand un code l'exige.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">R<sub>m</sub></span> = F<sub>m</sub>/S<sub>0</sub> ≥ R<sub>m,min</sub> du métal de base</span></div><p class="cap">F<sub>m</sub> : force maximale ; S<sub>0</sub> : section initiale de la partie calibrée. Pour deux métaux de base différents, on prend le plus faible. Sur l'éprouvette transversale, l'allongement n'a pas de sens : les zones se déforment chacune à leur façon.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : le maillon faible</p>
+    <p class="lab-sub">Règle la résistance du métal fondu et celle d'une ZAT adoucie, et sa largeur : la lecture tire l'éprouvette jusqu'à la rupture.<span class="predict">🔮 Prédis d'abord : une ZAT adoucie de 2 mm, 10 % plus faible que la tôle, fait-elle casser l'éprouvette dans la ZAT ?</span></p>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Tirer</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2f">R<sub>m</sub> du métal fondu</label><input type="range" id="m2f" min="400" max="650" step="10" value="560"><output id="m2fo"></output></div>
+    <div class="ctrl"><label for="m2z">R<sub>m</sub> de la ZAT adoucie</label><input type="range" id="m2z" min="400" max="560" step="10" value="460"><output id="m2zo"></output></div>
+    <div class="ctrl"><label for="m2w">Largeur de la ZAT adoucie</label><input type="range" id="m2w" min="1" max="20" step="1" value="2"><output id="m2wo"></output></div>
+    <svg id="m2svg" role="img" aria-label="Éprouvette de traction transversale avec ses zones, et lieu de rupture"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple</b> (modèle de la manipulation, tôle de 20 mm à R<sub>m</sub> = 510 MPa, minimum exigé 470 MPa). Métal fondu à 560 MPa, ZAT de 2 mm à 460 MPa : la ZAT étroite est bridée par ses voisines plus dures (confinement) et l'éprouvette casse dans le métal de base, à 510 MPa : conforme. Si la même ZAT s'élargit à 15 mm, le confinement disparaît presque : rupture dans la ZAT vers 495 MPa, encore au-dessus de 470 MPa. Un métal fondu à 410 MPa, même confiné, casse dans le métal fondu vers 460 MPa, sous le minimum : non conforme.</p>
+
+  <div class="warn"><b>⚠️ Piège : « rupture dans la soudure = refus ».</b> Le critère porte sur R<sub>m</sub>, pas sur le lieu : une rupture dans le métal fondu au-dessus du minimum est conforme. Le lieu sert au diagnostic (sous-assorti, ZAT adoucie, défaut).</div>
+  <div class="weld"><b>🔥 Au laboratoire :</b> machine étalonnée, 23 ± 5 °C sauf exigence contraire, vitesse spécifiée ; le PV donne R<sub>m</sub>, le lieu de rupture et tout défaut vu dans la cassure. Pour les tubes, la largeur de l'éprouvette dépend du diamètre, et un petit tube peut être essayé entier.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le confinement d'une zone molle</summary>
+    <p>Une zone molle mince ne peut pas se striquer librement : ses voisines, plus résistantes, l'empêchent de se contracter en largeur et en épaisseur. Il naît une contrainte triaxiale qui élève sa résistance apparente. Le modèle de la manipulation l'imite par un gain d'au plus 30 % quand la zone est bien plus étroite que l'épaisseur ; c'est pourquoi les aciers HLE à ZAT adoucie passent souvent l'essai transversal, tant que la zone adoucie reste étroite (Aciers de construction, cours 2).</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Transversale (ISO 4136) : R<sub>m</sub> ≥ minimum du métal de base ; noter le lieu de rupture.</li>
+      <li>Métal fondu (ISO 5178) : éprouvette homogène, extensomètre, R<sub>e</sub>, R<sub>m</sub>, A.</li>
+      <li>Une zone molle étroite est confinée : elle casse moins souvent qu'on ne croit.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Le pliage</h2><p>La fibre externe qui s'allonge, et le défaut qui s'ouvre</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le livre qu'on plie : la couverture extérieure s'étire, et la moindre déchirure du dos s'ouvre en grand</span></div>
+  </div>
+
+  <p>Plie un livre broché : la couverture <span class="eps">extérieure</span> s'étire, l'intérieure se comprime, et une petite déchirure du dos s'ouvre en grand. L'éprouvette de pliage fait de même : on la plie à 180° autour d'un poinçon, la face tendue s'allonge de 15 à 20 %, et tout <span class="tau">défaut</span> proche de cette face (manque de fusion, collage, fissure, porosité) s'ouvre et devient visible à l'œil nu. C'est un essai simple, qui juge à la fois la ductilité et la santé du joint.</p>
+
+  <div class="def"><b>📖 Les pliages de l'ISO 5173.</b> <b>Endroit</b> (TFBB) : la face du cordon en extension. <b>Envers</b> (TRBB) : la racine en extension. <b>De côté</b> (TSBB) : une tranche de l'assemblage en extension, épaisseur d'éprouvette 10 mm, largeur égale à l'épaisseur du joint. <b>Longitudinal</b> (LFBB, LRBB) : éprouvette le long du cordon, pour les joints hétérogènes. Éprouvette transversale : épaisseur du métal de base jusqu'à 30 mm, ou usinée à 10 mm. EN ISO 15614-1 : sous 12 mm, 2 endroit et 2 envers ; dès 12 mm, 4 de côté peuvent les remplacer. Critère : <b>aucun défaut de plus de 3 mm</b> dans quelque direction que ce soit (défauts des coins ignorés).</div>
+
+  <div class="fx"><div class="row"><span><span class="eps">A<sub>fibre</sub></span> ≈ 100·t<sub>s</sub>/(<span class="mat">d</span> + t<sub>s</sub>) (%) · <span class="mat">d</span> = 4·t<sub>s</sub> si A ≥ 20 %, sinon <span class="mat">d</span> = 100·t<sub>s</sub>/A − t<sub>s</sub></span></div><p class="cap">t<sub>s</sub> : épaisseur de l'éprouvette ; d : diamètre du poinçon ; A : allongement après rupture minimal du métal de base (ISO 5173:2023, 7.3 ; le plus faible pour deux métaux différents). Écartement des rouleaux : de d + 2t<sub>s</sub> + 1 à d + 3,5t<sub>s</sub> ; rayon des rouleaux d'au moins 20 mm.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : la fibre externe</p>
+    <p class="lab-sub">Règle l'épaisseur de l'éprouvette et l'allongement du métal de base, puis plie : la fibre externe s'allonge, et un manque de fusion de 1 mm s'ouvre.<span class="predict">🔮 Prédis d'abord : avec d = 4·t<sub>s</sub>, de combien s'allonge la fibre externe ?</span></p>
+    <div class="btns" id="m3g">
+      <button class="btn on" data-g="sain" type="button">Joint sain</button>
+      <button class="btn" data-g="mdf" type="button">Manque de fusion</button>
+    </div>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Plier</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3t">Épaisseur de l'éprouvette <b>t<sub>s</sub></b></label><input type="range" id="m3t" min="3" max="30" step="1" value="10"><output id="m3to"></output></div>
+    <div class="ctrl"><label for="m3a">Allongement du métal de base <span class="mat">A</span></label><input type="range" id="m3a" min="8" max="30" step="1" value="22"><output id="m3ao"></output></div>
+    <svg id="m3svg" role="img" aria-label="Éprouvette de pliage autour du poinçon, avec l'allongement de la fibre externe"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Éprouvette de 10 mm d'une S355 (A = 22 %) : <span class="m">d = 4 × 10 = 40 mm</span>, fibre externe <span class="m">100 × 10/(40 + 10) = 20 %</span>, rouleaux écartés de 61 à 75 mm. Pour un acier à A = 15 % : <span class="m">d = 100 × 10/15 − 10 ≈ 56,7 mm</span>, fibre externe 15 %. Un manque de fusion de 1 mm en surface s'ouvre bien au-delà de 3 mm : l'éprouvette est refusée.</p>
+
+  <div class="warn"><b>⚠️ Piège : changer de sens en cours de pliage.</b> La même face doit rester tendue jusqu'au bout ; et ce n'est pas la même face qu'on juge en pliage endroit (le cordon) et envers (la racine).</div>
+  <div class="mnemo"><b>🧠 « Quatre fois, vingt pour cent ».</b> Un poinçon de quatre épaisseurs étire la fibre externe de 20 %.</div>
+  <div class="weld"><b>🔥 À l'atelier :</b> une presse et deux rouleaux suffisent ; arêtes de l'éprouvette arrondies pour éviter les amorces de coin ; une légère attaque macrographique avant pliage aide à situer un défaut dans le métal fondu ou la ZAT.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : d'où vient la formule</summary>
+    <p>Pliée à 180° autour d'un poinçon de diamètre d, l'éprouvette suit un arc dont la fibre moyenne a le rayon (d + t<sub>s</sub>)/2 et la fibre externe le rayon d/2 + t<sub>s</sub>. L'allongement relatif de la fibre externe vaut donc (d/2 + t<sub>s</sub>)/[(d + t<sub>s</sub>)/2] − 1 = t<sub>s</sub>/(d + t<sub>s</sub>). On choisit d pour que cet allongement reste sous celui que le métal de base garantit : l'essai juge le joint, pas la tôle.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Endroit, envers, de côté (dès 12 mm), longitudinal pour les joints hétérogènes.</li>
+      <li>d = 4·t<sub>s</sub> (A ≥ 20 %) : fibre externe à 20 % ; sinon d = 100·t<sub>s</sub>/A − t<sub>s</sub>.</li>
+      <li>Refus si un défaut dépasse 3 mm dans une direction quelconque.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Résilience et dureté</h2><p>Placer l'entaille, poser la filiation</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : une entaille Charpy ne mesure que l'endroit exact où elle est posée ; un millimètre trop loin, et l'on essaie le mauvais métal</span></div>
+  </div>
+
+  <p>Une éprouvette Charpy ne juge que le métal qui entoure le fond de son entaille : c'est une <span class="eps">cible</span>. Dans un joint, le métal change tous les millimètres : métal fondu, zone à gros grains, grains fins, métal de base. Placer l'entaille, c'est choisir la zone qu'on éprouve ; la désigner sans ambiguïté, c'est permettre de refaire l'essai. La filiation de dureté, elle, balaye toutes les zones sur une ligne.</p>
+
+  <div class="def"><b>📖 La désignation de l'ISO 9016</b> : <b>V</b> (entaille en V) ; <b>W</b> (entaille dans le métal fondu, repérée depuis l'axe de la soudure) ou <b>H</b> (dans la ZAT, repérée depuis la zone de liaison) ; <b>T</b> (entaille à travers l'épaisseur) ou <b>S</b> (parallèle à la surface) ; puis <b>a/b</b> : a distance du centre de l'entaille à la ligne de référence, b distance de la face endroit à la face la plus proche de l'éprouvette, en mm. EN ISO 15614-1 : VWT dans l'axe et VHT à 1 à 2 mm de la zone de liaison, prélevées à 2 mm au plus sous la surface ; jeux de 3 ; <b>moyenne ≥ exigence, une seule valeur sous la moyenne exigée, mais au moins 70 %</b>.</div>
+
+  <div class="fx"><div class="row big"><span>V · <span class="gam">W</span>|<span class="gam">H</span> · T|S · <span class="mat">a</span>/<span class="mat">b</span> &nbsp; ex. VWT 0/2 · VHT 1/2</span></div><p class="cap">Dureté (ISO 9015-1, EN ISO 15614-1) : HV10, rangées à 2 mm au plus sous chaque face (une seule rangée jusqu'à 5 mm d'épaisseur, une rangée de plus en racine pour un joint soudé des deux côtés) ; dans la ZAT, empreintes espacées de 1 mm en HV10 (0,7 mm en HV5) ; pour un acier qui durcit, deux empreintes de plus à 0,5 mm au plus de la zone de liaison.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : l'atlas des entailles</p>
+    <p class="lab-sub">Choisis la zone et l'orientation, puis place l'entaille : la coupe montre l'éprouvette et la désignation se compose ; la filiation de dureté s'affiche en regard.<span class="predict">🔮 Prédis d'abord : une entaille VHT posée à 4 mm de la zone de liaison essaie-t-elle encore la zone à gros grains ?</span></p>
+    <div class="btns" id="m4g">
+      <button class="btn on" data-g="WT" type="button">Métal fondu, à travers (VWT)</button>
+      <button class="btn" data-g="HT" type="button">ZAT, à travers (VHT)</button>
+      <button class="btn" data-g="WS" type="button">Métal fondu, parallèle (VWS)</button>
+    </div>
+    <div class="ctrl"><label for="m4a">Position de l'entaille <span class="mat">a</span></label><input type="range" id="m4a" min="0" max="6" step="0.5" value="0"><output id="m4ao"></output></div>
+    <div class="ctrl"><label for="m4b">Profondeur sous la surface <span class="mat">b</span></label><input type="range" id="m4b" min="0" max="10" step="0.5" value="2"><output id="m4bo"></output></div>
+    <svg id="m4svg" role="img" aria-label="Coupe d'un joint en V avec l'éprouvette Charpy et son entaille, et la filiation de dureté"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Exigence de 27 J à −20 °C (S355J2). Un jeu donne 34, 31 et 21 J : <span class="m">moyenne = 28,7 J ≥ 27</span> ; la valeur basse, 21 J, est sous 27 mais au-dessus de <span class="m">0,7 × 27 ≈ 18,9 J</span> : conforme. Un jeu à 40, 38 et 17 J a une bonne moyenne (31,7 J) mais 17 J &lt; 18,9 J : non conforme. Dans la ZAT, une entaille posée à 4 mm de la zone de liaison sort de la zone à gros grains : elle flatte le joint.</p>
+
+  <div class="warn"><b>⚠️ Piège : la moyenne seule.</b> Une moyenne conforme ne suffit pas : la plus basse valeur doit atteindre 70 % de l'exigence. Et les éprouvettes refroidies se cassent dans les 5 s après leur sortie du bain.</div>
+  <div class="mnemo"><b>🧠 « W comme weld, H comme heat-affected ».</b> W : le métal fondu ; H : la ZAT ; T : à travers ; S : à la surface.</div>
+  <div class="weld"><b>🔥 Préparer les Charpy :</b> attaque macrographique de la barrette pour repérer la zone de liaison, découpe sans échauffement (l'électroérosion est idéale), entaille usinée au bon endroit, température d'essai fixée par le code ou l'application ; au-delà de 50 mm, deux jeux de plus en racine.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : ce que voit la dureté et pas le microscope</summary>
+    <p>Dans un alliage d'aluminium à durcissement structural, la ZAT adoucie s'étend bien au-delà de ce que montre la micrographie : les précipités dissous ou grossis sont invisibles au microscope optique. Seule une filiation de dureté, ou une cartographie de microdureté, en donne la largeur. De même, la ZAT d'un acier trempant se juge mieux par la dureté que par l'œil.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>ISO 9016 : V, W ou H, T ou S, puis a/b (VWT 0/2, VHT 1/2).</li>
+      <li>Jeu de 3 : moyenne ≥ exigence, une valeur ≥ 70 % de l'exigence.</li>
+      <li>Dureté HV10 : rangées à 2 mm sous la surface, pas de 1 mm dans la ZAT.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Texture, macrographie et verdict</h2><p>Casser le cordon, couper le joint, juger le PV</p></div>
+    <div class="c-img"><span class="ico">⚖️</span><span><small>Image à retenir</small>Le jury : chaque essai rend sa note, et il suffit d'une note éliminatoire pour refuser le mode opératoire, sauf contre-essai autorisé</span></div>
+  </div>
+
+  <p>Il reste à regarder l'intérieur du cordon : on le <span class="frc">casse</span> (essai de texture) ou on le <span class="frc">coupe</span> (macrographie). Puis vient le <span class="eps">jury</span> : chaque essai rend sa note, et le procès-verbal ne vaut que si toutes sont bonnes. Une note éliminatoire se rattrape parfois par un contre-essai, jamais par une moyenne.</p>
+
+  <div class="def"><b>📖 Texture et macrographie.</b> <b>Essai de texture</b> (ISO 9017, en anglais <i>fracture test</i>) : on entaille le cordon (entailles latérales ou entaille endroit) pour forcer la rupture dans le métal fondu, on le casse, et l'on examine la cassure : manques de fusion, collages, soufflures, inclusions, fissures. Il s'applique aux assemblages d'au moins 2 mm et se fait à l'atelier ; il remplace parfois la radiographie pour les soudures d'angle et la qualification des soudeurs. <b>Macrographie</b> (ISO 17639) : coupe transversale polie et attaquée, qui montre la pénétration, les passes, la ZAT, la gorge et les défauts, jugés selon l'ISO 5817 (Essais, cours 3). <b>Essais de fissuration</b> à froid (ISO 17642 : CTS, Tekken, implant) et à chaud (ISO 17641) : ils qualifient des aciers et des produits d'apport, pas un mode opératoire courant (Soudabilité, cours 2 et 3).</div>
+
+  <div class="fx"><div class="row big"><span>verdict = <span class="eps">END</span> ∧ <span class="eps">R<sub>m</sub></span> ∧ <span class="eps">pliage ≤ 3 mm</span> ∧ <span class="eps">KV</span> (moyenne, 70 %) ∧ <span class="eps">HV</span> ∧ <span class="eps">macro</span></span></div><p class="cap">EN ISO 15614-1, 7.6 : pour chaque éprouvette défaillante (hors macrographie), deux éprouvettes de plus prélevées tout près, qui doivent toutes deux réussir ; pour un jeu Charpy dont une seule valeur est sous 70 %, un second jeu de trois, conforme, et une moyenne des six au moins égale à l'exigence ; sinon, un nouveau coupon.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le jury</p>
+    <p class="lab-sub">Entre les résultats d'un coupon de S355J2 (27 J exigés à −20 °C, R<sub>m</sub> ≥ 470 MPa) : chaque essai rend sa note, puis le verdict tombe.<span class="predict">🔮 Prédis d'abord : un jeu Charpy de 40, 38 et 17 J passe-t-il ?</span></p>
+    <div class="btns" id="m5g">
+      <button class="btn on" data-g="ok" type="button">Coupon conforme</button>
+      <button class="btn" data-g="kv" type="button">Résilience limite</button>
+      <button class="btn" data-g="pli" type="button">Pliage ouvert</button>
+    </div>
+    <div class="ctrl"><label for="m5m">Moyenne KV de la ZAT</label><input type="range" id="m5m" min="10" max="80" step="1" value="45"><output id="m5mo"></output></div>
+    <div class="ctrl"><label for="m5i">Plus basse valeur KV</label><input type="range" id="m5i" min="5" max="80" step="1" value="38"><output id="m5io"></output></div>
+    <div class="ctrl"><label for="m5p">Plus grand défaut au pliage</label><input type="range" id="m5p" min="0" max="6" step="0.5" value="0"><output id="m5po"></output></div>
+    <svg id="m5svg" role="img" aria-label="Tableau des notes de chaque essai et verdict du procès-verbal"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Tractions à 532 et 528 MPa (≥ 470), pliages avec un défaut de 1,5 mm au plus, VWT à 62 J de moyenne, VHT à 45 J de moyenne et 38 J au plus bas, dureté maximale de 245 HV10, macrographie sans défaut inacceptable : <b>qualifié</b>. Le même coupon avec un défaut de 4 mm au pliage : refusé, sauf si deux éprouvettes de plus, prélevées tout près de la première, réussissent toutes deux ; sinon, on soude un nouveau coupon.</p>
+
+  <div class="warn"><b>⚠️ Piège : la moyenne qui sauve.</b> Un pliage raté ne se compense pas par trois bons ; une résilience sous 70 % ne se compense pas par la moyenne. Chaque critère est éliminatoire.</div>
+  <div class="weld"><b>🔥 Le PV de qualification</b> reprend les paramètres réels du coupon, les résultats de chaque essai avec les numéros d'éprouvettes, les PV des laboratoires, et le domaine de validité qui en découle. Le coordinateur le relit avant de signer le mode opératoire qui en découle.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : l'essai de texture des soudures d'angle</summary>
+    <p>Pour une soudure d'angle, on plie la tôle verticale sur la tôle de base jusqu'à rompre le cordon, ou l'on casse une éprouvette entaillée : la cassure montre la pénétration à la racine, les collages et les porosités, et l'on mesure la gorge réelle. C'est l'essai de base de la qualification des soudeurs en angle, simple et parlant.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Texture (ISO 9017) : casser le cordon pour voir ses défauts internes.</li>
+      <li>Macrographie (ISO 17639) : pénétration, passes, ZAT, défauts selon l'ISO 5817.</li>
+      <li>Verdict : chaque critère est éliminatoire ; contre-essais encadrés.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : préparer les essais d'un coupon de 20 mm, puis juger un procès-verbal</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la règle, puis les valeurs (épaisseurs en mm, énergies en J, résistances en MPa, duretés en HV10). Le premier exercice se vérifie dans les manipulations 1 et 3 ; le second se rejoue dans les manipulations 4 et 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : préparer les essais d'un coupon <span class="lvtag">★ application · chapitres 1, 3 et 4</span></h4>
+    <p>Un coupon bout à bout de 20 mm en S355J2 (A = 22 %) est soudé pour une qualification de niveau 2 ; la résilience est exigée à −20 °C.</p>
+    <p class="q"><b>a)</b> Dresse le programme de contrôles et d'essais.</p>
+    <p class="q"><b>b)</b> Quel type de pliage, quelle épaisseur et quelle largeur d'éprouvette, quel diamètre de poinçon, quel écartement des rouleaux ?</p>
+    <p class="q"><b>c)</b> De combien s'allonge la fibre externe ?</p>
+    <p class="q"><b>d)</b> Désigne les éprouvettes Charpy et place-les.</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Visuel, radiographie ou ultrasons, magnétoscopie ou ressuage à 100 % ; 2 tractions transversales ; 4 pliages ; 2 jeux de 3 Charpy (t ≥ 12 mm et résilience exigée) ; dureté HV10 (sous-groupe 1.2, donc exigée) ; 1 macrographie.</p>
+      <p><b>b)</b> t ≥ 12 mm : 4 pliages <b>de côté</b>, éprouvettes de <span class="m">t<sub>s</sub> = 10 mm</span>, largeur égale à l'épaisseur du joint, 20 mm. A ≥ 20 % : <span class="m">d = 4 × 10 = 40 mm</span> ; rouleaux écartés de <span class="m">40 + 20 + 1 = 61</span> à <span class="m">40 + 35 = 75 mm</span>.</p>
+      <p><b>c)</b> <span class="m">100 × 10/(40 + 10) = 20 %</span>.</p>
+      <p><b>d)</b> <b>VWT 0/2</b> : entaille dans l'axe du métal fondu, à travers l'épaisseur, éprouvette à 2 mm sous la surface ; <b>VHT 1/2</b> (ou 2/2) : entaille dans la ZAT à 1 à 2 mm de la zone de liaison. Trois éprouvettes par jeu, essayées à −20 °C.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : juger un procès-verbal <span class="lvtag">★★ synthèse · chapitres 2, 4 et 5</span></h4>
+    <p>Le même coupon (S355J2 de 20 mm, R<sub>m</sub> minimale 470 MPa, 27 J exigés à −20 °C, 380 HV10 au plus) donne : tractions à 532 et 461 MPa (seconde rupture dans le métal fondu) ; pliages, plus grand défaut 2,5 mm ; VWT 0/2 : 52, 48, 44 J ; VHT 1/2 : 30, 26, 18 J ; dureté maximale 392 HV10 dans la ZAT.</p>
+    <p class="q"><b>a)</b> Juge chaque essai.</p>
+    <p class="q"><b>b)</b> Quels contre-essais l'EN ISO 15614-1 permet-elle, et à quelles conditions ?</p>
+    <p class="q"><b>c)</b> Le second jeu VHT donne 33, 29, 28 J. Conclus pour la résilience.</p>
+    <p class="q"><b>d)</b> Les deux tractions supplémentaires donnent 508 et 511 MPa, la filiation supplémentaire au plus 371 HV10. Verdict ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Traction : 461 &lt; 470 MPa, non conforme. Pliage : 2,5 ≤ 3 mm, conforme. VWT : moyenne 48 J, minimum 44 J, conforme. VHT : <span class="m">moyenne = (30 + 26 + 18)/3 ≈ 24,7 J &lt; 27</span>, et <span class="m">18 &lt; 0,7 × 27 ≈ 18,9 J</span> : non conforme. Dureté : 392 &gt; 380 HV10, non conforme.</p>
+      <p><b>b)</b> Traction : deux éprouvettes de plus, prélevées près de la défaillante, qui doivent toutes deux réussir. Résilience : une seule valeur est sous 70 %, donc un second jeu de trois est permis ; il doit être conforme et la moyenne des six doit atteindre 27 J. Dureté : une filiation supplémentaire, dont aucune valeur ne doit dépasser 380 HV10.</p>
+      <p><b>c)</b> Second jeu : moyenne 30 J, minimum 28 J, conforme ; <span class="m">moyenne des six = (74 + 90)/6 ≈ 27,3 J ≥ 27</span> : la résilience est acceptée.</p>
+      <p><b>d)</b> Tractions supplémentaires ≥ 470 MPa, filiation ≤ 380 HV10 : le mode opératoire est <b>qualifié</b>. Mais la seconde traction cassée dans le métal fondu et la dureté de 392 HV10 méritent une enquête (dilution, énergie, préchauffage) avant la production.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant la suite</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 4</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">✂️</span><span><small>Image à retenir</small>Le coupon découpé : un assemblage soudé devient une dizaine d'éprouvettes, chacune répond à une question, et toutes ensemble disent si le mode opératoire est bon</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">✂️</div><h4>Le coupon</h4><div class="f">2 T + 4 P + 2 × 3 KV + HV + 1 macro</div><p>Niveau 2, bout à bout (EN ISO 15614-1). END d'abord ; TTAS avant END ; prélever sans échauffer ni écrouir.</p></div>
+    <div><div class="ic">⛓️</div><h4>Le maillon faible</h4><div class="f"><span class="eps">R<sub>m</sub></span> ≥ R<sub>m,min</sub> du MB</div><p>Traction transversale (ISO 4136) : noter le lieu de rupture ; une zone molle étroite est confinée.</p></div>
+    <div><div class="ic">📏</div><h4>Le métal fondu seul</h4><div class="f">ISO 5178 : R<sub>e</sub>, R<sub>m</sub>, A</div><p>Éprouvette longitudinale homogène, extensomètre ; classe les produits d'apport.</p></div>
+    <div><div class="ic">📖</div><h4>Le livre plié</h4><div class="f"><span class="eps">A<sub>fibre</sub></span> = 100·t<sub>s</sub>/(d + t<sub>s</sub>)</div><p>d = 4·t<sub>s</sub> si A ≥ 20 % (20 %), sinon d = 100·t<sub>s</sub>/A − t<sub>s</sub>. Rouleaux : d + 2t<sub>s</sub> + 1 à d + 3,5t<sub>s</sub>.</p></div>
+    <div><div class="ic">↩️</div><h4>Quel pliage ?</h4><div class="f">&lt; 12 mm : 2 endroit + 2 envers · ≥ 12 : 4 de côté</div><p>Côté : t<sub>s</sub> = 10 mm ; longitudinal pour les joints hétérogènes. Refus au-delà de 3 mm.</p></div>
+    <div><div class="ic">🎯</div><h4>La cible</h4><div class="f">V · W|H · T|S · a/b</div><p>VWT 0/2 dans l'axe, VHT à 1-2 mm de la liaison, à 2 mm sous la surface (ISO 9016).</p></div>
+    <div><div class="ic">🧮</div><h4>Le jeu de trois</h4><div class="f">moyenne ≥ KV<sub>exigé</sub> ; min ≥ 0,7·KV<sub>exigé</sub></div><p>27 J : seuil individuel 18,9 J. Contre-essai : 3 de plus, moyenne des 6 ≥ exigence.</p></div>
+    <div><div class="ic">💎</div><h4>La filiation</h4><div class="f">HV10, 2 mm sous la surface, pas de 1 mm en ZAT</div><p>ISO 9015-1 ; 380 HV10 groupes 1 et 2 (sauf 1.1, non exigée), 450 groupe 3.</p></div>
+    <div><div class="ic">⚖️</div><h4>Le jury</h4><div class="f">texture (ISO 9017) · macro (ISO 17639) · verdict</div><p>Chaque critère est éliminatoire ; deux éprouvettes de plus par échec, sinon nouveau coupon.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🔧 Fun fact : un essai qui plie pendant qu'on soude</span>L'essai Varestraint, des essais de fissuration à chaud le plus employé, a été mis au point au milieu des années 1960 par W. F. Savage et C. D. Lundin, au Rensselaer Polytechnic Institute, et publié dans le <i>Welding Journal</i> en 1965. Son nom contracte « <i>variable restraint</i> » : au lieu de construire des éprouvettes plus ou moins bridées, on plie d'un coup l'éprouvette pendant le soudage, d'une déformation connue. C'est l'un des essais de fissuration du <a href="#c5">chapitre 5</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Contre-essai</dt><dd>Essai refait sur des éprouvettes supplémentaires prélevées près d'une éprouvette défaillante, selon les règles de la norme de qualification.</dd>
+    <dt>Coupon de qualification</dt><dd>Assemblage soudé dans les conditions du mode opératoire, contrôlé puis découpé en éprouvettes.</dd>
+    <dt>Désignation ISO 9016</dt><dd>V (entaille en V), W ou H (métal fondu ou ZAT), T ou S (à travers l'épaisseur ou parallèle à la surface), puis a/b en mm.</dd>
+    <dt>Essai de texture</dt><dd>Rupture d'une éprouvette entaillée dans le cordon pour en examiner la cassure et ses défauts (ISO 9017).</dd>
+    <dt>Fibre externe</dt><dd>Face tendue d'une éprouvette pliée ; son allongement vaut environ t<sub>s</sub>/(d + t<sub>s</sub>).</dd>
+    <dt>Filiation de dureté</dt><dd>Ligne d'empreintes qui traverse métal de base, ZAT et métal fondu (ISO 9015-1).</dd>
+    <dt>Niveau 1, niveau 2</dt><dd>Deux niveaux de qualification de l'EN ISO 15614-1 ; le niveau 2 ajoute END, résiliences, dureté et règles de validité plus fines.</dd>
+    <dt>Pliage endroit, envers, de côté</dt><dd>Pliage qui met en extension la face du cordon, la racine, ou une tranche de l'assemblage (ISO 5173).</dd>
+    <dt>PV, QMOS</dt><dd>Procès-verbal ; qualification d'un mode opératoire de soudage.</dd>
+    <dt>Traction du métal fondu</dt><dd>Essai longitudinal sur une éprouvette taillée dans le seul métal fondu, avec extensomètre (ISO 5178).</dd>
+    <dt>Traction transversale</dt><dd>Essai sur une éprouvette perpendiculaire au joint, qui traverse toutes ses zones (ISO 4136).</dd>
+    <dt>VWT, VHT</dt><dd>Éprouvettes Charpy en V entaillées à travers l'épaisseur, dans le métal fondu ou dans la ZAT.</dd>
+    <dt>Zone de liaison</dt><dd>Frontière entre le métal fondu et la ZAT ; ligne de référence des entailles dans la ZAT.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais dresser le programme d'essais d'un bout à bout en niveau 2 de l'EN ISO 15614-1, et ce qui change pour un T ou une soudure d'angle.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais prélever des éprouvettes sans échauffer ni écrouir la zone essayée.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais conduire une traction transversale (ISO 4136), lire où l'éprouvette casse et juger R<sub>m</sub>.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais à quoi sert la traction du métal fondu (ISO 5178) et pourquoi elle demande un extensomètre.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais choisir entre pliage endroit, envers, de côté et longitudinal (ISO 5173), et calculer le diamètre du poinçon.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais relier le diamètre du poinçon à l'allongement de la fibre externe, et appliquer le critère des 3 mm.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais désigner une éprouvette de flexion par choc (ISO 9016) et la placer dans le métal fondu ou la ZAT.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais juger un jeu de trois résiliences : moyenne et valeur individuelle à 70 %.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais poser une filiation de dureté (ISO 9015-1) : rangées, pas, première empreinte.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais à quoi servent l'essai de texture (ISO 9017), la macrographie (ISO 17639) et les essais de fissuration.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🏁 <b>Fin de la série « Essais destructifs ».</b> Le cours 1 a tiré sur une éprouvette, le cours 2 l'a rayée, le cours 3 l'a coupée et observée, le cours 4 a éprouvé un assemblage soudé entier. Devant un procès-verbal de qualification, tu sais maintenant d'où vient chaque chiffre et ce qu'il prouve.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 4 sur 4, dernier de la série « Essais destructifs » (sujet 2.23 du planning, « Essais des soudures »). Vocabulaire aligné sur l'EN ISO 15614-1, l'ISO 4136, l'ISO 5173, l'ISO 5178, l'ISO 9015-1, l'ISO 9016, l'ISO 9017, l'ISO 17639, l'ISO 148-1 et le référentiel de l'IIW ; pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+
+/* =========================================================
+   Utilitaires communs du cours : unités, grains, courbes
+   ========================================================= */
+const nbsp=s=>s.replace(/(\d) (MPa|kJ\/mm|mm²|mm\/min|mm|µm|nm|%|°C|s|min)(?=[\s.,;:)<·/]|$)/g,"$1 $2");
+function fitSize(t,maxW,min){let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const fmtUm=um=>um===0?"0 µm":um>=1000?nf(um/1000,um>=10000?0:1)+" mm":um>=10?nf(um,0)+" µm":um>=0.1?nf(um,um>=1?1:2)+" µm":nf(um*1000,0)+" nm";
+const pts=P=>P.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
+function cellsHex(seed,n,w,h,jit){/* cellules polygonales (grains) : hexagones dont les sommets partagés sont décalés */
+  const R=rng(seed),dx=w/n,dy=dx*0.866,cols=n+2,rows=Math.ceil(h/dy)+2,cache={},vk=(x,y)=>x.toFixed(3)+"_"+y.toFixed(3);
+  const jv=(x,y)=>{const k=vk(x,y);if(!cache[k]){const r=rng(Math.floor(x*9137+y*7919+seed*31)|0);cache[k]=[x+(r()-0.5)*dx*jit,y+(r()-0.5)*dx*jit];}return cache[k];};
+  const out=[];for(let j=-1;j<rows;j++)for(let i=-1;i<cols;i++){const cx=i*dx+(j%2?dx/2:0),cy=j*dy,P=[];
+    for(let a=0;a<6;a++){const an=Math.PI/6+a*Math.PI/3;P.push(jv(+(cx+Math.cos(an)*dx/1.732).toFixed(3),+(cy+Math.sin(an)*dx/1.732).toFixed(3)));}
+    out.push({c:[cx,cy],P:P,r:R()});}
+  return out;}
+const NB=String.fromCharCode(160);
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Modèles du cours Essais 4 — fonctions pures */
+/* programme d'essais d'un assemblage bout à bout, niveau 2 (EN ISO 15614-1:2017, tableau 2 et 7.4) */
+function programme(t,g11,kvSpec){return {traction:2,pliage:t<12?"2 endroit + 2 envers":"4 de côté (ou 2 + 2)",
+  kv:(kvSpec&&t>=12)?(t>50?4:2):0,durete:!g11,macro:1};}
+/* pliage (ISO 5173:2023) : diamètre du poinçon et allongement de la fibre externe à 180° */
+function diamPoincon(ts,A){return A>=20?4*ts:100*ts/A-ts;}
+function allongFibre(ts,d){return 100*ts/(d+ts);}
+function ecartRouleaux(ts,d){return [d+2*ts+1,d+3.5*ts];}
+/* flexion par choc (EN ISO 15614-1, 7.4.4) */
+function verdictKV(moy,mini,spec){return {moy:moy>=spec,mini:mini>=0.7*spec,ok:moy>=spec&&mini>=0.7*spec};}
+/* traction transversale : le maillon faible, avec un bonus de confinement pour une zone molle étroite (modèle) */
+function rupture(zones,t){/* zones : [{n, rm, w}] ; renvoie la zone qui casse et Rm mesurée */
+  let best=null;zones.forEach(z=>{const conf=z.w<t?1+0.3*(1-z.w/t):1,r=z.rm*conf;if(!best||r<best.r)best={n:z.n,r:r,rm:z.rm,conf:conf};});return best;}
+/* désignation d'une éprouvette de flexion par choc (ISO 9016) */
+function designation(zone,orient,a,b){return "V"+zone+orient+" "+(Math.round(a*10)/10)+"/"+(Math.round(b*10)/10);}
+/* =========================================================
+   M1 : le coupon découpé (programme d'essais, EN ISO 15614-1 niveau 2)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sT=$("#m1t"),ro=$("#m1r"),msg=$("#m1msg");
+  let g11=false;
+  function draw(){
+    const W=svgW(svg),n=W<560,t=+sT.value,p=programme(t,g11,!g11);clear(svg);
+    $("#m1to").textContent=nf(t,0)+NB+"mm";
+    const L=[["chute",0,"var(--muted)"],["T",0,"var(--eps)"],["P",0,"var(--mat)"],["P",0,"var(--mat)"],["M + HV",0,"var(--gam)"]];
+    if(p.kv)L.push(["KV MF",0,"var(--tau)"],["KV ZAT",0,"var(--tau)"]);
+    if(p.kv>2)L.push(["KV racine",0,"var(--tau)"]);
+    L.push(["P",0,"var(--mat)"],["P",0,"var(--mat)"],["T",0,"var(--eps)"],["chute",0,"var(--muted)"]);
+    const x0=8,x1=W-8,y0=30,H=n?120:140,wc=(x1-x0)/L.length,yw=y0+H/2;
+    {const t2=tx(svg,x0,y0-10,n?"coupon vu de dessus, une bande par éprouvette":"coupon vu de dessus : le cordon court de gauche à droite, chaque bande est une éprouvette transversale",{class:"lbl"});fitSize(t2,x1-x0,7);}
+    el("rect",{x:x0,y:y0,width:x1-x0,height:H,fill:mixc("var(--ink)",8),stroke:"var(--line)"},svg);
+    el("rect",{x:x0,y:yw-6,width:x1-x0,height:12,fill:mixc("var(--weld)",55)},svg);
+    L.forEach((q,i)=>{const x=x0+i*wc+2,isKV=q[0].startsWith("KV"),h=isKV?H*0.45:H-12,y=isKV?yw-h/2:y0+6;
+      el("rect",{x:x,y:y,width:wc-4,height:h,fill:mixc(q[2],q[0]==="chute"?10:28),stroke:q[2],"stroke-dasharray":q[0]==="chute"?"3 3":null},svg);
+      const tt=tx(svg,x+(wc-4)/2,y0+H+16,q[0],{class:"lbl","text-anchor":"middle"});tt.style.fontSize="10.5px";fitSize(tt,wc-2,7);});
+    setVB(svg,W,y0+H+24);
+    ro.innerHTML=nbsp("<span>2 tractions</span><span>pliages : "+p.pliage+"</span><span>Charpy : "+(p.kv?p.kv+" jeux de 3":"non exigés")+"</span><span>dureté : "+(p.durete?"exigée":"non exigée")+"</span>");
+    let st=(g11?"S235 (sous-groupe 1.1), sans résilience exigée":"S355 (1.2), résilience exigée")+", "+nf(t,0)+" mm : "+(t<12?"sous 12 mm, 2 pliages endroit et 2 envers":"dès 12 mm, 4 pliages de côté de 10 mm d'épaisseur")+"; ";
+    st+=p.kv?(p.kv>2?"au-delà de 50 mm, 4 jeux Charpy (2 de plus en racine)":"2 jeux Charpy (métal fondu et ZAT)"):(t<12&&!g11?"pas de Charpy sous 12 mm":"pas de Charpy");
+    st+="; "+(p.durete?"filiation de dureté":"pas de dureté pour le 1.1")+" ; une macrographie.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> 2 tractions, 4 pliages, 2 × 3 Charpy, dureté, 1 macro, après des END conformes.";
+  }
+  $$("#m1g .btn").forEach(b=>b.addEventListener("click",()=>{g11=b.dataset.g==="11";setOn("#m1g",b);draw();}));
+  sT.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : le maillon faible (traction transversale, modèle de confinement)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sF=$("#m2f"),sZ=$("#m2z"),sW=$("#m2w"),ro=$("#m2r"),msg=$("#m2msg");
+  const T=20,MB=510,RMIN=470,WMF=12;let tau=0;
+  function draw(){
+    const W=svgW(svg),n=W<560,rf=+sF.value,rz=+sZ.value,wz=+sW.value;clear(svg);
+    $("#m2fo").textContent=nf(rf,0)+NB+"MPa";$("#m2zo").textContent=nf(rz,0)+NB+"MPa";$("#m2wo").textContent=nf(wz,0)+NB+"mm";
+    const Z=[{n:"MB",rm:MB,w:999},{n:"ZAT",rm:rz,w:wz},{n:"MF",rm:rf,w:WMF}],r=rupture(Z,T),s=tau*r.r,casse=tau>=0.999;
+    /* éprouvette */
+    const x0=8,x1=W-8,y0=24,hh=n?40:50,Ltot=60+2*wz+WMF,sc=(x1-x0)/Ltot,cy=y0+hh/2;
+    const seg=[["MB",30],["ZAT",wz],["MF",WMF],["ZAT",wz],["MB",30]];let x=x0;
+    seg.forEach((q,i)=>{const w=q[1]*sc,col=q[0]==="MB"?mixc("var(--ink)",10):q[0]==="ZAT"?mixc("var(--tau)",22):mixc("var(--gam)",40);
+      el("rect",{x:x,y:y0,width:w,height:hh,fill:col,stroke:"var(--line)"},svg);
+      if(w>20){const t=tx(svg,x+w/2,cy+4,q[0],{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="11px";}
+      if(casse&&q[0]===r.n&&(r.n!=="MB"||i===4)&&(r.n!=="ZAT"||i===3)){el("path",{d:"M"+(x+w/2)+" "+y0+" L"+(x+w/2-4)+" "+(cy)+" L"+(x+w/2+3)+" "+(y0+hh),fill:"none",stroke:"var(--sig)","stroke-width":3},svg);}
+      x+=w;});
+    arrow(svg,x0+30,cy,x0+2,cy,"var(--frc)",2.5,9);arrow(svg,x1-30,cy,x1-2,cy,"var(--frc)",2.5,9);
+    /* barres de résistance apparente */
+    const yb=y0+hh+34,yb1=yb+(n?110:130),xa=n?44:52,Y=v=>yb1-(yb1-yb)*(v-350)/350,bw=Math.min(60,(x1-xa)/5);
+    for(let v=400;v<=700;v+=100){el("line",{x1:xa,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,xa-4,Y(v)+4,nf(v,0),{class:"lbl","text-anchor":"end"});}
+    {const t=tx(svg,xa+4,yb-8,n?"résistance apparente (MPa)":"résistance apparente (MPa), confinement compris",{class:"lbl"});fitSize(t,x1-xa-6,7);}
+    Z.forEach((z,i)=>{const conf=z.w<T?1+0.3*(1-z.w/T):1,v=z.rm*conf,bx=xa+(i+0.5)*(x1-xa)/3-bw/2;
+      el("rect",{x:bx,y:Y(z.rm),width:bw,height:yb1-Y(z.rm),fill:mixc("var(--eps)",40),stroke:"var(--eps)"},svg);
+      if(conf>1)el("rect",{x:bx,y:Y(v),width:bw,height:Y(z.rm)-Y(v),fill:mixc("var(--eps)",15),stroke:"var(--eps)","stroke-dasharray":"3 2"},svg);
+      const t=tx(svg,bx+bw/2,yb1+15,z.n,{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";
+      const v2=tx(svg,bx+bw/2,Y(v)-4,nf(v,0),{class:"lbl","text-anchor":"middle","font-weight":z.n===r.n?"700":"400"});halo(v2,svg);});
+    el("line",{x1:xa,y1:Y(RMIN),x2:x1,y2:Y(RMIN),stroke:"var(--sig)","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    {const t=tx(svg,x1-2,Y(RMIN)+13,"R m,min = 470",{class:"lbl","text-anchor":"end",fill:"var(--sig)"});halo(t,svg);}
+    el("line",{x1:xa,y1:Y(Math.max(350,s)),x2:x1,y2:Y(Math.max(350,s)),stroke:"var(--frc)","stroke-width":2},svg);
+    setVB(svg,W,yb1+24);
+    ro.innerHTML=nbsp("<span>σ ≈ "+nf(s,0)+" MPa</span><span>rupture : "+(casse?r.n:"—")+"</span><span>R<sub>m</sub> ≈ "+nf(r.r,0)+" MPa</span><span>"+(r.r>=RMIN?"conforme":"non conforme")+"</span>");
+    let st;
+    if(!casse)st="La contrainte monte ; l'éprouvette cassera dans la zone dont la résistance apparente est la plus basse.";
+    else st="Rupture dans "+(r.n==="MB"?"le métal de base":r.n==="ZAT"?"la ZAT adoucie":"le métal fondu")+" à environ "+nf(r.r,0)+" MPa : "+(r.r>=RMIN?"conforme (≥ 470 MPa).":"non conforme (< 470 MPa).")+(r.conf>1?" Le confinement par les zones voisines a relevé sa résistance de "+nf(100*(r.conf-1),0)+" %.":"");
+    msg.innerHTML=fr(st).replace("R m,min","R<sub>m,min</sub>")+"<br><b>À retenir :</b> on juge R<sub>m</sub> ; le lieu de rupture sert au diagnostic.";
+  }
+  player("m2pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:5000,steps:20});
+  [sF,sZ,sW].forEach(e=>e.addEventListener("input",()=>{tau=1;draw();}));
+  tau=1;redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : la fibre externe (pliage ISO 5173)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sT=$("#m3t"),sA=$("#m3a"),ro=$("#m3r"),msg=$("#m3msg");
+  let mdf=false,tau=1;
+  function draw(){
+    const W=svgW(svg),n=W<560,ts=+sT.value,A=+sA.value,d=diamPoincon(ts,A),ef=allongFibre(ts,d),l=ecartRouleaux(ts,d),th=Math.PI*tau,eps=ef*tau,def=mdf?1+15*eps/100:0;clear(svg);
+    $("#m3to").textContent=nf(ts,0)+NB+"mm";$("#m3ao").textContent=nf(A,0)+NB+"%";
+    const sc=Math.min((n?150:190)/(d/2+ts+40),(W-40)/(2*(d/2+ts)+120)),cx=W/2,cy=30+(d/2)*sc,ri=d/2*sc,ro2=(d/2+ts)*sc;
+    el("circle",{cx:cx,cy:cy,r:ri,fill:mixc("var(--frc)",25),stroke:"var(--frc)","stroke-width":1.5},svg);
+    {const t=tx(svg,cx,cy+4,"d = "+nf(d,1),{"text-anchor":"middle","font-weight":"700"});t.style.fontSize="11px";}
+    /* éprouvette : arc enroulé sous le poinçon + deux jambes */
+    const a0=Math.PI/2-th/2,a1=Math.PI/2+th/2,leg=70*sc;
+    const P=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+    let pth="M"+P(ri,a0).join(" ");for(let k=0;k<=30;k++){const a=a0+(a1-a0)*k/30;pth+=" L"+P(ri,a).join(" ");}
+    const dirL=[Math.cos(a1+Math.PI/2),Math.sin(a1+Math.PI/2)],dirR=[Math.cos(a0-Math.PI/2),Math.sin(a0-Math.PI/2)];
+    const iL=P(ri,a1),oL=P(ro2,a1),iR=P(ri,a0),oR=P(ro2,a0);
+    pth+=" L"+(iL[0]+dirL[0]*leg)+" "+(iL[1]+dirL[1]*leg)+" L"+(oL[0]+dirL[0]*leg)+" "+(oL[1]+dirL[1]*leg)+" L"+oL.join(" ");
+    for(let k=30;k>=0;k--){const a=a0+(a1-a0)*k/30;pth+=" L"+P(ro2,a).join(" ");}
+    pth+=" L"+(oR[0]+dirR[0]*leg)+" "+(oR[1]+dirR[1]*leg)+" L"+(iR[0]+dirR[0]*leg)+" "+(iR[1]+dirR[1]*leg)+" Z";
+    el("path",{d:pth,fill:mixc("var(--ink)",12),stroke:"var(--ink)","stroke-width":1.2},svg);
+    const pm=P((ri+ro2)/2,Math.PI/2);el("rect",{x:pm[0]-5,y:pm[1]-(ro2-ri)/2,width:10,height:ro2-ri,fill:mixc("var(--weld)",55)},svg);
+    if(mdf){const po=P(ro2,Math.PI/2),w=def*sc;el("path",{d:"M"+(po[0]-w/2)+" "+po[1]+" L"+po[0]+" "+(po[1]-Math.min(ro2-ri,6))+" L"+(po[0]+w/2)+" "+po[1],fill:"var(--sig)"},svg);}
+    {const po=P(ro2,Math.PI/2),t=tx(svg,po[0],po[1]+16,"fibre externe +"+nf(eps,1)+" %",{class:"lbl","text-anchor":"middle",fill:"var(--eps)","font-weight":"700"});halo(t,svg);}
+    const yb=Math.max(cy+ro2+30,cy+ri+leg*Math.max(0,Math.sin(th/2))+20);
+    setVB(svg,W,Math.min(yb,cy+ro2+leg+30));
+    ro.innerHTML=nbsp("<span>d = "+nf(d,1)+" mm</span><span>rouleaux "+nf(l[0],0)+" à "+nf(l[1],0)+" mm</span><span>fibre externe "+nf(eps,1)+" %</span>"+(mdf?"<span>défaut ≈ "+nf(def,1)+" mm</span>":""));
+    let st="Angle ≈ "+nf(180*tau,0)+"° ; "+(A>=20?"A ≥ 20 % : d = 4 × t_s = ":"A < 20 % : d = 100·t_s/A − t_s = ")+nf(d,1)+" mm, la fibre externe atteindra "+nf(ef,1)+" % à 180°. ";
+    st+=mdf?(def>3?"Le manque de fusion de 1 mm s'est ouvert à "+nf(def,1)+" mm : plus de 3 mm, éprouvette refusée.":"Le manque de fusion s'ouvre ("+nf(def,1)+" mm)…"):"Joint sain : la face tendue reste continue.";
+    msg.innerHTML=fr(st).replace(/t_s/g,"t<sub>s</sub>")+"<br><b>À retenir :</b> d = 4·t<sub>s</sub> étire la fibre externe de 20 % ; au-delà de 3 mm, le défaut fait refuser l'éprouvette.";
+  }
+  player("m3pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:6000,steps:18});
+  $$("#m3g .btn").forEach(b=>b.addEventListener("click",()=>{mdf=b.dataset.g==="mdf";setOn("#m3g",b);draw();}));
+  [sT,sA].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : l'atlas des entailles (ISO 9016, EN ISO 15614-1 7.4.4 ; filiation ISO 9015-1)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sA=$("#m4a"),sB=$("#m4b"),ro=$("#m4r"),msg=$("#m4msg");
+  let k="WT";
+  function draw(){
+    const W=svgW(svg),n=W<560,a=+sA.value,b=+sB.value,zone=k[0],ori=k[1],t=20;clear(svg);
+    $("#m4ao").textContent=nf(a,1)+NB+"mm";$("#m4bo").textContent=nf(b,1)+NB+"mm";
+    const x0=8,x1=W-8,s=Math.min((x1-x0)/70,n?6:9),cx=W/2,y0=26,X=v=>cx+v*s,Y=v=>y0+v*s;
+    /* V à 60°, racine de 2 mm : demi-largeur en surface ≈ 1 + t·tan30° */
+    const hs=1+t*Math.tan(Math.PI/6),hr=1;
+    el("rect",{x:X(-35),y:Y(0),width:70*s,height:t*s,fill:mixc("var(--ink)",9),stroke:"var(--line)"},svg);
+    el("polygon",{points:pts([[X(-hs-3),Y(0)],[X(hs+3),Y(0)],[X(hr+3),Y(t)],[X(-hr-3),Y(t)]]),fill:mixc("var(--tau)",14)},svg);
+    el("polygon",{points:pts([[X(-hs),Y(0)],[X(hs),Y(0)],[X(hr),Y(t)],[X(-hr),Y(t)]]),fill:mixc("var(--gam)",40),stroke:"var(--gam)"},svg);
+    /* éprouvette 10 × 55 mm, à b sous la surface ; entaille à a de la ligne de référence */
+    const xl=zone==="W"?a:hs-(b+5)*(hs-hr)/t+a,ys=b;
+    el("rect",{x:X(-27.5),y:Y(ys),width:55*s,height:10*s,fill:"none",stroke:"var(--frc)","stroke-width":2},svg);
+    if(ori==="T")el("line",{x1:X(xl),y1:Y(ys),x2:X(xl),y2:Y(ys+10),stroke:"var(--sig)","stroke-width":3},svg);
+    else el("polygon",{points:pts([[X(xl-1),Y(ys)],[X(xl+1),Y(ys)],[X(xl),Y(ys+2)]]),fill:"var(--sig)"},svg);
+    /* filiation de dureté */
+    [2,t-2].forEach(yy=>{for(let xx=-30;xx<=30;xx+=2)el("circle",{cx:X(xx),cy:Y(yy),r:Math.max(1.5,0.35*s),fill:"var(--eps)"},svg);});
+    {const tt=tx(svg,X(-35),Y(t)+16,"rangées HV10 à 2 mm sous chaque face",{class:"lbl",fill:"var(--eps)"});tt.style.fontSize="10.5px";}
+    setVB(svg,W,Y(Math.max(t,ys+10))+24);
+    const des=designation(zone,ori,a,b),dist=zone==="W"?Math.abs(a)-0:a,
+      ou=zone==="W"?(a<=hs*0.5?"métal fondu":"bord du métal fondu"):(a<=1?"zone à gros grains, contre la liaison":a<=2?"zone à gros grains":a<=3?"grains fins":"hors de la zone à gros grains");
+    const okA=zone==="W"?a===0:(a>=1&&a<=2),okB=b<=2;
+    ro.innerHTML=nbsp("<span><b class='eps'>"+des+"</b></span><span>essaie : "+ou+"</span><span>"+(okA&&okB&&ori==="T"?"conforme à l'EN ISO 15614-1":"hors règle EN ISO 15614-1")+"</span>");
+    let st="Désignation "+des+" : entaille "+(ori==="T"?"à travers l'épaisseur":"parallèle à la surface")+(zone==="W"?" dans le métal fondu, à "+nf(a,1)+" mm de l'axe":" dans la ZAT, à "+nf(a,1)+" mm de la zone de liaison")+", éprouvette à "+nf(b,1)+" mm sous la face endroit. ";
+    if(!okB)st+="L'EN ISO 15614-1 demande b ≤ 2 mm. ";
+    if(zone==="W"&&a!==0)st+="Dans le métal fondu, l'entaille se place dans l'axe (a = 0). ";
+    if(zone==="H"&&(a<1||a>2))st+="Dans la ZAT, l'entaille se place à 1 à 2 mm de la zone de liaison. ";
+    if(ori==="S")st+="La qualification demande des entailles à travers l'épaisseur (T). ";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> VWT 0/2 dans l'axe, VHT à 1-2 mm de la liaison ; l'entaille n'essaie que le métal qui l'entoure.";
+  }
+  $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.g;if(k[0]==="H"&&+sA.value===0)sA.value=1.5;if(k[0]==="W")sA.value=0;setOn("#m4g",b);draw();}));
+  [sA,sB].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le jury (verdict du PV, EN ISO 15614-1)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sM=$("#m5m"),sI=$("#m5i"),sP=$("#m5p"),ro=$("#m5r"),msg=$("#m5msg");
+  const PRE={ok:[45,38,0],kv:[32,17,1.5],pli:[45,38,4]},KV=27;
+  function draw(){
+    const W=svgW(svg),n=W<560;let m=+sM.value,mi=+sI.value;if(mi>m){mi=m;sI.value=m;}const pl=+sP.value;clear(svg);
+    $("#m5mo").textContent=nf(m,0)+NB+"J";$("#m5io").textContent=nf(mi,0)+NB+"J";$("#m5po").textContent=nf(pl,1)+NB+"mm";
+    const v=verdictKV(m,mi,KV),okP=pl<=3;
+    const R=[["END (RT, MT)","conformes",true],["Tractions","532 et 528 MPa ≥ 470",true],["Pliages","défaut max "+nf(pl,1)+" mm "+(okP?"≤":">")+" 3",okP],["Charpy MF (VWT)","moyenne 62 J",true],
+      ["Charpy ZAT (VHT)","moy. "+nf(m,0)+" J "+(v.moy?"≥":"<")+" 27 ; min "+nf(mi,0)+" J "+(v.mini?"≥":"<")+" 18,9",v.ok],["Dureté","245 HV10 ≤ 380",true],["Macrographie","pas de défaut inacceptable",true]];
+    const x0=8,x1=W-8,y0=10,rh=n?30:28;
+    R.forEach((r,i)=>{const y=y0+i*rh;el("rect",{x:x0,y:y,width:x1-x0,height:rh-4,rx:3,fill:r[2]?mixc("var(--mat)",14):mixc("var(--sig)",18)},svg);
+      const a=tx(svg,x0+8,y+rh/2+2,(r[2]?"✓ ":"✗ ")+r[0],{"font-weight":"700",fill:r[2]?"var(--ink)":"var(--sig)"});a.style.fontSize="12px";
+      const b=tx(svg,x1-8,y+rh/2+2,r[1],{class:"lbl","text-anchor":"end"});b.style.fontSize="11px";fitSize(b,(x1-x0)*0.55,8);});
+    const ok=R.every(r=>r[2]),yv=y0+R.length*rh+8;
+    el("rect",{x:x0,y:yv,width:x1-x0,height:34,rx:4,fill:ok?"var(--mat)":"var(--sig)"},svg);
+    {const t=tx(svg,(x0+x1)/2,yv+22,ok?"QUALIFIÉ":"REFUSÉ EN L'ÉTAT",{"text-anchor":"middle","font-weight":"700",fill:"var(--card)"});t.style.fontSize="15px";}
+    setVB(svg,W,yv+42);
+    ro.innerHTML=nbsp("<span>KV ZAT : "+(v.ok?"conforme":"non conforme")+"</span><span>pliage : "+(okP?"conforme":"non conforme")+"</span><span>verdict : <b>"+(ok?"qualifié":"refusé")+"</b></span>");
+    let st=ok?"Tous les critères sont satisfaits : le mode opératoire est qualifié dans son domaine de validité.":"Refusé en l'état. ";
+    if(!v.ok)st+=(v.moy?"Moyenne suffisante mais une valeur sous 70 % de 27 J : ":"Moyenne sous 27 J : ")+"si une seule valeur est sous 18,9 J, un second jeu de trois est permis, conforme, et la moyenne des six doit atteindre 27 J. ";
+    if(!okP)st+="Pliage : deux éprouvettes de plus, prélevées tout près, doivent réussir ; sinon, nouveau coupon.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> chaque critère est éliminatoire ; les contre-essais sont encadrés par la norme.";
+  }
+  $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{const p=PRE[b.dataset.g];sM.value=p[0];sI.value=p[1];sP.value=p[2];setOn("#m5g",b);draw();}));
+  [sM,sI,sP].forEach(e=>e.addEventListener("input",()=>{setOn("#m5g",null);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Pour un bout à bout en niveau 2 de l'EN ISO 15614-1, combien de tractions transversales et de pliages ?",o:["1 traction, 2 pliages","3 tractions, 3 pliages","2 tractions, 2 pliages","2 tractions, 4 pliages"],c:3,e:"<b>2 tractions transversales et 4 pliages transversaux</b>, plus 2 jeux de 3 Charpy, la dureté et 1 macrographie."},
+    {q:"Avant de prélever les éprouvettes d'un coupon, il faut :",o:["que les contrôles non destructifs soient conformes, après le TTAS éventuel","le meuler entièrement","le couper au chalumeau au plus près du cordon","attendre une semaine"],c:0,e:"Les <b>END</b> sont acceptés avant tout prélèvement ; un TTAS spécifié est fait avant eux."},
+    {q:"Le critère de la traction transversale selon l'EN ISO 15614-1 porte sur :",o:["le lieu de rupture, qui doit être dans le métal de base","R<sub>m</sub>, au moins égale au minimum spécifié du métal de base","l'allongement après rupture","la limite d'élasticité du métal fondu"],c:1,e:"C'est <b>R<sub>m</sub></b> qui est jugée ; le lieu de rupture sert au diagnostic."},
+    {q:"Pourquoi la traction du métal fondu (ISO 5178) utilise-t-elle un extensomètre, et pas la traction transversale ?",o:["parce qu'elle est plus rapide","parce que l'éprouvette, taillée dans le seul métal fondu, est homogène : son allongement a un sens","parce que la norme interdit les extensomètres en transversal","parce qu'elle se fait à chaud"],c:1,e:"Homogène, l'éprouvette de métal fondu donne R<sub>e</sub>, R<sub>m</sub> et A comme un métal de base ; la transversale mêle des zones qui se déforment différemment."},
+    {q:"Pour un coupon de 20 mm, l'EN ISO 15614-1 permet de remplacer les pliages endroit et envers par :",o:["2 tractions","une macrographie","rien du tout","4 pliages de côté"],c:3,e:"Dès <b>12 mm</b>, quatre pliages de côté peuvent remplacer 2 endroit et 2 envers."},
+    {q:"Éprouvette de pliage de 10 mm, métal de base à A = 22 %. Diamètre du poinçon ?",o:["20 mm","30 mm","40 mm","56,7 mm"],c:2,e:"A ≥ 20 % : <span class='m'>d = 4 × t<sub>s</sub> = 40 mm</span> (ISO 5173)."},
+    {q:"Avec d = 4·t<sub>s</sub>, la fibre externe de l'éprouvette pliée à 180° s'allonge d'environ :",o:["15 %","20 %","25 %","33 %"],c:1,e:"<span class='m'>t<sub>s</sub>/(d + t<sub>s</sub>) = 1/5 = 20 %</span>."},
+    {q:"Un pliage est refusé si l'éprouvette montre un défaut de plus de :",o:["1 mm","2 mm","3 mm","5 mm"],c:2,e:"Aucun défaut de plus de <b>3 mm</b> dans quelque direction que ce soit (défauts des coins ignorés)."},
+    {q:"Que désigne VHT 1/2 ?",o:["une entaille en V dans la ZAT, à travers l'épaisseur, à 1 mm de la zone de liaison, éprouvette à 2 mm sous la surface","une entaille en V dans le métal fondu, à 1 mm de profondeur","une dureté HV à 1/2 mm","une traction à mi-épaisseur"],c:0,e:"V : entaille en V ; H : ZAT ; T : à travers l'épaisseur ; a = 1 mm de la zone de liaison ; b = 2 mm de la face endroit."},
+    {q:"Exigence de 27 J. Un jeu donne 40, 38 et 17 J. Il est :",o:["conforme, car la moyenne vaut 31,7 J","conforme, car une valeur peut être basse","non conforme, car 17 J est sous 70 % de 27 J (18,9 J)","à refaire sans condition"],c:2,e:"Moyenne conforme, mais <span class='m'>17 &lt; 0,7 × 27 ≈ 18,9 J</span> : non conforme (un second jeu est possible)."},
+    {q:"Dans la ZAT, l'ISO 9015-1 recommande en HV10 un espacement des empreintes de :",o:["1 mm","2 mm","3 mm","5 mm"],c:0,e:"<b>1 mm</b> en HV10, 0,7 mm en HV5, pour les métaux ferreux."},
+    {q:"L'essai de texture (ISO 9017) consiste à :",o:["plier l'éprouvette autour d'un poinçon","mesurer la rugosité du cordon","attaquer une coupe à l'acide","casser le cordon entaillé et examiner sa cassure"],c:3,e:"On entaille le cordon pour forcer la rupture dans le métal fondu, puis on lit la cassure : manques de fusion, porosités, fissures."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour la suite":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="essais-cours4-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour la suite !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="essais-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>
