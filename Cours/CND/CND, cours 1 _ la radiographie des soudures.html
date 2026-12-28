@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CND, cours 1 : la radiographie des soudures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+
+
+/* Photographies documentées : compléments aux manipulations, lisibles hors ligne. */
+.photo-study{margin:1.8rem 0 2rem;padding-top:.4rem;border-top:3px solid var(--weld,var(--cL,#a46d40))}
+.photo-study>h3{margin:.6rem 0;font-size:1.65rem}
+.photo-intro{color:var(--muted,var(--ink2,#65717e));font-size:.96rem}
+.photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.course-photo{min-width:0;margin:1rem 0;background:var(--card,var(--paper,#fff));border:1.5px solid var(--line,var(--rule,#aeb9c2));border-radius:7px;overflow:hidden}
+.photo-media{position:relative;width:fit-content;max-width:100%;margin-inline:auto;line-height:0}
+.photo-media>img{display:block;max-width:100%;width:auto;height:auto;max-height:55vh;background:#fff}
+.course-photo figcaption{padding:12px 15px;font-size:.94rem}
+.photo-title{display:block;font-family:var(--font-head,inherit);font-size:1.3rem;line-height:1.2;color:var(--ink)}
+.photo-legend p{margin:.55rem 0}
+.photo-credit{font-size:.78rem;line-height:1.5;color:var(--muted,var(--ink2,#65717e));overflow-wrap:anywhere}
+.photo-open.btn{position:absolute;right:6px;bottom:calc(6px + var(--photo-footer,0%));display:grid;place-items:center;width:36px;height:36px;min-height:0;margin:0;padding:7px;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(10,18,24,.48);color:#fff;opacity:.8;cursor:pointer;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.photo-open.btn:hover,.photo-open.btn:focus-visible{opacity:1;background:rgba(10,18,24,.8)}
+.photo-open.btn:focus-visible{outline:3px solid #f09828;outline-offset:2px}
+.photo-open svg{display:block;width:20px;height:20px;max-width:none;pointer-events:none}
+.photo-open.btn[hidden]{display:none}
+.photo-scale{font-size:.86rem;color:var(--muted,var(--ink2,#65717e))}
+.photo-question{padding:12px 16px;border-left:4px solid var(--mat,var(--good,#278158));background:var(--paper-2,var(--bg,#eef1f4));border-radius:0 5px 5px 0;font-size:.96rem}
+.photo-question details{margin-bottom:0}
+.photo-viewer{width:min(1120px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border:2px solid var(--line,var(--rule,#aeb9c2));border-radius:10px;background:var(--card,var(--paper,#fff));color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.photo-viewer::backdrop{background:rgba(0,0,0,.78)}
+.photo-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;background:var(--card,var(--paper,#fff));padding:8px 0;z-index:1}
+.photo-viewer-title{font-family:var(--font-head,inherit);font-size:1.45rem;font-weight:700;line-height:1.2;margin:0}
+.photo-viewer-head .btn{flex:none;min-height:42px}
+.photo-viewer-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.photo-viewer-toolbar p{font-size:.82rem;color:var(--muted,var(--ink2,#65717e));margin:0}
+.photo-viewer-stage{max-height:58vh;max-height:58dvh;overflow:auto;background:#e8e8e8;overscroll-behavior:contain;outline-offset:2px}
+.photo-viewer-stage:focus-visible{outline:3px solid var(--eps,var(--cL,#dc8c28))}
+.photo-viewer-stage img{display:block;max-height:58vh;max-height:58dvh;max-width:100%;width:auto;height:auto;margin:auto}
+.photo-viewer-stage.is-zoomed img{max-width:none;max-height:none;margin:0}
+.photo-viewer-caption{font-size:.94rem}
+body.photo-modal-open{overflow:hidden}
+@media(max-width:620px){.photo-pair{grid-template-columns:1fr}.photo-viewer{padding:12px}.photo-viewer-head{top:-12px}.photo-viewer-title{font-size:1.2rem}.photo-viewer-stage,.photo-viewer-stage img{max-height:48dvh}}
+@media print{.photo-open,.photo-viewer{display:none}.course-photo{break-inside:avoid}.photo-study{border-top-color:#555}}
+
+/* propre au cours */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:1rem 0}
+.atlas figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:6px 8px 8px}
+.atlas svg{display:block;width:100%;height:auto;color:var(--ink)}
+.atlas figcaption{font-size:.86rem;line-height:1.3;color:var(--muted)}
+.atlas figcaption b{display:block;font-family:var(--font-head);font-size:1.02rem;font-weight:600;color:var(--ink)}
+details.lis{margin:1rem 0;padding:0 16px;border:1.5px solid var(--mat);border-left-width:6px;border-radius:4px;background:color-mix(in srgb,var(--mat) 6%,var(--card))}
+details.lis>summary{font-weight:700;padding:8px 0;cursor:pointer}
+details.lis[open]{padding-bottom:8px}
+@media (min-width:900px){.atlas{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Contrôles non destructifs, sujet 4.8 : voir dans une soudure sans la casser</p>
+        <h1>La radiographie des soudures : voir à travers le métal</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>1, le premier cours de la matière : du tir au verdict</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>la place des contrôles non destructifs dans une qualification (Essais, cours 4) ; les défauts de soudage, leurs causes et leurs numéros (Électrode enrobée, cours 5) ; les niveaux de qualité B, C et D de l'ISO 5817 ; l'exponentielle et le logarithme népérien</b></div>
+      <div><small>À la fin tu sais</small><b>expliquer comment un défaut devient une tache sur le radiogramme ; choisir entre rayons X et gamma selon l'épaisseur ; appliquer les règles de radioprotection d'un tir de chantier ; fixer la distance source-objet et juger le flou géométrique en classe A ou B ; vérifier la densité, le détecteur et l'IQI ; reconnaître les principales indications et juger un radiogramme selon l'ISO 10675-1</b></div>
+    </div>
+  </div>
+  <p class="lede">La radiographie fait traverser la soudure par des rayons X ou gamma : là où il manque du métal, plus de rayonnement passe et l'image noircit. C'est le contrôle volumique de référence des assemblages bout à bout, celui dont le film s'archive et se relit des années plus tard. Ce cours suit un tir de la source au verdict : atténuation, choix de la source et radioprotection, géométrie, qualité d'image, lecture et acceptation. Les manipulations font varier le contraste, le rayon de balisage, le flou, le plus fin fil visible et le verdict.</p>
+
+  <h4>Le code couleur de la série</h4>
+
+  <div class="cc" role="img" aria-label="Code couleur : les causes en rouge et violet, les choix en vert, les effets mesurés en bleu et bleu-vert">
+    <div class="cc-box cc-cause"><small>Les causes</small><div class="cc-syms"><span class="sig">I<sub>0</sub></span><span class="sig">A</span><span class="tau">2011</span><span class="tau">401</span></div><p><span class="sig">rouge</span> : le rayonnement et la dose (intensité émise I<sub>0</sub>, activité A, débit de dose) ; <span class="tau">violet</span> : les ennemis de l'image et du joint (défauts numérotés selon l'ISO 6520-1, rayonnement diffusé)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les choix</small><div class="cc-syms"><span class="mat">E</span><span class="mat">f</span><span class="mat">d</span><span class="mat">A|B</span></div><p>en <span class="mat">vert</span> : les choix de l'opérateur (énergie ou source, distance source-objet f, dimension de la source d, classe d'essai, film, niveau d'acceptation)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les effets</small><div class="cc-syms"><span class="eps">I</span><span class="eps">C</span><span class="eps">U<sub>g</sub></span><span class="gam">W13</span></div><p><span class="eps">bleu</span> : ce qu'on calcule et mesure (intensité transmise I, contraste C, flou U<sub>g</sub>, densité optique D) ; <span class="gam">bleu-vert</span> : ce que montre l'image (radiogramme, fils d'IQI visibles, indications)</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : les actions (le faisceau, le tir, le balisage).</div>
+    <div><b>Noir</b> : la géométrie dessinée (tôles, chanfreins, distances).</div>
+    <div><b class="wcol">Bronze</b> : les encadrés « métier » 🔥, tournés vers le chantier et le laboratoire.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Atténuer pour voir</a>
+    <a href="#c2">2 Sources et radioprotection</a>
+    <a href="#c3">3 La géométrie du tir</a>
+    <a href="#c4">4 Détecteur et qualité d'image</a>
+    <a href="#c5">5 Lire et juger</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">e<sup>−x</sup> · ln 2 ≈ 0,693</div>Une exponentielle décroissante perd la même fraction à chaque pas : c'est la loi de toute atténuation.</div>
+    <div><div class="f"><span class="tau">100</span> · <span class="tau">200</span> · <span class="tau">300</span> · <span class="tau">400</span> · <span class="tau">500</span></div>L'ISO 6520-1 numérote les défauts : fissures, cavités, inclusions solides, manques de fusion et de pénétration, défauts de forme (Électrode enrobée, cours 5).</div>
+    <div><div class="f">ISO 5817 : B · C · D</div>Trois niveaux de qualité des soudures, B le plus exigeant. Les END se font avant tout prélèvement d'éprouvette (Essais, cours 4).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>4.8 « CND Radio »</b>, dans le domaine « Contrôles non destructifs » du référentiel de l'IIW. Attendus de l'IWE : décrire chaque méthode, ce qu'elle mesure et ses limites ; dire quelle méthode détecte quel défaut ; interpréter un rapport de contrôle ; choisir le niveau d'acceptation ; connaître les règles de sécurité ; situer la radiographie numérique.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>ISO 17636-1</b> : radiographie des soudures sur film ; <b>ISO 17636-2</b> : avec détecteurs numériques ; <b>ISO 19232-1 à -5</b> : indicateurs de qualité d'image ; <b>ISO 17635</b> : règles générales, choix des méthodes et des niveaux ; <b>ISO 10675-1</b> : niveaux d'acceptation en radiographie (aciers, nickel, titane) ; <b>ISO 6520-1</b> : classification des défauts ; <b>ISO 9712</b> : certification des opérateurs. <b>END</b> ou <b>CND</b> : essais ou contrôles non destructifs ; <b>RT</b> : contrôle par radiographie ; <b>IQI</b> : indicateur de qualité d'image ; <b>CDA</b> : couche de demi-atténuation ; <b>CR</b> : radiographie sur écran photostimulable ; <b>DDA</b> : détecteur numérique plan ; <b>Bq</b>, <b>Gy</b>, <b>Sv</b> : becquerel, gray, sievert. Les manipulations sont des modèles pédagogiques ; la norme et la procédure écrite font foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le coordinateur en soudage choisit la méthode, la classe d'essai et le niveau d'acceptation, puis lit le procès-verbal et décide des réparations. Il organise aussi le chantier pour que le tir ne mette personne en danger.</p>
+  </div>
+
+  <h4>La matière</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div class="here"><b>1 La radiographie des soudures</b>Atténuation, sources et radioprotection, géométrie du tir, qualité d'image, lecture et acceptation.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Atténuer pour voir</b><p>Pourquoi un vide dans le métal noircit l'image.</p></li>
+    <li><span class="dot">2</span><b>Sources et radioprotection</b><p>Le tube qu'on éteint, l'isotope qu'on enferme, la zone qu'on balise.</p></li>
+    <li><span class="dot">3</span><b>La géométrie du tir</b><p>Une source petite et lointaine, un film collé à la pièce.</p></li>
+    <li><span class="dot">4</span><b>Détecteur et qualité d'image</b><p>Film ou numérique, densité, et le plus fin fil visible.</p></li>
+    <li><span class="dot">5</span><b>Lire et juger</b><p>L'atlas des indications et le niveau d'acceptation.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Atténuer pour voir</h2><p>Loi d'atténuation, demi-atténuation, contraste et rayonnement diffusé</p></div>
+    <div class="c-img"><span class="ico">🕶️</span><span><small>Image à retenir</small>La pile de verres fumés : chaque verre ôte la moitié de la lumière ; là où un verre manque, la lumière double</span></div>
+  </div>
+
+  <p>Empile des verres fumés devant une lampe : chacun ôte la même fraction de lumière. Le métal fait pareil avec les <span class="sig">rayons X et gamma</span> : chaque millimètre en arrête la même proportion. Là où il manque une épaisseur, une <span class="tau">soufflure</span> ou un <span class="tau">manque de pénétration</span>, un peu plus de rayonnement passe, et l'image <span class="gam">noircit</span>. La radiographie photographie des différences d'épaisseur et de densité.</p>
+
+  <div class="def"><b>📖 La loi d'atténuation</b> (Beer-Lambert). Un faisceau étroit d'intensité <span class="sig">I<sub>0</sub></span> qui traverse une épaisseur <b>w</b> ressort avec l'intensité <span class="eps">I</span> = I<sub>0</sub>·e<sup>−μ·w</sup>. Le <b>coefficient d'atténuation linéique μ</b> (mm<sup>−1</sup>) croît avec la densité et le numéro atomique Z du matériau, et baisse quand l'<span class="mat">énergie E</span> des photons augmente. La <b>couche de demi-atténuation</b> X<sub>½</sub> (CDA) est l'épaisseur qui divise l'intensité par deux. Une cavité de hauteur <b>h</b>, mesurée dans l'axe du faisceau, laisse passer un surcroît relatif d'intensité : c'est le <span class="eps">contraste C</span>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">I</span> = <span class="sig">I<sub>0</sub></span>·e<sup>−μ·w</sup></span><span>X<sub>½</sub> = ln 2/μ</span><span><span class="eps">C</span> = (e<sup>μ·h</sup> − 1)/<span class="tau">B</span> ≈ μ·h/<span class="tau">B</span></span></div><p class="cap">μ en mm<sup>−1</sup>, w et h en mm. <span class="tau">B</span> : facteur d'accumulation du rayonnement diffusé (<i>build-up</i>), B = 1 + I<sub>diffusé</sub>/I<sub>direct</sub>, égal à 1 sans diffusé.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : le contraste d'une cavité</p>
+    <p class="lab-sub">Choisis la source, règle l'épaisseur de la tôle et la hauteur de la cavité : le profil montre l'intensité qui sort sous la tôle.<span class="predict">🔮 Prédis d'abord : rayons X ou Co 60, lequel montre le mieux une cavité de 2 mm dans 20 mm d'acier ?</span></p>
+    <div class="btns" id="m1s">
+      <button class="btn" data-s="X" type="button">Rayons X</button>
+      <button class="btn" data-s="Se" type="button">Se 75</button>
+      <button class="btn on" data-s="Ir" type="button">Ir 192</button>
+      <button class="btn" data-s="Co" type="button">Co 60</button>
+    </div>
+    <div class="ctrl"><label for="m1w">Épaisseur d'acier <b>w</b></label><input type="range" id="m1w" min="4" max="100" step="1" value="20"><output id="m1wo"></output></div>
+    <div class="ctrl"><label for="m1h">Hauteur de la cavité <b>h</b></label><input type="range" id="m1h" min="0.2" max="5" step="0.1" value="2"><output id="m1ho"></output></div>
+    <svg id="m1svg" role="img" aria-label="Faisceau traversant une tôle avec une cavité, et profil d'intensité sous la tôle"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Tôle de 20 mm radiographiée à l'Ir 192 (énergie représentative 0,35 MeV, μ ≈ 0,080 mm<sup>−1</sup> en faisceau étroit). <span class="m">X<sub>½</sub> = 0,693/0,080 = 8,7 mm</span> ; <span class="m">I/I<sub>0</sub> = e<sup>−0,080 × 20</sup> = e<sup>−1,6</sup> = 0,20</span> : un photon sur cinq traverse. Une cavité de 2 mm laisse passer <span class="m">e<sup>0,16</sup> − 1 = 17 %</span> de rayonnement direct en plus ; avec un diffusé B ≈ 2,6, le contraste tombe à <span class="m">17/2,6 ≈ 6,7 %</span>. En rayons X d'environ 120 keV effectifs, le contraste monte à 10 %, mais 1,2 % seulement du rayonnement traverse ; au Co 60, 43 % traverse et le contraste tombe à 4,8 %.</p>
+
+  <p><b>Le diffusé.</b> Le rayonnement direct porte l'image. Une partie des photons est déviée dans la pièce et autour d'elle, en perdant de l'énergie : ce <span class="tau">diffusé</span> arrive de partout, ajoute un voile uniforme et dilue le contraste. On le réduit en limitant le faisceau à la zone utile (collimateur), avec des écrans ou filtres en plomb devant le film, et un écran de plomb derrière la cassette contre le rayonnement renvoyé par le sol et les murs.</p>
+
+  <div class="warn"><b>⚠️ Piège : « plus d'énergie, meilleure image ».</b> Plus d'énergie traverse mieux mais montre moins : μ baisse, donc le contraste aussi. On prend l'énergie la plus basse qui traverse encore l'épaisseur en un temps raisonnable.</div>
+  <div class="mnemo"><b>🧠 Sombre = moins de métal.</b> Le film noircit là où il reçoit plus de rayonnement : cavités et manques de matière sont sombres ; ce qui est plus dense ou plus épais, tungstène ou surépaisseur, est clair.</div>
+  <div class="weld"><b>🔥 Ce que la radio voit bien :</b> un défaut qui a de l'épaisseur dans l'axe du faisceau, comme une soufflure ou une inclusion. Une fissure fine, couchée en travers du faisceau, n'enlève presque rien à l'épaisseur traversée et peut passer inaperçue.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : pourquoi μ baisse avec l'énergie</summary>
+    <p>Trois interactions se partagent l'atténuation. L'<b>effet photoélectrique</b> absorbe le photon ; il croît très vite avec Z et domine dans l'acier sous une centaine de keV : c'est lui qui donne le fort contraste des basses énergies. La <b>diffusion Compton</b> dévie le photon en lui prenant une partie de son énergie ; elle domine de quelques centaines de keV à plusieurs MeV et nourrit le diffusé. La <b>création de paires</b> n'existe qu'au-delà de 1,022 MeV et ne compte qu'aux énergies des accélérateurs. Pour le fer, μ/ρ vaut environ 0,37 cm²/g à 100 keV et 0,054 cm²/g à 1,25 MeV : sept fois moins. La loi I = I<sub>0</sub>·e<sup>−μw</sup> décrit le rayonnement direct ; en faisceau large, le diffusé s'y ajoute, d'où des demi-atténuations « pratiques » plus grandes que ln 2/μ.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>I = I<sub>0</sub>·e<sup>−μw</sup> : chaque CDA, X<sub>½</sub> = ln 2/μ, divise l'intensité par deux.</li>
+      <li>Contraste ≈ μ·h : basse énergie, image contrastée mais moins pénétrante.</li>
+      <li>Le diffusé voile l'image : collimater, filtrer, écran de plomb arrière.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Sources et radioprotection</h2><p>Le tube à rayons X, les isotopes gamma, la décroissance, la dose et le balisage</p></div>
+    <div class="c-img"><span class="ico">🔦</span><span><small>Image à retenir</small>La lampe et la braise : le tube s'éteint d'un interrupteur ; l'isotope brûle sans arrêt et dort dans son coffre de plomb</span></div>
+  </div>
+
+  <p>Le tube à rayons X est une <b>lampe</b> : il ne rayonne que sous tension, et sa tension règle l'énergie. L'isotope est une <b>braise</b> : il rayonne jour et nuit, faiblit avec le temps, et ne sort de son projecteur blindé que le temps du tir. Les deux imposent la même discipline : <span class="mat">temps</span> court, <span class="mat">distance</span>, <span class="mat">écran</span>.</p>
+
+  <div class="def"><b>📖 Les deux familles de sources.</b> <b>Tube à rayons X</b> : des électrons accélérés par la tension <span class="mat">U</span> frappent une cible en tungstène ; 1 à 5 % de leur énergie devient rayonnement X, le reste chauffe l'anode. U (kV) fixe l'énergie maximale et la pénétration, le courant (mA) la quantité de rayonnement ; le <b>foyer</b>, tache d'émission, mesure de quelques dixièmes de millimètre à quelques millimètres. <b>Source gamma</b> : un isotope émet des raies d'énergie fixée ; son <span class="sig">activité A</span> se compte en becquerels (1 Bq = 1 désintégration par seconde ; 1 Ci = 37 GBq) et diminue de moitié à chaque <b>période T</b>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">A</span>(t) = A<sub>0</sub>·2<sup>−t/T</sup></span><span><span class="sig">Ḋ</span>(d) ≈ Γ·A/d²</span><span>temps de pose ∝ 1/A</span></div><p class="cap">Ḋ : débit de dose à la distance d (en m) ; Γ : débit à 1 m par unité d'activité, de l'ordre de 0,13 mSv·m²/(h·GBq) pour l'Ir 192, 0,35 pour le Co 60, 0,055 pour le Se 75.</p></div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Source</th><th>Énergies</th><th>Période</th><th>Acier, classe A</th><th>Acier, classe B</th></tr>
+    <tr><td>Se 75</td><td>0,07 à 0,40 MeV</td><td>120 jours</td><td>10 à 40 mm</td><td>14 à 40 mm</td></tr>
+    <tr><td>Ir 192</td><td>0,2 à 0,6 MeV</td><td>74 jours</td><td>20 à 100 mm</td><td>20 à 90 mm</td></tr>
+    <tr><td>Co 60</td><td>1,17 et 1,33 MeV</td><td>5,3 ans</td><td>40 à 200 mm</td><td>60 à 150 mm</td></tr>
+  </table></div>
+  <p class="cap">Épaisseurs traversées admises pour l'acier par l'ISO 17636-1:2022 (tableau 2), quand l'emploi d'un tube est irréalisable.</p>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la distance et le débit de dose</p>
+    <p class="lab-sub">Observe le débit dans une direction donnée quand l’activité décroît. L’écran agit seulement sur les rayons qui le traversent.<span class="predict">🔮 Prédis d'abord : à 2 m au lieu de 1 m, le débit est-il divisé par 2 ou par 4 ?</span></p>
+    <div class="btns" id="m2s">
+      <button class="btn" data-s="Se" type="button">Se 75</button>
+      <button class="btn on" data-s="Ir" type="button">Ir 192</button>
+      <button class="btn" data-s="Co" type="button">Co 60</button>
+    </div>
+    <div class="btns" id="m2pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Les mois passent</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m2a">Activité à la livraison <b>A<sub>0</sub></b></label><input type="range" id="m2a" min="100" max="4000" step="50" value="1000"><output id="m2ao"></output></div>
+    <div class="ctrl"><label for="m2n">Écran en CDA <b>n</b></label><input type="range" id="m2n" min="0" max="6" step="1" value="0"><output id="m2no"></output></div>
+    <svg id="m2svg" role="img" aria-label="Débit de dose en fonction de la distance, en échelles logarithmiques, avec un repère de débit à 25 microsieverts par heure"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Ir 192 de 1 TBq, soit 1 000 GBq : <span class="m">Ḋ(1 m) ≈ 0,13 × 1 000 = 130 mSv/h</span>. Le débit tombe à 0,025 mSv/h à <span class="m">d = √(130/0,025) = 72 m</span> ; dans une direction protégée par 4 CDA, le débit direct est divisé par 16 et le même repère est atteint à, à <span class="m">√(8,1/0,025) = 18 m</span>. Après 74 jours, A = 500 GBq : le temps de pose double.</p>
+
+  <p><b>Doses et limites.</b> La <b>dose absorbée</b> se mesure en grays (1 Gy = 1 J/kg). Pondérée par la nature du rayonnement (facteur 1 pour X et gamma), elle devient la <b>dose équivalente</b>, en sieverts ; pondérée par la sensibilité des organes, la <b>dose efficace</b>. Le Code du travail limite l'exposition d'un travailleur, sur 12 mois consécutifs, à <b>20 mSv</b> de dose efficace, <b>500 mSv</b> aux extrémités et à la peau, <b>20 mSv</b> au cristallin (article R. 4451-6) ; pour la dose efficace hors radon, le classement est A au-delà de 6 mSv ou B au-delà de 1 mSv si le travailleur ne relève pas de A. Les doses équivalentes au cristallin, à la peau et aux extrémités ont leurs propres critères de classement (R. 4451-57). Pour le public, la limite est de 1 mSv par an.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Zone (R. 4451-23 et R. 4451-28)</th><th>Dose efficace</th></tr>
+    <tr><td>Surveillée bleue</td><td>moins de 1,25 mSv sur un mois</td></tr>
+    <tr><td>Contrôlée verte</td><td>moins de 4 mSv sur un mois</td></tr>
+    <tr><td>Contrôlée jaune</td><td>moins de 2 mSv sur une heure</td></tr>
+    <tr><td>Contrôlée orange · rouge</td><td>moins de 100 mSv · 100 mSv ou plus, sur une heure</td></tr>
+    <tr><td>Zone d'opération (appareil mobile)</td><td>moins de 0,025 mSv sur une heure, à sa limite</td></tr>
+  </table></div>
+
+  <p><b>Du calcul au chantier.</b> Le graphique donne un débit instantané théorique. Le balisage relève de l’employeur, avec le conseiller en radioprotection. Il tient compte des durées et de la succession des tirs, des directions du faisceau, des écrans et du rayonnement diffusé. Les mesures sur place vérifient la délimitation. Le calcul seul ne suffit pas.</p>
+  <div class="warn"><b>⚠️ Piège : « la source est rentrée, plus de danger ».</b> Après chaque tir, on vérifie au radiamètre que la source a bien regagné le projecteur : une source restée dans la gaine d'éjection est l'incident type de la gammagraphie.</div>
+  <div class="mnemo"><b>🧠 Temps, distance, écran.</b> Deux fois plus loin, quatre fois moins de dose ; une CDA de plomb, deux fois moins ; deux fois moins de temps, deux fois moins de dose.</div>
+  <div class="weld"><b>🔥 X ou gamma ?</b> En atelier, le tube : il s'éteint, son énergie se règle et ses images sont meilleures. Sur chantier ou dans une tuyauterie, le projecteur gamma : autonome, sans câble électrique ni refroidissement, il pousse la source par une gaine jusqu'au point de tir.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la tension maximale d'un tube</summary>
+    <p>Pour garder du contraste, l'ISO 17636-1 plafonne la tension du tube selon l'épaisseur d'acier traversée (sa figure 20, dont l'annexe C donne les formules) : environ 175 kV pour 10 mm, 270 kV pour 20 mm, 420 kV pour 40 mm. Les isotopes et les accélérateurs au-delà de 1 MV ne s'emploient que dans leur plage d'épaisseurs, et le temps de transit de la source vers la position de tir et retour doit rester sous 10 % du temps de pose. Côté organisation, l'accès à la zone d'opération est réservé aux travailleurs classés, qui portent un dosimètre ; la zone est balisée et signalée, souvent par des feux qui s'allument dès que la source sort.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Tube : énergie réglable, s'éteint ; isotope : raies fixes, toujours actif, décroît.</li>
+      <li>A = A<sub>0</sub>·2<sup>−t/T</sup> : Ir 192 74 jours, Se 75 120 jours, Co 60 5,3 ans.</li>
+      <li>En périphérie de la zone d’opération, la dose efficace doit rester inférieure à 25 µSv sur une heure.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>La géométrie du tir</h2><p>Flou géométrique, distance source-objet, techniques d'exposition, orientation des défauts</p></div>
+    <div class="c-img"><span class="ico">🕯️</span><span><small>Image à retenir</small>L'ombre chinoise : main collée au mur, petite lampe lointaine, l'ombre est nette ; lampe proche ou large, elle s'estompe</span></div>
+  </div>
+
+  <p>Fais une ombre chinoise : la main collée au mur et une petite lampe lointaine donnent une ombre nette. Approche la lampe, ou prends un grand abat-jour : le bord de l'ombre s'estompe en <span class="tau">pénombre</span>. En radiographie, la source a une taille, et chaque bord de défaut projette une pénombre sur le détecteur : c'est le <span class="eps">flou géométrique</span>.</p>
+
+  <div class="def"><b>📖 La géométrie selon l'ISO 17636-1.</b> <span class="mat">d</span> : dimension de la source ou du foyer (la plus grande, si elle en a deux) ; <span class="mat">f</span> : distance de la source à la face de l'objet côté source ; <b>b</b> : distance de cette face au film. Si b &lt; 1,2·t, on peut utiliser l’épaisseur nominale t à la place de b pour la distance minimale. Le flou physique dépend de la distance réelle b. Le <span class="eps">flou géométrique U<sub>g</sub></span> est la largeur de la pénombre. Deux <span class="mat">classes d'essai</span> : <b>A</b>, techniques de base, et <b>B</b>, techniques améliorées, plus sensibles, choisies quand A ne suffit pas.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">U<sub>g</sub></span> = <span class="mat">d</span>·b/<span class="mat">f</span></span><span>classe A : <span class="mat">f</span>/<span class="mat">d</span> ≥ 7,5·b<sup>2/3</sup></span><span>classe B : <span class="mat">f</span>/<span class="mat">d</span> ≥ 15·b<sup>2/3</sup></span></div><p class="cap">d, f et b en millimètres (ISO 17636-1:2022, 7.6). La classe B double la distance minimale et divise le flou admis par deux.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le flou et la distance</p>
+    <p class="lab-sub">Choisis la source, règle la distance source-objet et l'épaisseur : les rayons issus des deux bords de la source dessinent la pénombre.<span class="predict">🔮 Prédis d'abord : si tu doubles f, le flou est-il divisé par 2 ou par 4 ?</span></p>
+    <div class="btns" id="m3s">
+      <button class="btn on" data-d="3" type="button">Ir 192, d = 3 mm</button>
+      <button class="btn" data-d="2" type="button">Se 75, d = 2 mm</button>
+      <button class="btn" data-d="1" type="button">Tube X, foyer de 1 mm</button>
+    </div>
+    <div class="ctrl"><label for="m3f">Distance source-objet <b>f</b></label><input type="range" id="m3f" min="50" max="1000" step="10" value="400"><output id="m3fo"></output></div>
+    <div class="ctrl"><label for="m3b">Distance objet-film <b>b</b> (tôle de même épaisseur)</label><input type="range" id="m3b" min="5" max="80" step="1" value="20"><output id="m3bo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Source de largeur d, tôle avec défaut et film : la pénombre du défaut sur le film"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Ir 192 de 3 mm sur une tôle de 20 mm, film plaqué : b = 20 mm et <span class="m">b<sup>2/3</sup> = 7,37</span>. Classe A : <span class="m">f ≥ 7,5 × 3 × 7,37 = 166 mm</span> ; classe B : <span class="m">f ≥ 332 mm</span>. À f = 400 mm, <span class="m">U<sub>g</sub> = 3 × 20/400 = 0,15 mm</span>. À la distance minimale, le flou vaut b<sup>1/3</sup>/7,5 = 0,36 mm en classe A et 0,18 mm en classe B, quelle que soit la source.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Technique</th><th>Disposition</th><th>Emploi</th></tr>
+    <tr><td>Simple paroi, simple image</td><td>source d'un côté, film de l'autre ; ou source au centre d'un tube, film autour (panoramique)</td><td>tôles ; tubes accessibles de l'intérieur, toute la circonférence en une pose</td></tr>
+    <tr><td>Double paroi, simple image</td><td>source à l'extérieur, contre le tube ; on lit la paroi côté film (IQI côté film, lettre F)</td><td>gros tubes fermés</td></tr>
+    <tr><td>Double paroi, double image (ellipse)</td><td>source décalée : les deux parois se projettent en ellipse</td><td>D<sub>e</sub> ≤ 100 mm, t ≤ 8 mm ; 2 vues à 90°, 3 si t/D<sub>e</sub> ≥ 0,12</td></tr>
+  </table></div>
+
+  <p><b>L'étendue d'un cliché.</b> Loin de l'axe du faisceau, le rayonnement traverse la pièce en biais et l'épaisseur traversée grandit. L'ISO 17636-1 la limite à 1,1 fois celle de l'axe en classe B, 1,2 fois en classe A : c'est ce qui fixe le nombre de clichés d'une soudure circulaire. <b>Les défauts plans</b>, fissures et manques de fusion, ne se voient que si le faisceau est presque dans leur plan : on incline le tir dans l'axe du chanfrein quand on les recherche, et la classe A doit alors adopter la distance minimale de la classe B.</p>
+
+  <div class="warn"><b>⚠️ Piège : rapprocher la source pour gagner du temps.</b> Le temps de pose varie comme f², mais le flou comme 1/f : sous f<sub>min</sub>, l'image n'est plus conforme, même bien exposée.</div>
+  <div class="mnemo"><b>🧠 Petite, loin, collé.</b> Une source petite, placée loin, et un film collé à la pièce.</div>
+  <div class="weld"><b>🔥 Tuyauteries :</b> sous 100 mm de diamètre, l'ellipse en deux vues ; au-delà, la source au centre si l'on peut entrer, sinon la double paroi simple image, en plusieurs poses autour du tube.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : flou du détecteur et grandissement</summary>
+    <p>Le détecteur ajoute son propre flou, dit inhérent : les électrons arrachés dans l'émulsion ou les écrans activent les grains voisins, d'autant plus que l'énergie est élevée ; en numérique, la taille des pixels joue le même rôle. Le flou total combine les deux, et le plus grand domine. Éloigner le détecteur de la pièce agrandit l'image dans le rapport G = (f + b)/f : c'est le principe de la radiographie agrandie, utile en numérique pour étaler un petit défaut sur plusieurs pixels, mais elle exige un foyer très petit, sinon le flou géométrique grandit aussi.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>U<sub>g</sub> = d·b/f : source petite, placée loin, film collé à la pièce.</li>
+      <li>f/d ≥ 7,5·b<sup>2/3</sup> en classe A, 15·b<sup>2/3</sup> en classe B.</li>
+      <li>Défaut plan : faisceau dans son plan ; petits tubes : ellipse en deux vues.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Détecteur et qualité d'image</h2><p>Film, densité optique, écrans, radiographie numérique, indicateurs de qualité d'image</p></div>
+    <div class="c-img"><span class="ico">🪮</span><span><small>Image à retenir</small>Le peigne de fils : le plus fin fil encore visible dit la finesse de toute l'image</span></div>
+  </div>
+
+  <p>Pose sur la pièce un peigne aux dents de plus en plus fines : sur l'image, les grosses dents se voient, les fines se perdent dans le grain. Le numéro de la plus fine dent visible résume d'un regard tout ce qui précède : énergie, diffusé, flou, détecteur, développement. Ce peigne, c'est l'<span class="gam">IQI à fils</span>.</p>
+
+  <div class="def"><b>📖 Le détecteur et l'IQI.</b> Le <b>film</b> porte une émulsion de bromure d'argent ; le rayonnement en active les grains, que le développement réduit en argent noir. Sa <span class="eps">densité optique D</span> mesure ce noircissement. Les <span class="mat">classes de systèmes film</span>, de C1 (grain fin, lent) à C6 (rapide, grain plus gros), suivent l'ISO 11699-1 ; des <b>écrans de plomb</b> plaqués sur le film renforcent l'image et filtrent le diffusé. L'<b>IQI à fils</b> de l'ISO 19232-1 aligne 7 fils de numéros consécutifs, du même métal que la pièce : de W 1 (3,2 mm) à W 19 (0,05 mm), en quatre jeux, W 1 à W 7, W 6 à W 12, W 10 à W 16, W 13 à W 19. Sa valeur est le numéro du plus fin fil visible sur au moins 10 mm.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">D</span> = log<sub>10</sub>(L<sub>0</sub>/L<sub>t</sub>)</span><span>classe A : D ≥ 2,0 · classe B : D ≥ 2,3</span><span>sensibilité = δ<sub>min</sub>/w</span></div><p class="cap">L<sub>0</sub> et L<sub>t</sub> : lumière du négatoscope avant et après le film ; D = 2 laisse passer 1 % de la lumière, D = 3, 0,1 %. Densité du voile (film non exposé, développé) ≤ 0,3. δ<sub>min</sub> : diamètre du plus fin fil visible ; w : épaisseur traversée.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : le plus fin fil visible</p>
+    <p class="lab-sub">Choisis la source, la classe du film et l'épaisseur : l'image montre l'IQI posé côté source, et les fils trop fins se noient dans le grain.<span class="predict">🔮 Prédis d'abord : passer du film C5 au film C4 fait-il apparaître des fils plus fins ?</span></p>
+    <div class="btns" id="m4s">
+      <button class="btn" data-s="Se" type="button">Se 75</button>
+      <button class="btn on" data-s="Ir" type="button">Ir 192</button>
+      <button class="btn" data-s="Co" type="button">Co 60</button>
+    </div>
+    <div class="btns" id="m4c">
+      <button class="btn" data-c="C5" type="button">Film C5</button>
+      <button class="btn on" data-c="C4" type="button">Film C4</button>
+      <button class="btn" data-c="C3" type="button">Film C3</button>
+    </div>
+    <div class="ctrl"><label for="m4w">Épaisseur d'acier <b>w</b></label><input type="range" id="m4w" min="5" max="120" step="1" value="20"><output id="m4wo"></output></div>
+    <svg id="m4svg" role="img" aria-label="Image radiographique d'un IQI à sept fils sur fond granuleux"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Tôle de 20 mm à l'Ir 192, film C4 et écrans de plomb : jeu W 10 à W 16, plus fin fil visible W 13 (0,20 mm), soit une sensibilité de <span class="m">0,20/20 = 1,0 %</span>. En simple paroi, IQI côté source, l'ISO 17636-1 exige pour 20 mm au moins W 11 en classe A et W 13 en classe B : le cliché convient aux deux classes. Pour l'Ir 192, la même norme demande au moins un film C5 en classe A et C4 en classe B.</p>
+
+  <p><b>Le numérique.</b> En <span class="mat">CR</span>, un écran photostimulable souple garde une image latente, lue au laser puis effacée pour resservir ; avec un <span class="mat">DDA</span>, panneau plat, l'image arrive directement à l'écran. Pas de chimie, des poses plus courtes, une image traitable et facile à archiver ; mais la taille des pixels, de l'ordre de 50 à 200 µm, limite la netteté. L'ISO 17636-2 remplace la densité par un <span class="eps">rapport signal sur bruit normalisé</span> minimal, par exemple 70 en classe A et 100 en classe B à l'Ir 192 jusqu'à 50 mm, et mesure la netteté avec l'IQI duplex de l'ISO 19232-5, fait de paires de fils.</p>
+
+  <div class="warn"><b>⚠️ Piège : l'IQI côté film.</b> L'IQI se pose côté source, là où l'image est la moins nette ; côté film, il paraît meilleur qu'il n'est. S'il ne peut pas en être autrement, en double paroi, il porte la lettre F et d'autres valeurs exigées s'appliquent.</div>
+  <div class="mnemo"><b>🧠 Tous les trois numéros, le fil est deux fois plus fin.</b> W 10 = 0,40 mm, W 13 = 0,20 mm, W 16 = 0,10 mm : plus le numéro est grand, plus l'image est fine.</div>
+  <div class="weld"><b>🔥 Juger l'image avant la soudure :</b> identification lisible, densité dans la plage, IQI au bon endroit et assez fin, pas de rayure ni de tache de développement. Un cliché qui échoue se refait ; il ne s'interprète pas.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : exceptions gamma et compensation numérique</summary>
+    <p>Les sources gamma contrastent moins que les rayons X ; l'ISO 17636-1 tolère donc, dans certaines plages, un fil de moins que la valeur exigée, par exemple pour l'Ir 192 en classe B de 10 à 40 mm, à noter dans le rapport. En numérique, l'ISO 17636-2 applique des principes de compensation : un contraste plus faible ou un détecteur moins net se compense par un rapport signal sur bruit plus élevé, c'est-à-dire une pose plus longue. Il existe aussi des IQI à trous et à gradins (ISO 19232-2) : leur valeur est le plus petit trou visible.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Film : D ≥ 2,0 en classe A, ≥ 2,3 en classe B ; voile ≤ 0,3.</li>
+      <li>IQI à fils côté source : le plus fin fil visible atteint la valeur exigée.</li>
+      <li>Numérique : SNR normalisé et IQI duplex remplacent densité et grain.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Lire et juger</h2><p>L'atlas des indications et les niveaux d'acceptation de l'ISO 10675-1</p></div>
+    <div class="c-img"><span class="ico">💡</span><span><small>Image à retenir</small>Le négatoscope : ce qui manque de métal est sombre, ce qui est plus dense est clair ; la forme dit le nom</span></div>
+  </div>
+
+  <p>Sur le négatoscope, le radiogramme est un négatif du métal. Une tache <span class="gam">sombre</span> signale un manque de matière, une tache <span class="gam">claire</span> un surcroît de matière ou un métal plus dense. La forme raconte l'origine : ronde, un gaz ; anguleuse, une inclusion ; droite et longue, une préparation mal fondue ; fine et sinueuse, une fissure.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> Une <b>indication</b> est l'image d'une discontinuité. Identifiée, elle reçoit son numéro de l'ISO 6520-1 et ses dimensions : longueur <b>l</b>, largeur <b>h</b>, diamètre <b>d</b>, comparées à l'épaisseur nominale <b>s</b> de la soudure sur une longueur de référence <b>L</b> = 100 mm. L'ISO 17635 relie le <span class="mat">niveau de qualité</span> exigé (ISO 5817) à la classe d'essai (ISO 17636) et au <span class="mat">niveau d'acceptation</span> (ISO 10675-1) : <b>B → classe B, niveau 1</b> ; <b>C → classe B, niveau 2</b> ; <b>D → classe A, niveau 3</b>.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="pore" viewBox="0 0 160 84" role="img" aria-label="Soufflure sphéroïdale sur un radiogramme"></svg><figcaption><b>Soufflure sphéroïdale · 2011</b>Point sombre, rond, net : une bulle de gaz piégée.</figcaption></figure>
+    <figure><svg data-atlas="nid" viewBox="0 0 160 84" role="img" aria-label="Nid de soufflures sur un radiogramme"></svg><figcaption><b>Nid de soufflures · 2013</b>Grappe de points sombres, souvent à un amorçage.</figcaption></figure>
+    <figure><svg data-atlas="laitier" viewBox="0 0 160 84" role="img" aria-label="Inclusion de laitier sur un radiogramme"></svg><figcaption><b>Inclusion de laitier · 301</b>Tache sombre, irrégulière, anguleuse, souvent entre deux passes.</figcaption></figure>
+    <figure><svg data-atlas="tungstene" viewBox="0 0 160 84" role="img" aria-label="Inclusion de tungstène sur un radiogramme"></svg><figcaption><b>Inclusion de tungstène · 3041</b>Tache claire, plus dense que l'acier : électrode TIG touchée.</figcaption></figure>
+    <figure><svg data-atlas="mp" viewBox="0 0 160 84" role="img" aria-label="Manque de pénétration sur un radiogramme"></svg><figcaption><b>Manque de pénétration · 402</b>Ligne sombre, droite, au milieu du cordon : racine non fondue.</figcaption></figure>
+    <figure><svg data-atlas="mf" viewBox="0 0 160 84" role="img" aria-label="Manque de fusion sur un radiogramme"></svg><figcaption><b>Manque de fusion · 401</b>Ligne sombre, droite, le long d'un bord du chanfrein.</figcaption></figure>
+    <figure><svg data-atlas="fissure" viewBox="0 0 160 84" role="img" aria-label="Fissure sur un radiogramme"></svg><figcaption><b>Fissure · 100</b>Trait sombre, fin, sinueux, aux extrémités effilées.</figcaption></figure>
+    <figure><svg data-atlas="caniveau" viewBox="0 0 160 84" role="img" aria-label="Caniveau sur un radiogramme"></svg><figcaption><b>Caniveau · 5011</b>Bande sombre le long du bord du cordon, côté surface.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le verdict</p>
+    <p class="lab-sub">Soudure de 12 mm, longueur examinée 100 mm. Vérifie le critère affiché pour une indication isolée. On suppose les autres critères satisfaits.<span class="predict">🔮 Prédis d'abord : une soufflure de 3 mm passe-t-elle au niveau 1 ?</span></p>
+    <div class="btns" id="m5t">
+      <button class="btn on" data-t="pore" type="button">Soufflure</button>
+      <button class="btn" data-t="lait" type="button">Laitier</button>
+      <button class="btn" data-t="mf" type="button">Manque de fusion</button>
+      <button class="btn" data-t="mp" type="button">Manque de pénétration</button>
+      <button class="btn" data-t="fis" type="button">Fissure</button>
+    </div>
+    <div class="btns" id="m5n">
+      <button class="btn" data-n="1" type="button">Niveau 1 (qualité B)</button>
+      <button class="btn on" data-n="2" type="button">Niveau 2 (qualité C)</button>
+      <button class="btn" data-n="3" type="button">Niveau 3 (qualité D)</button>
+    </div>
+    <div class="ctrl"><label for="m5x">Dimension relevée <b id="m5xl">d</b></label><input type="range" id="m5x" min="0.5" max="8" step="0.5" value="3"><output id="m5xo"></output></div>
+    <svg id="m5svg" role="img" aria-label="Radiogramme de la soudure avec l'indication et sa limite d'acceptation"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 Une ligne sombre, rectiligne, bien centrée sur le cordon, court sur 30 mm : qu'est-ce, et quel verdict au niveau 2 ?</summary><p>Un <b>manque de pénétration</b> (402) : les bords de la racine ne sont pas fondus, d'où un trait droit au milieu. Il est refusé aux niveaux 1 et 2 ; au niveau 3, la longueur cumulée ne doit pas dépasser 25 mm par 100 mm, ce qui n'est pas le cas ici.</p></details>
+  <details class="lis"><summary>🔎 Une petite tache plus claire que le métal, aux contours nets, dans une soudure TIG : qu'est-ce ?</summary><p>Une <b>inclusion de tungstène</b> (3041) : un éclat de l'électrode, plus dense que l'acier, arrête plus de rayonnement et blanchit l'image. Elle se juge comme une inclusion métallique, par sa longueur : au niveau 2, l ≤ 0,3·s, max. 3 mm.</p></details>
+
+  <p><b>Juger.</b> Pour chaque indication, l'ISO 10675-1 donne une limite qui dépend du niveau et de s. Une soufflure isolée de 3 mm dans 12 mm : au niveau 2, la limite est min(0,3 × 12 ; 4) = 3,6 mm, elle passe ; au niveau 1, min(0,2 × 12 ; 3) = 2,4 mm, elle est refusée. Deux indications plus proches que la plus petite dimension de la plus petite comptent pour une seule. Les indications de surface, caniveaux ou excès de pénétration, se jugent normalement à l'examen visuel.</p>
+
+  <p><b>Ce que la radio voit mal.</b> Elle ne donne pas la profondeur d'un défaut et peut manquer un défaut plan mal orienté : l'ISO 10675-1 prévient qu'un manque de fusion des faces du chanfrein risque de passer inaperçu. Pour les bouts à bout en acier ferritique, l'ISO 17635 retient la radio ou, avec restrictions, les ultrasons sous 8 mm ; l'une ou l'autre de 8 à 40 mm ; plutôt les ultrasons au-delà, et pour les assemblages en T.</p>
+
+  <div class="warn"><b>⚠️ Piège : « niveau 1, le plus laxiste ».</b> C'est l'inverse : le niveau d'acceptation 1 correspond au niveau de qualité B, le plus exigeant ; le niveau 3, au niveau D.</div>
+  <div class="mnemo"><b>🧠 Rond, gaz ; anguleux, laitier ; clair, tungstène ; droit, préparation ; sinueux, fissure.</b></div>
+  <div class="weld"><b>🔥 Du film à la réparation :</b> le rapport situe chaque indication refusée grâce aux repères en plomb posés le long du joint ; le soudeur affouille et ressoude, puis la zone réparée est radiographiée de nouveau.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : soufflures, suffixe X et soudures courtes</summary>
+    <p>Pour les soufflures réparties, l'ISO 10675-1 limite aussi la surface cumulée des cavités, rapportée à la surface projetée de la soudure : 1 %, 1,5 % et 2,5 % aux niveaux 1, 2 et 3 en soudure monopasse, 2 %, 3 % et 5 % en multipasse ; son annexe B propose des images de référence pour l'estimer à l'œil. Les niveaux 2 et 3 peuvent porter le suffixe X, qui refuse toute indication de plus de 25 mm. Sur une soudure de moins de 100 mm, la longueur admise d'une indication ne dépasse pas 25 % de la longueur de soudure.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Sombre : moins de métal ; clair : plus dense ; la forme nomme le défaut.</li>
+      <li>Qualité B, C, D : classe B, B, A ; niveaux d'acceptation 1, 2, 3.</li>
+      <li>Fissure jamais admise ; manques de fusion et de pénétration, niveau 3 seulement.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : préparer le tir d'une tôle de 20 mm, puis juger un radiogramme</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la règle, puis les valeurs (épaisseurs et distances en mm, activités en GBq, débits en mSv/h). Le premier exercice se vérifie dans les manipulations 1 à 4 ; le second se rejoue dans la manipulation 5.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : préparer un tir <span class="lvtag">★ application · chapitres 1 à 4</span></h4>
+    <p>Une tôle bout à bout de 20 mm d'acier doit être radiographiée en classe B. On dispose d'une source d'Ir 192 de 3 mm et de 1,85 TBq ; le film est plaqué contre la tôle (b = 20 mm). Données : μ ≈ 0,080 mm<sup>−1</sup>, diffusé B ≈ 2,6, Γ ≈ 0,13 mSv·m²/(h·GBq) ; extrait de l'ISO 17636-1 (simple paroi, IQI côté source, classe B) : plus de 12 à 20 mm, W 13.</p>
+    <p class="q"><b>a)</b> L'Ir 192 est-il admis à cette épaisseur, et avec quelle classe de film au moins ?</p>
+    <p class="q"><b>b)</b> Quelle distance source-objet minimale ? Quel flou à f = 400 mm ?</p>
+    <p class="q"><b>c)</b> Quel contraste donnera une soufflure de 2 mm ?</p>
+    <p class="q"><b>d)</b> Quel jeu d'IQI poser, et quelle sensibilité si W 13 est vu ?</p>
+    <p class="q"><b>e)</b> À quelle distance le débit tombe-t-il à 25 µSv/h, sans écran puis dans la direction protégée par 3 CDA ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> En classe B, l'Ir 192 couvre 20 à 90 mm d'acier : 20 mm est à la limite basse, admis. Film C4 au moins, avec écrans de plomb.</p>
+      <p><b>b)</b> <span class="m">b<sup>2/3</sup> = 20<sup>2/3</sup> = 7,37</span> ; <span class="m">f ≥ 15 × 3 × 7,37 = 332 mm</span>. À 400 mm : <span class="m">U<sub>g</sub> = 3 × 20/400 = 0,15 mm</span>, sous le flou admis de 0,18 mm.</p>
+      <p><b>c)</b> <span class="m">e<sup>0,080 × 2</sup> − 1 = e<sup>0,16</sup> − 1 = 17 %</span> en direct ; avec le diffusé, <span class="m">17/2,6 ≈ 6,7 %</span>.</p>
+      <p><b>d)</b> Le jeu <b>W 10 à W 16</b> (W 13 au milieu). Sensibilité : <span class="m">0,20/20 = 1,0 %</span> : la valeur exigée est atteinte.</p>
+      <p><b>e)</b> <span class="m">Ḋ(1 m) = 0,13 × 1 850 = 240 mSv/h</span> ; <span class="m">d = √(240/0,025) = 98 m</span>. Avec 3 CDA, débit divisé par 8 : <span class="m">√(30/0,025) = 35 m</span>. Ces distances repèrent un débit dans le modèle. Elles ne déterminent pas le périmètre de la zone d’opération. Le faisceau utile reste notamment hors de l’écran du collimateur.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : juger un radiogramme <span class="lvtag">★★ synthèse · chapitres 3 et 5 · rejouable dans la manipulation 5</span></h4>
+    <p>Bout à bout de 12 mm d'acier, niveau de qualité C de l'ISO 5817 exigé. Sur 100 mm de soudure, le radiogramme montre : ① une tache sombre ronde de 3 mm ; ② une tache sombre anguleuse de 10 mm de long et 2 mm de large, entre deux passes ; ③ une ligne sombre rectiligne de 15 mm, le long d'un bord du chanfrein, non débouchante. Extrait de l'ISO 10675-1 au niveau 2 : soufflure d ≤ 0,3·s, max. 4 mm ; laitier h &lt; 0,3·s, max. 3 mm, et Σl ≤ s ; manque de fusion non admis. Au niveau 3 : manque de fusion non débouchant et intermittent, l ≤ 0,4·s, max. 4 mm.</p>
+    <p class="q"><b>a)</b> Quelle classe d'essai et quel niveau d'acceptation ?</p>
+    <p class="q"><b>b)</b> Nomme et numérote les trois indications.</p>
+    <p class="q"><b>c)</b> Juge chacune, puis la soudure.</p>
+    <p class="q"><b>d)</b> Le client accepterait le niveau de qualité D : le verdict change-t-il ?</p>
+    <p class="q"><b>e)</b> Pourquoi ce défaut ③ aurait-il pu échapper au tir, et comment mieux le chercher ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Selon l'ISO 17635, qualité C : <b>classe B</b> (ISO 17636-1) et <b>niveau d'acceptation 2</b> (ISO 10675-1).</p>
+      <p><b>b)</b> ① soufflure sphéroïdale (2011) ; ② inclusion de laitier (301) ; ③ manque de fusion (401).</p>
+      <p><b>c)</b> ① limite <span class="m">min(0,3 × 12 ; 4) = 3,6 mm</span> : 3 mm, acceptée. ② <span class="m">h = 2 &lt; min(3,6 ; 3) = 3 mm</span> et <span class="m">l = 10 ≤ s = 12 mm</span> : acceptée. ③ manque de fusion non admis au niveau 2 : <b>refusé</b>. La soudure est refusée. Le traitement de la non-conformité suit la procédure applicable. En cas de réparation, la zone réparée est contrôlée à nouveau.</p>
+      <p><b>d)</b> Au niveau 3, un manque de fusion n'est toléré que court, <span class="m">l ≤ min(0,4 × 12 ; 4) = 4 mm</span>, intermittent et non débouchant. Une ligne continue de 15 mm reste <b>refusée</b>.</p>
+      <p><b>e)</b> Un manque de fusion est un défaut plan : il ne retire presque pas d'épaisseur dans l'axe du faisceau s'il est mal orienté. On incline le tir dans l'axe du chanfrein, avec la distance minimale de la classe B, et l'on complète par les ultrasons, que l'ISO 17635 admet aussi de 8 à 40 mm.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant la suite</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 1</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🎞️</span><span><small>Image à retenir</small>Le négatif du métal : ce qui manque de métal noircit l'image, ce qui est plus dense la blanchit ; la source, la géométrie et l'IQI disent si l'image est assez fine pour juger</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🕶️</div><h4>La pile de verres</h4><div class="f"><span class="eps">I</span> = I<sub>0</sub>·e<sup>−μw</sup> · X<sub>½</sub> = ln 2/μ</div><p>Chaque CDA divise l'intensité par deux ; μ croît avec Z et la densité, baisse avec l'énergie.</p></div>
+    <div><div class="ic">🌗</div><h4>Le contraste</h4><div class="f"><span class="eps">C</span> ≈ μ·h/<span class="tau">B</span></div><p>Énergie basse : plus de contraste, moins de pénétration. Le diffusé voile : collimater, filtrer, écran arrière.</p></div>
+    <div><div class="ic">🔦</div><h4>La lampe et la braise</h4><div class="f">Se 75 · Ir 192 · Co 60</div><p>Périodes 120 j, 74 j, 5,3 ans ; acier en classe A : 10-40, 20-100, 40-200 mm. Le tube X s'éteint et se règle.</p></div>
+    <div><div class="ic">⏳</div><h4>La décroissance</h4><div class="f"><span class="sig">A</span> = A<sub>0</sub>·2<sup>−t/T</sup></div><p>Temps de pose ∝ 1/A : une période plus tard, la pose double.</p></div>
+    <div><div class="ic">🚧</div><h4>Le balisage</h4><div class="f"><span class="sig">Ḋ</span> ≈ Γ·A/d²</div><p>Temps, distance, écran. En périphérie de la zone d’opération, dose efficace &lt; 25 µSv sur une heure.</p></div>
+    <div><div class="ic">🕯️</div><h4>L'ombre chinoise</h4><div class="f"><span class="eps">U<sub>g</sub></span> = d·b/f · f/d ≥ 7,5 | 15·b<sup>2/3</sup></div><p>Classe A | B. Source petite, placée loin, film collé ; ellipse pour D<sub>e</sub> ≤ 100 mm et t ≤ 8 mm.</p></div>
+    <div><div class="ic">🪮</div><h4>Le peigne</h4><div class="f">D ≥ 2,0 | 2,3 · W 13 = 0,20 mm</div><p>IQI à fils côté source, perpendiculaire au cordon ; plus fin fil visible ≥ valeur exigée. Numérique : SNR normalisé, IQI duplex.</p></div>
+    <div><div class="ic">💡</div><h4>Le négatoscope</h4><div class="f">sombre = moins de métal · clair = plus dense</div><p>Rond : gaz ; anguleux : laitier ; clair : tungstène ; droit : préparation ; sinueux : fissure.</p></div>
+    <div><div class="ic">⚖️</div><h4>Le verdict</h4><div class="f">qualité B, C, D → niveaux 1, 2, 3</div><p>Classes B, B, A (ISO 17635). Fissure jamais admise ; manques de fusion et de pénétration au niveau 3 seulement.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🔬 Fun fact : des rayons baptisés « inconnus »</span>Le 8 novembre 1895, à Würzburg, Wilhelm Conrad Röntgen étudie un tube à décharge quand un écran fluorescent posé trop loin pour être touché par les rayons cathodiques se met à briller. Il nomme ce rayonnement mystérieux « rayons X », d'après l'inconnue des mathématiciens. Il reçoit en 1901 le tout premier prix Nobel de physique, sans avoir jamais breveté sa découverte. Le même rayonnement juge aujourd'hui les soudures : voir le <a href="#c1">chapitre 1</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Activité (A)</dt><dd>Nombre de désintégrations par seconde d'une source, en becquerels (1 Ci = 37 GBq) ; elle diminue de moitié à chaque période.</dd>
+    <dt>Classe d'essai A ou B</dt><dd>Techniques radiographiques de base (A) ou améliorées (B) de l'ISO 17636 ; B impose une distance plus grande, un film plus fin, une densité et un IQI plus exigeants.</dd>
+    <dt>Coefficient d'atténuation (μ)</dt><dd>Fraction du rayonnement direct arrêtée par unité d'épaisseur, en mm<sup>−1</sup> ; il baisse quand l'énergie augmente.</dd>
+    <dt>Collimateur</dt><dd>Blindage qui réduit le champ irradié et le diffusé. Son ouverture laisse passer le faisceau utile.</dd>
+    <dt>Couche de demi-atténuation (CDA, X<sub>½</sub>)</dt><dd>Épaisseur qui divise l'intensité par deux : X<sub>½</sub> = ln 2/μ.</dd>
+    <dt>CR</dt><dd>Radiographie sur écran photostimulable : image latente lue au laser, écran effacé et réutilisé.</dd>
+    <dt>DDA</dt><dd>Détecteur numérique plan : l'image arrive directement à l'écran.</dd>
+    <dt>Densité optique (D)</dt><dd>Noircissement d'un film : D = log<sub>10</sub>(L<sub>0</sub>/L<sub>t</sub>) ; au moins 2,0 en classe A et 2,3 en classe B.</dd>
+    <dt>Diffusé, facteur d'accumulation (B)</dt><dd>Rayonnement dévié qui voile l'image ; B = 1 + I<sub>diffusé</sub>/I<sub>direct</sub> divise le contraste.</dd>
+    <dt>Dose absorbée, équivalente, efficace</dt><dd>Énergie déposée par kilogramme (gray) ; pondérée par le rayonnement, puis par les organes (sievert).</dd>
+    <dt>Double paroi, double image</dt><dd>Tir d'un petit tube où les deux parois se projettent en ellipse sur le même film.</dd>
+    <dt>Écran de plomb</dt><dd>Feuille plaquée sur le film qui renforce l'image et filtre le diffusé.</dd>
+    <dt>Flou géométrique (U<sub>g</sub>)</dt><dd>Pénombre due à la taille de la source : U<sub>g</sub> = d·b/f.</dd>
+    <dt>Foyer</dt><dd>Tache d'émission des rayons X sur la cible du tube.</dd>
+    <dt>Indication</dt><dd>Image d'une discontinuité sur le radiogramme, nommée et numérotée selon l'ISO 6520-1 une fois identifiée.</dd>
+    <dt>IQI à fils</dt><dd>Indicateur de qualité d'image de l'ISO 19232-1 : 7 fils de diamètres décroissants ; on lit le plus fin visible.</dd>
+    <dt>IQI duplex</dt><dd>Paires de fils de l'ISO 19232-5 qui mesurent la netteté, surtout en radiographie numérique.</dd>
+    <dt>Négatoscope</dt><dd>Écran lumineux réglable sur lequel on lit les films.</dd>
+    <dt>Niveau d'acceptation</dt><dd>Limites des indications de l'ISO 10675-1 : niveaux 1, 2, 3 associés ici aux qualités B, C, D de l’ISO 5817 selon l’ISO 17635.</dd>
+    <dt>Période (T)</dt><dd>Durée au bout de laquelle l'activité d'un isotope est divisée par deux : 74 jours pour l'Ir 192, 5,3 ans pour le Co 60.</dd>
+    <dt>Projecteur</dt><dd>Conteneur blindé d'une source gamma, d'où une télécommande pousse la source par une gaine jusqu'au point de tir.</dd>
+    <dt>Rapport signal sur bruit normalisé (SNR<sub>N</sub>)</dt><dd>Critère de qualité d'une image numérique selon l'ISO 17636-2.</dd>
+    <dt>Voile</dt><dd>Densité d'un film non exposé mais développé ; au plus 0,3.</dd>
+    <dt>Zone d'opération</dt><dd>Zone balisée autour d'un appareil mobile, à la limite de laquelle la dose reste sous 0,025 mSv en une heure.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais écrire la loi d'atténuation, calculer une couche de demi-atténuation et dire pourquoi un défaut donne un contraste.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais expliquer pourquoi une énergie plus basse donne plus de contraste, et ce que le rayonnement diffusé fait à l'image.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais comparer un tube à rayons X et un projecteur gamma, et choisir entre Se 75, Ir 192 et Co 60 selon l'épaisseur traversée.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais calculer la décroissance d'une source et un débit de dose à distance, et citer les limites d'exposition et les zones réglementaires.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais calculer le flou géométrique et la distance source-objet minimale en classe A et en classe B.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais choisir entre simple paroi, double paroi simple image et technique de l'ellipse pour un tube.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais vérifier la densité optique d'un film et dire ce que changent les écrans, la classe du film et la radiographie numérique.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais placer un IQI à fils, lire le plus fin fil visible et le comparer à la valeur exigée.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais reconnaître sur un radiogramme une soufflure, une inclusion, une inclusion de tungstène, un manque de pénétration, un manque de fusion, une fissure.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais relier un niveau de qualité de l'ISO 5817 à une classe d'essai et à un niveau d'acceptation, puis juger une indication.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🏁 <b>Fin du cours « La radiographie des soudures ».</b> Tu sais maintenant suivre un tir de la source au verdict : choisir le rayonnement, baliser la zone, placer la source assez loin, vérifier la densité et l'IQI, reconnaître une indication et la confronter au niveau d'acceptation exigé. La radiographie voit mal un défaut plan mal orienté et ne dit pas sa profondeur : les ultrasons et les contrôles de surface la complètent, selon les règles de choix de l'ISO 17635.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 1 de la matière « Contrôles non destructifs » (sujet 4.8 du planning, « CND Radio »). Vocabulaire aligné sur l'ISO 17636-1:2022, l'ISO 17636-2:2023, la série ISO 19232, l'ISO 17635:2025, l'ISO 10675-1:2021, l'ISO 5817:2023, l'ISO 6520-1 et le référentiel de l'IIW ; radioprotection selon le Code du travail (articles R. 4451-6, R. 4451-23, R. 4451-28 et R. 4451-57). Pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+
+/* =========================================================
+   Utilitaires communs du cours : unités, grains, courbes
+   ========================================================= */
+const nbsp=s=>s.replace(/(\d) (MPa|kJ\/mm|mm²|mm\/min|mm|µm|nm|%|°C|s|min)(?=[\s.,;:)<·/]|$)/g,"$1 $2");
+function fitSize(t,maxW,min){let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const fmtUm=um=>um===0?"0 µm":um>=1000?nf(um/1000,um>=10000?0:1)+" mm":um>=10?nf(um,0)+" µm":um>=0.1?nf(um,um>=1?1:2)+" µm":nf(um*1000,0)+" nm";
+const pts=P=>P.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
+function cellsHex(seed,n,w,h,jit){/* cellules polygonales (grains) : hexagones dont les sommets partagés sont décalés */
+  const R=rng(seed),dx=w/n,dy=dx*0.866,cols=n+2,rows=Math.ceil(h/dy)+2,cache={},vk=(x,y)=>x.toFixed(3)+"_"+y.toFixed(3);
+  const jv=(x,y)=>{const k=vk(x,y);if(!cache[k]){const r=rng(Math.floor(x*9137+y*7919+seed*31)|0);cache[k]=[x+(r()-0.5)*dx*jit,y+(r()-0.5)*dx*jit];}return cache[k];};
+  const out=[];for(let j=-1;j<rows;j++)for(let i=-1;i<cols;i++){const cx=i*dx+(j%2?dx/2:0),cy=j*dy,P=[];
+    for(let a=0;a<6;a++){const an=Math.PI/6+a*Math.PI/3;P.push(jv(+(cx+Math.cos(an)*dx/1.732).toFixed(3),+(cy+Math.sin(an)*dx/1.732).toFixed(3)));}
+    out.push({c:[cx,cy],P:P,r:R()});}
+  return out;}
+const NB=String.fromCharCode(160);
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* =========================================================
+   Modèles du cours CND 1 (radiographie) — fonctions pures
+   ========================================================= */
+/* μ de l'acier en faisceau étroit : μ/ρ du fer (NIST XCOM), ρ = 7,87 g/cm³, à une énergie représentative de chaque source */
+const NIST_FE=[[0.10,0.3717],[0.15,0.1964],[0.20,0.1460],[0.30,0.1099],[0.40,0.0940],[0.50,0.08414],[0.60,0.07704],[0.80,0.06699],[1.00,0.05995],[1.25,0.05350],[1.50,0.04883]];
+function muFe(E){/* E en MeV ; renvoie μ en mm⁻¹, interpolation log-log */
+  const T=NIST_FE;let i=0;while(i<T.length-2&&E>T[i+1][0])i++;
+  const a=T[i],b=T[i+1],k=Math.log(b[1]/a[1])/Math.log(b[0]/a[0]);
+  return a[1]*Math.pow(E/a[0],k)*7.87/10;}
+const SRC={
+  X:{n:"Rayons X",E:0.12,lab:"≈ 120 keV effectifs"},
+  Se:{n:"Se 75",E:0.2,lab:"≈ 0,2 MeV",T:119.8,G:0.055,A:[10,40],B:[14,40]},
+  Ir:{n:"Ir 192",E:0.35,lab:"≈ 0,35 MeV",T:73.8,G:0.13,A:[20,100],B:[20,90]},
+  Co:{n:"Co 60",E:1.25,lab:"1,17 et 1,33 MeV",T:1925.3,G:0.35,A:[40,200],B:[60,150]}};
+Object.keys(SRC).forEach(k=>{SRC[k].mu=muFe(SRC[k].E);});
+const cda=mu=>Math.LN2/mu;                       /* couche de demi-atténuation, mm */
+const transm=(mu,w)=>Math.exp(-mu*w);            /* I/I0 (rayonnement direct) */
+const buildup=(mu,w)=>1+mu*w;                    /* facteur d'accumulation du diffusé : modèle simple */
+function contraste(mu,w,h){/* contraste relatif d'une cavité de hauteur h dans l'épaisseur w */
+  const p=Math.exp(mu*h)-1,B=buildup(mu,w);return {prim:p,B:B,C:p/B};}
+/* choix de la source (ISO 17636-1:2022, tableau 2 et annexe C, acier) */
+function uMaxAcier(w){return w<=10?100+7.5*w:40*Math.pow(w,0.64);}
+function gammaOK(k,w,cls){const r=SRC[k][cls];return !!r&&w>=r[0]&&w<=r[1];}
+/* décroissance et radioprotection : débit ≈ Γ·A/d², Γ en mSv·m²/(h·GBq), ordre de grandeur */
+const activite=(A0,t,T)=>A0*Math.pow(2,-t/T);
+const debit=(G,A,d,n)=>G*A/(d*d)*Math.pow(2,-(n||0));        /* mSv/h ; n : CDA traversées */
+const rayon=(G,A,n,lim)=>Math.sqrt(G*A*Math.pow(2,-(n||0))/(lim||0.025)); /* m, débit = lim */
+/* géométrie (ISO 17636-1:2022, 7.6) */
+const flouG=(d,b,f)=>d*b/f;
+const fMin=(d,b,cls)=>(cls==="A"?7.5:15)*d*Math.pow(b,2/3);
+/* IQI à fils (ISO 19232-1) et modèle de visibilité */
+const WIRES=[3.2,2.5,2.0,1.6,1.25,1.0,0.8,0.63,0.5,0.4,0.32,0.25,0.2,0.16,0.125,0.1,0.08,0.063,0.05];/* W1 … W19 */
+const CMIN={C3:0.0045,C4:0.006,C5:0.008};       /* contraste minimal perceptible : modèle */
+function dMinFil(mu,w,film){return CMIN[film]*buildup(mu,w)/mu;}
+function filVisible(mu,w,film){/* numéro du plus fin fil visible (1 à 19) */
+  const dm=dMinFil(mu,w,film);let n=0;WIRES.forEach((d,i)=>{if(d>=dm-1e-9)n=i+1;});return Math.max(1,n);}
+function jeuIQI(n){/* jeu de 7 fils qui encadre le fil n */
+  return n<=6?1:n<=11?6:n<=15?10:13;}
+/* niveaux d'acceptation ISO 10675-1:2021 (extrait), épaisseur s */
+const DEF={
+  pore:{n:"soufflure sphéroïdale",num:"2011",dim:"diamètre d"},
+  lait:{n:"inclusion de laitier",num:"301",dim:"largeur h"},
+  mf:{n:"manque de fusion",num:"401",dim:"longueur l"},
+  mp:{n:"manque de pénétration",num:"402",dim:"longueur cumulée Σl"},
+  fis:{n:"fissure",num:"100",dim:"longueur l"}};
+function limite(type,niv,s){/* renvoie {max, regle} ; max = null si non admis */
+  const k={1:0.2,2:0.3,3:0.4}[niv];
+  if(type==="pore"){const m={1:3,2:4,3:5}[niv];return {max:Math.min(k*s,m),regle:"d ≤ "+String(k).replace(".",",")+"·s, max. "+m+" mm"};}
+  if(type==="lait"){const m={1:2,2:3,3:4}[niv];return {max:Math.min(k*s,m),strict:true,regle:"h < "+String(k).replace(".",",")+"·s, max. "+m+" mm (Σl ≤ s)"};}
+  if(type==="mf")return niv===3?{max:Math.min(0.4*s,4),regle:"non débouchant, intermittent, l ≤ 0,4·s, max. 4 mm (Σl ≤ 25 mm sur 100 mm)"}:{max:null,regle:"non admis"};
+  if(type==="mp")return niv===3?{max:25,regle:"Σl ≤ 25 mm sur 100 mm"}:{max:null,regle:"non admis"};
+  return {max:null,regle:"non admise, à tous les niveaux"};}
+function verdict(type,niv,s,x){const L=limite(type,niv,s);
+  return {ok:L.max!==null&&(L.strict?x<L.max:x<=L.max+1e-9),L:L};}
+const NIV5817={1:"B",2:"C",3:"D"};
+
+/* =========================================================
+   Aides de dessin du cours : film radiographique, échelles log
+   ========================================================= */
+const FILM={base:"#4b5157",weld:"#80868c",dark:"#181b1e",light:"#e6e9ec",edge:"#2c3034"};
+const pct=(v,d)=>nf(v*100,d===undefined?(v<0.1?1:0):d)+NB+"%";
+const fmtA=a=>a>=1000?nf(a/1000,a>=10000?0:2)+NB+"TBq":nf(a,0)+NB+"GBq";
+const fmtD=v=>(v>=100?nf(v,0):v>=1?nf(v,1):v>=0.01?nf(v,3):nf(v*1000,1)+NB+"µ")+(v>=0.01?NB+"mSv/h":"Sv/h");
+function filmBase(svg,x,y,w,h,weldTop,weldH,seed,grain){/* fond de film : métal de base sombre, cordon clair, grain */
+  el("rect",{x:x,y:y,width:w,height:h,fill:FILM.base,rx:3},svg);
+  if(weldH>0)el("rect",{x:x,y:weldTop,width:w,height:weldH,fill:FILM.weld},svg);
+  if(grain){const R=rng(seed||7),n=Math.round(w*h/(grain.cell*grain.cell));
+    for(let i=0;i<n;i++){const gx=x+R()*w,gy=y+R()*h,v=R();
+      el("rect",{x:gx,y:gy,width:grain.cell*0.55,height:grain.cell*0.55,fill:v<0.5?"#000":"#fff",opacity:(grain.amp*(0.4+0.6*R())).toFixed(3)},svg);}}
+}
+function logMap(v,a,b,p0,p1){return p0+(p1-p0)*(Math.log10(v)-Math.log10(a))/(Math.log10(b)-Math.log10(a));}
+
+/* =========================================================
+   M1 : le contraste d'une cavité (atténuation, diffusé)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sW=$("#m1w"),sH=$("#m1h"),ro=$("#m1r"),msg=$("#m1msg");let k="Ir";
+  function draw(){
+    const W=svgW(svg),n=W<560,w=+sW.value,h=+sH.value,s=SRC[k],mu=s.mu,T=transm(mu,w),c=contraste(mu,w,h);clear(svg);
+    $("#m1wo").textContent=nf(w,0)+NB+"mm";$("#m1ho").textContent=nf(h,1)+NB+"mm";
+    const cx=W/2,y0=22,Hp=34+46*w/100,yP=y0+46,yF=yP+Hp,pw=Math.min(W-40,420);
+    /* source et faisceau */
+    el("circle",{cx:cx,cy:y0,r:6,fill:"var(--sig)"},svg);
+    lbl(svg,cx+12,y0+4,s.n+" · "+s.lab,{fs:11.5});
+    for(let i=-3;i<=3;i++){const x=cx+i*pw/7;el("line",{x1:cx,y1:y0+6,x2:x,y2:yP-2,stroke:"var(--frc)","stroke-width":1.4,opacity:.55},svg);}
+    /* tôle et cavité */
+    el("rect",{x:cx-pw/2,y:yP,width:pw,height:Hp,fill:mixc("var(--ink)",18),stroke:"var(--ink)","stroke-width":1.2},svg);
+    const rh=Math.max(2.5,h*Hp/w/2),rw=Math.max(rh,7);
+    el("ellipse",{cx:cx,cy:yP+Hp*0.45,rx:rw,ry:rh,fill:"var(--card)",stroke:"var(--tau)","stroke-width":1.5},svg);
+    lbl(svg,cx-pw/2+6,yP+14,"acier, w = "+nf(w,0)+" mm",{fs:11});
+    lbl(svg,cx+rw+6,yP+Hp*0.45+4,"cavité h = "+nf(h,1)+" mm",{fs:11,fill:"var(--tau)"});
+    /* film : plus de rayonnement = plus sombre */
+    const yS=yF+6,fh=16;el("rect",{x:cx-pw/2,y:yS,width:pw,height:fh,fill:FILM.base},svg);
+    const op=clamp(c.C*4,0,0.9);el("ellipse",{cx:cx,cy:yS+fh/2,rx:rw,ry:fh/2-2,fill:FILM.dark,opacity:op.toFixed(3)},svg);
+    lbl(svg,cx-pw/2,yS+fh+13,"film : la cavité noircit l'image",{fs:11});
+    /* profil d'intensité, contraste de 0 à 60 % */
+    const gx0=cx-pw/2+34,gx1=cx+pw/2,gy0=yS+fh+30,gy1=gy0+(n?92:104),Cmax=0.6;
+    const Y=v=>gy1-(gy1-gy0)*clamp(v,0,Cmax)/Cmax;
+    [0,0.2,0.4,0.6].forEach(v=>{el("line",{x1:gx0,y1:Y(v),x2:gx1,y2:Y(v),class:"gridbg"},svg);tx(svg,gx0-4,Y(v)+4,nf(v*100,0)+" %",{class:"lbl","text-anchor":"end"}).style.fontSize="10.5px";});
+    el("line",{x1:gx0,y1:gy1,x2:gx1,y2:gy1,class:"axis"},svg);
+    lbl(svg,gx0+4,gy0-6,"surcroît d'intensité sous la tôle",{fs:11});
+    const P=[],Pp=[],half=(gx1-gx0)/2,mid=(gx0+gx1)/2,rr=Math.max(rw*1.6,18);
+    for(let i=0;i<=120;i++){const x=gx0+i*(gx1-gx0)/120,u=(x-mid)/rr,th=Math.abs(u)<1?h*Math.sqrt(1-u*u):0,
+      pr=Math.exp(mu*th)-1;P.push([x,Y(pr/c.B)]);Pp.push([x,Y(pr)]);}
+    el("polyline",{points:pts(Pp),fill:"none",stroke:"var(--eps)","stroke-width":1.4,"stroke-dasharray":"5 4"},svg);
+    el("polyline",{points:pts(P),fill:"none",stroke:"var(--eps)","stroke-width":2.6},svg);
+    const lg=legend(svg,gx0,gy1+8,[["var(--eps)","avec le diffusé"],[mixc("var(--eps)",45),"direct seul"]],gx1);
+    if(c.prim>Cmax)lbl(svg,mid+8,gy0+12,"direct seul hors échelle ↑",{fs:10.5});
+    setVB(svg,W,lg+4);
+    ro.innerHTML=nbsp("<span>μ = "+nf(mu,3)+" mm⁻¹</span><span>X½ = "+nf(cda(mu),1)+" mm</span><span>I/I₀ = "+pct(T)+"</span><span>B = "+nf(c.B,1)+"</span><span>contraste = "+pct(c.C,1)+"</span>");
+    let st=s.n+", "+nf(w,0)+" mm d'acier : "+pct(T)+" du rayonnement direct traverse ("+nf(w/cda(mu),1)+" CDA). La cavité de "+nf(h,1)+" mm laisse passer "+pct(c.prim,1)+" de direct en plus, "+pct(c.C,1)+" une fois le diffusé compté.";
+    if(T<0.005)st+=" Moins de 0,5 % traverse : pose interminable, il faut plus d'énergie.";
+    else if(c.C<0.006)st+=" Contraste sous 0,6 % : le défaut risque de se perdre dans le grain.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> contraste ≈ μ·h/B ; l'énergie la plus basse qui traverse encore montre le mieux.";
+  }
+  $$("#m1s .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.s;setOn("#m1s",b);draw();}));
+  [sW,sH].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : débit de dose (décroissance, 1/d², écran)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sA=$("#m2a"),sN=$("#m2n"),ro=$("#m2r"),msg=$("#m2msg");let k="Ir",tau=0;const LIM=0.025;
+  function draw(){
+    const W=svgW(svg),n=W<560,s=SRC[k],A0=+sA.value,nc=+sN.value,t=365*tau,A=activite(A0,t,s.T),d1=debit(s.G,A,1,nc),r=rayon(s.G,A,nc,LIM);clear(svg);
+    $("#m2ao").textContent=fmtA(A0);$("#m2no").textContent=nc?nc+" CDA (÷"+Math.pow(2,nc)+")":"aucun";
+    const x0=n?46:56,x1=W-12,y0=26,y1=n?210:236,dmin=1,dmax=1000,vmin=1e-3,vmax=1e4;
+    const X=d=>logMap(d,dmin,dmax,x0,x1),Y=v=>logMap(clamp(v,vmin,vmax),vmin,vmax,y1,y0);
+    [1,10,100,1000].forEach(d=>{el("line",{x1:X(d),y1:y0,x2:X(d),y2:y1,class:"gridbg"},svg);tx(svg,X(d),y1+16,nf(d,0)+" m",{class:"lbl","text-anchor":d===1000?"end":d===1?"start":"middle"}).style.fontSize="11px";});
+    const labs={"-3":"0,001","-2":"0,01","-1":"0,1","0":"1","1":"10","2":"100","3":"1 000","4":"10 000"};
+    for(let e=-3;e<=4;e++){el("line",{x1:x0,y1:Y(Math.pow(10,e)),x2:x1,y2:Y(Math.pow(10,e)),class:"gridbg"},svg);
+      if(!n||e%2===0)tx(svg,x0-4,Y(Math.pow(10,e))+4,labs[e],{class:"lbl","text-anchor":"end"}).style.fontSize="10.5px";}
+    el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0,x2:x0,y2:y1,class:"axis"},svg);
+    lbl(svg,x0+4,y0-10,"débit de dose (mSv/h)",{fs:11});lbl(svg,x1,y1+30,"distance à la source",{fs:11,"text-anchor":"end"});
+    /* repère de débit pour l’exercice */
+    el("line",{x1:x0,y1:Y(LIM),x2:x1,y2:Y(LIM),stroke:"var(--sig)","stroke-width":1.6,"stroke-dasharray":"6 4"},svg);
+    const tl=lbl(svg,x1-4,Y(LIM)-5,"repère de calcul à 25 µSv/h",{fs:11,"text-anchor":"end",fill:"var(--sig)"});halo(tl,svg);
+    /* modèles sans et avec écran */
+    if(nc){const P0=[];for(let i=0;i<=60;i++){const d=Math.pow(10,3*i/60);P0.push([X(d),Y(debit(s.G,A,d,0))]);}
+      el("polyline",{points:pts(P0),fill:"none",stroke:mixc("var(--sig)",40),"stroke-width":1.4,"stroke-dasharray":"3 3"},svg);}
+    const P=[];for(let i=0;i<=60;i++){const d=Math.pow(10,3*i/60);P.push([X(d),Y(debit(s.G,A,d,nc))]);}
+    el("polyline",{points:pts(P),fill:"none",stroke:"var(--sig)","stroke-width":2.6},svg);
+    if(r>=dmin&&r<=dmax){el("line",{x1:X(r),y1:Y(LIM),x2:X(r),y2:y1,stroke:"var(--frc)","stroke-width":1.6,"stroke-dasharray":"4 3"},svg);
+      el("circle",{cx:X(r),cy:Y(LIM),r:4.5,fill:"var(--frc)"},svg);
+      const tr=lbl(svg,X(r)+6,y1-8,"d ≈ "+nf(r,0)+" m",{fs:11.5,fill:"var(--frc)"});fitText(tr,x0,x1,6);halo(tr,svg);}
+    const tt=lbl(svg,x0+8,y0+12,"t = "+nf(t/30.4,0)+" mois",{fs:11.5});halo(tt,svg);
+    setVB(svg,W,y1+36);
+    ro.innerHTML=nbsp("<span>A = "+fmtA(A)+"</span><span>Ḋ(1 m) = "+fmtD(d1)+"</span><span>d ≈ "+nf(r,0)+" m</span><span>pose × "+nf(A0/A,1)+"</span>");
+    let st=s.n+" (période "+(s.T>1000?nf(s.T/365.25,1)+" ans":nf(s.T,0)+" jours")+"), "+fmtA(A)+" après "+nf(t/30.4,0)+" mois : "+fmtD(d1)+" à 1 m"+(nc?", derrière "+nc+" CDA":"")+". Le débit tombe à 25 µSv/h vers "+nf(r,0)+" m.";
+    if(tau>0.01)st+=" La source a perdu "+pct(1-A/A0,0)+" de son activité : chaque pose dure "+nf(A0/A,1)+" fois plus longtemps.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> pour le zonage, on évalue la dose efficace sur une heure dans toutes les directions.";
+  }
+  $$("#m2s .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.s;setOn("#m2s",b);draw();}));
+  [sA,sN].forEach(e=>e.addEventListener("input",draw));
+  player("m2pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:6000,steps:12});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le flou et la distance (ISO 17636-1, 7.6)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sF=$("#m3f"),sB=$("#m3b"),ro=$("#m3r"),msg=$("#m3msg");let d=3;
+  function draw(){
+    const W=svgW(svg),n=W<560,f=+sF.value,b=+sB.value,ug=flouG(d,b,f),fa=fMin(d,b,"A"),fb=fMin(d,b,"B"),ua=Math.cbrt(b)/7.5,ub=Math.cbrt(b)/15;clear(svg);
+    $("#m3fo").textContent=nf(f,0)+NB+"mm";$("#m3bo").textContent=nf(b,0)+NB+"mm";
+    const cls=f>=fb-1e-9?"B":f>=fa-1e-9?"A":null;
+    /* schéma (non à l'échelle) : f et b dilatés de façon monotone */
+    const cx=n?W*0.42:W*0.36,yS=22,fpx=40+150*(f-50)/950,bpx=12+44*(b-5)/75,yO=yS+fpx,yF=yO+bpx,dpx=8*d,pw=n?W*0.62:W*0.5;
+    el("rect",{x:cx-dpx/2,y:yS-4,width:dpx,height:8,fill:"var(--sig)",rx:2},svg);
+    lbl(svg,cx+dpx/2+6,yS+4,"source, d = "+nf(d,0)+" mm",{fs:11});
+    el("rect",{x:cx-pw/2,y:yO,width:pw,height:bpx,fill:mixc("var(--ink)",14),stroke:"var(--ink)","stroke-width":1.1},svg);
+    el("line",{x1:cx-pw/2-6,y1:yF+2,x2:cx+pw/2+6,y2:yF+2,stroke:"var(--gam)","stroke-width":4},svg);
+    lbl(svg,cx+pw/2-2,yF+16,"film",{fs:11,"text-anchor":"end",fill:"var(--gam)"});
+    /* défaut côté source : bord droit en xD */
+    const xD=cx+10;el("rect",{x:cx-10,y:yO+1,width:20,height:5,fill:"var(--tau)"},svg);
+    const ext=(xs)=>xs+(xD-xs)*(yF-yS)/(yO-yS);
+    const xa=ext(cx-dpx/2),xb=ext(cx+dpx/2);
+    el("line",{x1:cx-dpx/2,y1:yS,x2:xa,y2:yF,stroke:"var(--frc)","stroke-width":1.3},svg);
+    el("line",{x1:cx+dpx/2,y1:yS,x2:xb,y2:yF,stroke:"var(--frc)","stroke-width":1.3},svg);
+    el("rect",{x:Math.min(xa,xb),y:yF-1,width:Math.abs(xb-xa)+0.5,height:6,fill:"var(--eps)"},svg);
+    /* cotes f et b */
+    const xq=cx-pw/2-14;darrow(svg,xq,yS,yO,"var(--mat)",1.4);const tf=lbl(svg,xq-4,(yS+yO)/2+4,"f",{fs:12,"text-anchor":"end",fill:"var(--mat)"});
+    darrow(svg,xq,yO,yF,"var(--ink)",1.2);lbl(svg,xq-4,(yO+yF)/2+4,"b",{fs:12,"text-anchor":"end"});
+    lbl(svg,cx+pw/2+4,yF-bpx/2+4,"pénombre",{fs:11,fill:"var(--eps)"});
+    /* bande d'échelle : la pénombre réelle comparée au flou admis */
+    const gy=yF+34,gx0=14,gx1=W-14,umax=Math.max(ug,ua);let K=20;[20,50,100,200,500,1000,2000].forEach(c=>{if(umax*c<=(gx1-gx0)*0.9)K=c;});
+    let bv=2;[2,1,0.5,0.2,0.1,0.05].forEach(c=>{if(c*K>=30)bv=c;});
+    lbl(svg,gx0,gy-8,"pénombre réelle, agrandie",{fs:11});
+    el("line",{x1:gx1-bv*K,y1:gy-12,x2:gx1,y2:gy-12,stroke:"var(--ink)","stroke-width":2},svg);
+    lbl(svg,gx1-bv*K-6,gy-8,nf(bv,bv<0.1?2:bv<1?1:0)+" mm",{fs:10.5,"text-anchor":"end"});
+    el("rect",{x:gx0,y:gy,width:ug*K,height:14,fill:"var(--eps)"},svg);
+    [[ua,"A","var(--mat)"],[ub,"B","var(--mat)"]].forEach(q=>{const x=gx0+q[0]*K;el("line",{x1:x,y1:gy-4,x2:x,y2:gy+20,stroke:q[2],"stroke-width":2},svg);
+      const t=lbl(svg,x,gy+33,"flou admis "+q[1],{fs:10.5,"text-anchor":"middle",fill:q[2]});fitText(t,gx0,gx1);});
+    setVB(svg,W,gy+40);
+    ro.innerHTML=nbsp("<span>U<sub>g</sub> = "+nf(ug,2)+" mm</span><span>f<sub>min</sub> A = "+nf(fa,0)+" mm</span><span>f<sub>min</sub> B = "+nf(fb,0)+" mm</span><span>classe : "+(cls||"aucune")+"</span>");
+    let st="d = "+nf(d,0)+" mm, b = "+nf(b,0)+" mm, f = "+nf(f,0)+" mm : flou de "+nf(ug,2)+" mm. ";
+    st+=cls==="B"?"La distance satisfait la classe B (et donc A).":cls==="A"?"Classe A seulement : recule la source au-delà de "+nf(fb,0)+" mm pour la classe B.":"Trop près : ni A ni B, il faut au moins "+nf(fa,0)+" mm.";
+    st+=" À la distance minimale, le flou admis vaut "+nf(ua,2)+" mm en A et "+nf(ub,2)+" mm en B.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> U<sub>g</sub> = d·b/f ; doubler f divise le flou par deux, mais multiplie la pose par quatre.";
+  }
+  $$("#m3s .btn").forEach(b=>b.addEventListener("click",()=>{d=+b.dataset.d;setOn("#m3s",b);draw();}));
+  [sF,sB].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : le plus fin fil visible (IQI à fils, modèle)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sW=$("#m4w"),ro=$("#m4r"),msg=$("#m4msg");let k="Ir",fc="C4";
+  function draw(){
+    const W=svgW(svg),n=W<560,w=+sW.value,s=SRC[k],dm=dMinFil(s.mu,w,fc),nv=filVisible(s.mu,w,fc),j0=jeuIQI(nv);clear(svg);
+    $("#m4wo").textContent=nf(w,0)+NB+"mm";
+    const x0=10,x1=W-10,y0=16,h=n?120:140,grain={C3:{cell:2.2,amp:0.10},C4:{cell:2.8,amp:0.13},C5:{cell:3.6,amp:0.17}}[fc];
+    filmBase(svg,x0,y0,x1-x0,h,y0+h*0.38,h*0.3,11,grain);
+    lbl(svg,x0+6,y0+h*0.38-6,"métal de base",{fs:10.5}).style.fill="#e8eaec";lbl(svg,x0+6,y0+h*0.68-6,"cordon",{fs:10.5}).style.fill="#1c1f22";
+    const sp=(x1-x0-(n?84:110))/6;
+    for(let i=0;i<7;i++){const num=j0+i,dw=WIRES[num-1],vis=clamp((dw-0.85*dm)/(0.3*dm),0,1),x=x0+(n?74:96)+i*sp,wp=1+dw*8;
+      el("rect",{x:x-wp/2,y:y0+10,width:wp,height:h-20,fill:FILM.light,opacity:(0.04+0.9*vis).toFixed(3)},svg);
+      const t=tx(svg,x,y0+h+15,"W"+num,{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";
+      if(num===nv){t.style.fill="var(--gam)";t.style.fontWeight="700";el("polygon",{points:(x-5)+","+(y0+h+20)+" "+(x+5)+","+(y0+h+20)+" "+x+","+(y0+h+26)},svg).style.fill="var(--gam)";}
+      const t2=tx(svg,x,y0+h+40,nf(dw,dw<0.1?3:2),{class:"lbl","text-anchor":"middle"});t2.style.fontSize="10px";}
+    lbl(svg,x1,y0+h+54,"diamètre des fils (mm)",{fs:10.5,"text-anchor":"end"});
+    setVB(svg,W,y0+h+60);
+    const okA=gammaOK(k,w,"A"),okB=gammaOK(k,w,"B");
+    ro.innerHTML=nbsp("<span>jeu W"+j0+" à W"+(j0+6)+"</span><span>plus fin visible : W"+nv+"</span><span>δ = "+nf(WIRES[nv-1],WIRES[nv-1]<0.1?3:2)+" mm</span><span>sensibilité "+nf(WIRES[nv-1]/w*100,1)+" %</span>");
+    let st=s.n+", film "+fc+", "+nf(w,0)+" mm : le plus fin fil visible est W "+nv+" ("+nf(WIRES[nv-1],2)+" mm), soit "+nf(WIRES[nv-1]/w*100,1)+" % de l'épaisseur. ";
+    st+=okB?"Source admise en classe A et B à cette épaisseur.":okA?"Source admise en classe A seulement à cette épaisseur.":"Hors du domaine de cette source selon l'ISO 17636-1 : choisir une autre source.";
+    if(w===20)st+=" Pour 20 mm, l'ISO 17636-1 exige au moins W 11 en classe A et W 13 en classe B.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> un film plus fin ou une énergie plus basse font apparaître des fils plus fins.";
+  }
+  $$("#m4s .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.s;setOn("#m4s",b);draw();}));
+  $$("#m4c .btn").forEach(b=>b.addEventListener("click",()=>{fc=b.dataset.c;setOn("#m4c",b);draw();}));
+  sW.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Atlas des indications (chapitre 5)
+   ========================================================= */
+function indication(svg,type,cx,cy,K,x,seed){/* dessine une indication de dimension x (mm), K px/mm */
+  const R=rng(seed||3);
+  if(type==="pore"){el("circle",{cx:cx,cy:cy,r:Math.max(1.2,x*K/2),fill:FILM.dark},svg);return;}
+  if(type==="nid"){for(let i=0;i<8;i++)el("circle",{cx:cx+(R()-0.5)*7*K,cy:cy+(R()-0.5)*3*K,r:Math.max(1,(0.4+R()*0.8)*K/2),fill:FILM.dark},svg);return;}
+  if(type==="lait"||type==="tung"){const L=type==="tung"?Math.max(x,1.5):Math.max(8,x+2),P=[];
+    for(let i=0;i<9;i++){const a=i/9*2*Math.PI,rx=L*K/2,ry=x*K/2,j=0.55+0.7*R();P.push([cx+Math.cos(a)*rx*j,cy+Math.sin(a)*ry*j]);}
+    el("polygon",{points:pts(P),fill:type==="tung"?FILM.light:FILM.dark},svg);return;}
+  if(type==="mp"){el("rect",{x:cx-x*K/2,y:cy-0.5*K,width:x*K,height:Math.max(1.6,1*K),fill:FILM.dark},svg);return;}
+  if(type==="mf"){el("rect",{x:cx-x*K/2,y:cy-0.4*K,width:x*K,height:Math.max(1.4,0.8*K),fill:FILM.dark},svg);return;}
+  if(type==="fis"){const P=[];for(let i=0;i<=24;i++){const u=i/24;P.push([cx-x*K/2+u*x*K,cy+Math.sin(u*9+R())*1.4*K*0.5]);}
+    el("polyline",{points:pts(P),fill:"none",stroke:FILM.dark,"stroke-width":Math.max(0.9,0.35*K),"stroke-linecap":"round"},svg);return;}
+  if(type==="can"){const P=[];for(let i=0;i<=20;i++){const u=i/20;P.push([cx-x*K/2+u*x*K,cy+(R()-0.5)*0.6*K]);}
+    el("polyline",{points:pts(P),fill:"none",stroke:FILM.dark,"stroke-width":Math.max(2,0.9*K),opacity:.85},svg);}
+}
+(function(){
+  const A={pore:["pore",3],nid:["nid",0],laitier:["lait",2],tungstene:["tung",2.6],mp:["mp",24],mf:["mf",18],fissure:["fis",24],caniveau:["can",30]};
+  $$("svg[data-atlas]").forEach((svg,i)=>{const q=A[svg.dataset.atlas];if(!q)return;const K=4;
+    filmBase(svg,2,2,156,80,26,32,20+i,{cell:3,amp:0.08});
+    const y=q[0]==="mf"?27.5:q[0]==="can"?26:q[0]==="lait"?37:42;
+    indication(svg,q[0],80,y,K,q[1],31+i);});
+})();
+
+/* =========================================================
+   M5 : le verdict (ISO 10675-1:2021, extrait ; s = 12 mm)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sX=$("#m5x"),ro=$("#m5r"),msg=$("#m5msg"),S=12;let t="pore",nv=2;
+  const RANGE={pore:[0.5,8,0.5],lait:[0.5,6,0.5],mf:[1,40,1],mp:[1,40,1],fis:[1,40,1]},SYM={pore:"d",lait:"h",mf:"l",mp:"Σl",fis:"l"};
+  function setRange(){const r=RANGE[t];sX.min=r[0];sX.max=r[1];sX.step=r[2];sX.value=clamp(+sX.value,r[0],r[1]);$("#m5xl").textContent=SYM[t];}
+  function draw(){
+    const W=svgW(svg),n=W<560,x=+sX.value,v=verdict(t,nv,S,x),L=v.L,D=DEF[t];clear(svg);
+    $("#m5xo").textContent=nf(x,1)+NB+"mm";
+    const x0=10,x1=W-10,K=(x1-x0)/100,y0=20,h=Math.max(70,26*K),wt=y0+h*0.3,wh=h*0.42,cy=t==="mf"?wt+1.2:t==="lait"?wt+wh*0.35:wt+wh/2;
+    lbl(svg,x0,y0-6,"radiogramme : 100 mm de soudure, s = 12 mm",{fs:11});
+    filmBase(svg,x0,y0,x1-x0,h,wt,wh,5,{cell:3,amp:0.07});
+    indication(svg,t,(x0+x1)/2,cy,K,x,17);
+    /* règle de longueur */
+    const ry=y0+h+16;el("line",{x1:x0,y1:ry,x2:x1,y2:ry,class:"axis"},svg);
+    for(let m=0;m<=100;m+=10){el("line",{x1:x0+m*K,y1:ry,x2:x0+m*K,y2:ry+(m%50?4:7),class:"tick"},svg);
+      if(m%50===0)tx(svg,x0+m*K,ry+18,m+" mm",{class:"lbl","text-anchor":m===0?"start":m===100?"end":"middle"}).style.fontSize="10.5px";}
+    /* la limite, dessinée à la même échelle */
+    if(L.max!==null){const lw=L.max*K,cx=(x0+x1)/2;
+      if(t==="pore")el("circle",{cx:cx,cy:cy,r:lw/2,fill:"none",stroke:"var(--mat)","stroke-width":1.8,"stroke-dasharray":"4 3"},svg);
+      else if(t==="lait"){el("line",{x1:cx+5*K,y1:cy-lw/2,x2:cx+5*K,y2:cy+lw/2,stroke:"var(--mat)","stroke-width":2.2},svg);}
+      else el("rect",{x:cx-lw/2,y:cy-6,width:lw,height:12,fill:"none",stroke:"var(--mat)","stroke-width":1.8,"stroke-dasharray":"4 3"},svg);}
+    const stamp=tx(svg,x1-10,y0+20,v.ok?"ACCEPTÉE":"REFUSÉE",{"text-anchor":"end"});
+    stamp.style.fontSize="15px";stamp.style.fontWeight="700";stamp.style.fill=v.ok?"var(--mat)":"var(--sig)";halo(stamp,svg);
+    setVB(svg,W,ry+26);
+    ro.innerHTML=nbsp("<span>"+D.n+" ("+D.num+")</span><span>"+SYM[t]+" = "+nf(x,1)+" mm</span><span>limite : "+(L.max===null?"non admis":nf(L.max,1)+" mm")+"</span><span>"+(v.ok?"acceptée":"refusée")+"</span>");
+    let st="Niveau "+nv+" (qualité "+NIV5817[nv]+" de l'ISO 5817), "+D.n+" ("+D.num+") : "+L.regle+". ";
+    st+=L.max===null?"Indication refusée quelle que soit sa taille.":v.ok?"Avec "+SYM[t]+" = "+nf(x,1)+" mm, l'indication est acceptée.":"Avec "+SYM[t]+" = "+nf(x,1)+" mm, le critère indiqué n’est pas respecté.";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> fissure jamais admise ; manques de fusion et de pénétration, au niveau 3 seulement.";
+  }
+  $$("#m5t .btn").forEach(b=>b.addEventListener("click",()=>{t=b.dataset.t;setOn("#m5t",b);setRange();draw();}));
+  $$("#m5n .btn").forEach(b=>b.addEventListener("click",()=>{nv=+b.dataset.n;setOn("#m5n",b);draw();}));
+  sX.addEventListener("input",draw);
+  setRange();redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Pour une source donnée, la couche de demi-atténuation de l'acier vaut 9 mm. Quelle fraction du rayonnement direct traverse 27 mm ?",o:["1/3","1/8","1/9","1/27"],c:1,e:"27 mm = <b>3 CDA</b> : l'intensité est divisée par 2 × 2 × 2 = <b>8</b>."},
+    {q:"Pourquoi une énergie plus basse donne-t-elle un meilleur contraste ?",o:["Parce que le film est plus sensible aux basses énergies","Parce que la source est plus petite","Parce que le temps de pose est plus court","Parce que μ est plus grand : un manque d'épaisseur change davantage l'intensité transmise"],c:3,e:"Le contraste vaut ≈ <b>μ·h/B</b> ; μ croît quand l'énergie baisse. La limite : l'énergie doit encore traverser l'épaisseur."},
+    {q:"Sur le radiogramme d'une soudure TIG, une petite tache plus claire que le métal, aux contours nets, révèle :",o:["une inclusion de tungstène","une soufflure","un caniveau","une fissure"],c:0,e:"Le tungstène, plus dense que l'acier, arrête plus de rayonnement : l'image est <b>plus claire</b>. Cavités et manques de matière sont, eux, plus sombres."},
+    {q:"Une source d'Ir 192 de 2 TBq a été livrée il y a 148 jours. Son activité est d'environ :",o:["2 TBq","1 TBq","0,5 TBq","0,25 TBq"],c:2,e:"148 jours = <b>2 périodes</b> de 74 jours : A = 2 × 2<sup>−2</sup> = <b>0,5 TBq</b>, et le temps de pose a quadruplé."},
+    {q:"À 10 m d'une source gamma, le débit de dose vaut 0,4 mSv/h. À 40 m, il vaut :",o:["0,1 mSv/h","0,05 mSv/h","0,025 mSv/h","0,012 5 mSv/h"],c:2,e:"Le débit varie en <b>1/d²</b> : 4 fois plus loin, 16 fois moins, soit <b>0,025 mSv/h</b>."},
+    {q:"Selon le Code du travail, la dose efficace d'un travailleur ne doit pas dépasser, sur 12 mois consécutifs :",o:["1 mSv","6 mSv","10 mSv","20 mSv"],c:3,e:"<b>20 mSv</b> de dose efficace (article R. 4451-6). 1 mSv est la limite du public ; 6 mSv, le seuil de classement en catégorie A."},
+    {q:"Source de 2 mm, distance objet-film b = 27 mm (b<sup>2/3</sup> = 9). Distance source-objet minimale en classe B ?",o:["135 mm","270 mm","540 mm","810 mm"],c:1,e:"Classe B : f ≥ 15·d·b<sup>2/3</sup> = 15 × 2 × 9 = <b>270 mm</b>. En classe A (7,5), 135 mm suffiraient."},
+    {q:"La technique de l'ellipse (double paroi, double image) s'emploie pour les tubes :",o:["de plus de 100 mm de diamètre","de diamètre extérieur au plus 100 mm et d'épaisseur au plus 8 mm","de toute dimension, si la source est à l'intérieur","d'épaisseur supérieure à 8 mm seulement"],c:1,e:"ISO 17636-1 : <b>D<sub>e</sub> ≤ 100 mm, t ≤ 8 mm</b>, largeur de soudure ≤ D<sub>e</sub>/4 ; deux vues à 90°, trois si t/D<sub>e</sub> ≥ 0,12."},
+    {q:"Densité optique minimale d'un film interprété en classe B :",o:["1,3","2,0","2,3","3,0"],c:2,e:"ISO 17636-1 : <b>D ≥ 2,3</b> en classe B et ≥ 2,0 en classe A ; voile ≤ 0,3."},
+    {q:"En simple paroi, l'IQI à fils se place :",o:["côté source, fils perpendiculaires à la soudure","côté film, au centre du cordon","côté film, fils parallèles à la soudure","n'importe où, tant qu'il est visible"],c:0,e:"<b>Côté source</b>, là où l'image est la moins nette, fils <b>perpendiculaires</b> à la soudure, au moins 10 mm de fil visibles. Côté film, il porte la lettre F."},
+    {q:"Un manque de fusion est relevé sur une soudure exigée au niveau d'acceptation 2 de l'ISO 10675-1 :",o:["il est refusé, quelle que soit sa longueur","il est accepté s'il est non débouchant","il est accepté s'il mesure moins de 0,3·s","il est accepté s'il cumule moins de 25 mm sur 100 mm"],c:0,e:"Au niveau 2 (qualité C), le manque de fusion est <b>non admis</b>. Seul le niveau 3 le tolère, court, intermittent et non débouchant."},
+    {q:"Le niveau de qualité C de l'ISO 5817 est exigé. L'ISO 17635 conduit à :",o:["classe A et niveau d'acceptation 3","classe B et niveau d'acceptation 1","classe A et niveau d'acceptation 2","classe B et niveau d'acceptation 2"],c:3,e:"B → classe B, niveau 1 ; <b>C → classe B, niveau 2</b> ; D → classe A, niveau 3."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour la suite":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="cnd-cours1-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour la suite !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="cnd-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

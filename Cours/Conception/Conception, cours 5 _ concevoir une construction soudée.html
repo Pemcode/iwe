@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conception, cours 5 : concevoir une construction soudée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+
+/* propre au cours */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:1rem 0}
+.atlas figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:6px 8px 8px}
+.atlas svg{display:block;width:100%;height:auto;color:var(--ink)}
+.atlas figcaption{font-size:.86rem;line-height:1.3;color:var(--muted)}
+.atlas figcaption b{display:block;font-family:var(--font-head);font-size:1.02rem;font-weight:600;color:var(--ink)}
+details.lis{margin:1rem 0;padding:0 16px;border:1.5px solid var(--mat);border-left-width:6px;border-radius:4px;background:color-mix(in srgb,var(--mat) 6%,var(--card))}
+details.lis>summary{font-weight:700;padding:8px 0;cursor:pointer}
+details.lis[open]{padding-bottom:8px}
+.lab-figs{display:flex;flex-wrap:wrap;gap:12px;margin:.6rem 0;align-items:flex-start}
+.lab-figs>svg{width:auto;flex:3 1 330px;min-width:0}
+.lab-figs>svg.fig-micro{flex:2 1 240px}
+@media print{.atlas{grid-template-columns:repeat(4,1fr)}}
+svg[data-sym],svg[data-sym2]{display:block;width:100%;height:auto;color:var(--ink)}
+details.lis>summary svg{max-width:280px;margin:.45rem 0 .2rem}
+figure.anat{margin:1rem 0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 10px}
+figure.anat svg{display:block;width:100%;max-width:620px;height:auto;margin:auto}
+figure.anat figcaption{font-size:.88rem;color:var(--muted);margin-top:.3rem}
+.symrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:.6rem 0}
+.symrow figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.symrow figcaption{text-align:center;font-weight:700}
+figure.symsol{margin:.4rem 0;max-width:360px}
+.fiche .f svg{display:block;width:100%;max-width:210px;height:auto;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Conception des assemblages soudés, sujet 3.6 : du détail à l'ouvrage</p>
+        <h1>Concevoir une construction soudée : à préférer, à éviter</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>5 sur 5, le dernier de la série : du détail à la classe d'exécution</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 20 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>types de joints, préparations et arrachement lamellaire (cours 1 de la série) ; symboles de soudage (cours 2) ; calcul des cordons et ductilité (cours 3) ; positions de soudage de l'ISO 6947 et niveaux de qualité de l'ISO 5817 (Électrode enrobée, cours 5)</b></div>
+      <div><small>À la fin tu sais</small><b>reconnaître un détail qui concentre les contraintes et le réparer ; concevoir un raboutage de poutre et un nœud poteau-poutre ; disposer les raidisseurs d'une poutre reconstituée soudée ; dessiner un nœud de treillis sans excentricité ; rendre chaque soudure accessible et la placer dans une bonne position ; choisir la classe d'exécution de l'EN 1090-2 et en déduire les exigences de qualité, de contrôle et de coordination</b></div>
+    </div>
+  </div>
+  <p class="lede">Une construction soudée se joue souvent avant le premier coup d'arc : sur le plan, un angle vif, un raidisseur mal arrêté ou une soudure inaccessible fixent déjà sa durée de vie et son coût. Ce cours rassemble les règles de bonne conception sous forme d'atlas « à préférer, à éviter » : détails courants, raboutages et nœuds de profilés, poutres reconstituées et treillis, fabrication. Il se termine par les classes d'exécution de l'EN 1090-2, qui traduisent l'importance de l'ouvrage en exigences de soudage. Les manipulations réparent des détails, jugent un nœud en statique et en fatigue, chiffrent une excentricité, testent l'accès de la torche et choisissent la classe d'exécution.</p>
+
+  <h4>Le code couleur de la série</h4>
+
+  <div class="cc" role="img" aria-label="Code couleur : les risques en rouge et violet, les choix du concepteur en vert, les exigences en bleu, les excentricités en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les risques</small><div class="cc-syms"><span class="sig">◯ point chaud</span><span class="tau">fissure</span></div><p><span class="sig">rouge</span> : les concentrations de contraintes, entourées d'un cercle sur les détails ; <span class="tau">violet</span> : ce qui en sort (fissure de fatigue, arrachement, défaut inaccessible)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les choix</small><div class="cc-syms"><span class="mat">rayon</span><span class="mat">raidisseur</span><span class="mat">EXC2</span></div><p>en <span class="mat">vert</span> : ce que décide le concepteur (forme, raidisseurs, préparation, position, classe d'exécution)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les conséquences</small><div class="cc-syms"><span class="eps">niveau C</span><span class="eps">10 %</span><span class="gam">e</span></div><p><span class="eps">bleu</span> : ce qu'on exige ou calcule (niveau de qualité, étendue des contrôles, moment) ; <span class="gam">bleu-vert</span> : les axes, les excentricités et les déformations</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : les efforts qui traversent la construction.</div>
+    <div><b>Noir</b> : les pièces dessinées (tôles, profilés, goussets).</div>
+    <div><b class="wcol">Bronze</b> : le métal fondu, et les encadrés « métier » 🔥 tournés vers le bureau d'études et l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Règles de bonne conception</a>
+    <a href="#c2">2 Raboutages et nœuds</a>
+    <a href="#c3">3 Poutres et treillis</a>
+    <a href="#c4">4 Concevoir pour fabriquer</a>
+    <a href="#c5">5 Classes d'exécution</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">pente ≤ 1/4</div>Entre deux épaisseurs, on délarde la plus épaisse en pente douce ; une tôle tirée dans son épaisseur risque l'arrachement lamellaire (cours 1 de la série).</div>
+    <div><div class="f">pointe → ductilité</div>Les pointes de contrainte aux extrémités des cordons ne sont supportables que si le métal est ductile (cours 3 de la série).</div>
+    <div><div class="f">ISO 5817 : B · C · D</div>Trois niveaux de qualité des soudures, B le plus exigeant ; positions de soudage PA à PG de l'ISO 6947 (Électrode enrobée, cours 5).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>3.6 « Conception »</b> et <b>« Conception des structures »</b>, dans le domaine « Conception des structures soudées sous charge principalement statique » du référentiel de l'IIW. Attendus de l'IWE : définir les types et les positions des joints d'une structure métallique ; choisir les détails favorables à la résistance, à la fatigue et à la fabrication ; vérifier qu'une conception de soudure convient à la construction.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1090-2</b> : exécution des structures en acier, dont le soudage (édition +A1:2024) ; <b>EN 1993-1-1</b>, annexe C : choix de la classe d'exécution ; <b>ISO 3834</b> : exigences de qualité en soudage (parties 2, 3 et 4) ; <b>ISO 5817</b> : niveaux de qualité des soudures ; <b>ISO 6947</b> : positions de soudage ; <b>ISO 14731</b> : coordination en soudage. <b>EXC1</b> à <b>EXC4</b> : classes d'exécution ; <b>CC1</b> à <b>CC3</b> : classes de conséquences ; <b>CND</b> : contrôle non destructif ; <b>PRS</b> : poutre reconstituée soudée. Les manipulations sont des outils pédagogiques ; le cahier des charges de l'ouvrage fait foi.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le coordinateur en soudage relit les plans avant la fabrication : c'est là qu'il peut encore supprimer un détail qui fissurera, rendre une soudure accessible ou rappeler la classe d'exécution qui fixe ses contrôles. Une modification sur le plan coûte un trait de crayon ; en atelier, une reprise ; en service, une réparation.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div><b>1 Types de joints et préparations</b>Assemblages, pleine pénétration, gorge, chanfreins, métal à déposer.</div>
+    <div><b>2 Symboles et tolérances</b>Écrire un joint sur un plan (ISO 2553), tolérances générales (ISO 13920).</div>
+    <div><b>3 Calculer les soudures</b>Section de gorge, critère de l'EN 1993-1-8, bout à bout, groupes de cordons, ductilité.</div>
+    <div><b>4 Le comportement des structures soudées</b>Ductilité, concentrations et contraintes résiduelles, instabilités, froid et feu.</div>
+    <div class="here"><b>5 Concevoir une construction soudée</b>Règles de bonne conception, profilés, poutres, treillis, fabrication, classes d'exécution.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Règles de bonne conception</b><p>Un chemin d'effort sans à-coups.</p></li>
+    <li><span class="dot">2</span><b>Raboutages et nœuds de profilés</b><p>Une semelle face à une semelle ou à un raidisseur.</p></li>
+    <li><span class="dot">3</span><b>Poutres reconstituées et treillis</b><p>Raidisseurs bien arrêtés, axes concourants.</p></li>
+    <li><span class="dot">4</span><b>Concevoir pour fabriquer</b><p>Accès de la torche, positions, préfabrication.</p></li>
+    <li><span class="dot">5</span><b>Classes d'exécution</b><p>De la conséquence d'une ruine aux exigences de soudage.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Les règles de bonne conception</h2><p>Un chemin d'effort sans à-coups, des cordons libres et bien placés</p></div>
+    <div class="c-img"><span class="ico">🌊</span><span><small>Image à retenir</small>Le courant de la rivière : il contourne en douceur ce qui est arrondi ; chaque angle vif crée un tourbillon, là où naîtra la fissure</span></div>
+  </div>
+
+  <p>L'effort traverse une construction comme l'eau une rivière. Là où la section change doucement, il suit ; là où elle change d'un coup, il se resserre, et la contrainte locale peut doubler ou tripler : c'est un <span class="sig">point chaud</span>. En fatigue, la fissure y naît. Bien concevoir, c'est dessiner un <span class="frc">chemin d'effort</span> sans à-coups, avec des cordons placés là où ils travaillent peu et peuvent se déformer librement.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> <b>Point chaud</b> : zone où la géométrie concentre la contrainte (coin, bout de cordon, racine ouverte). <b>Délardage</b> : amincissement en pente d'une tôle épaisse vers une tôle mince. <b>Rayon de raccordement</b> : arrondi qui termine un gousset en douceur. <b>Dégagement</b> (trou de souris, anguillé) : découpe qui laisse passer une soudure ou un fluide. <b>Bridage</b> : empêchement des déformations du soudage par des pièces raides. <b>Assemblage mixte</b> : boulons et soudure sur le même effort.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="epaisseur_brusque" viewBox="0 0 160 84" role="img" aria-label="Raboutage avec marche d'épaisseur, à éviter"></svg><figcaption><b>À éviter · marche d'épaisseur</b>La section saute : l'effort se resserre aux deux coins.</figcaption></figure>
+    <figure><svg data-atlas="epaisseur_delarde" viewBox="0 0 160 84" role="img" aria-label="Raboutage avec délardage, à préférer"></svg><figcaption><b>À préférer · délardage</b>Pente de 1/4 au plus : l'effort glisse d'une épaisseur à l'autre.</figcaption></figure>
+    <figure><svg data-atlas="raid_anguille" viewBox="0 0 160 84" role="img" aria-label="Raidisseur avec dégagement au-dessus d'une soudure, à éviter en fatigue"></svg><figcaption><b>À éviter en fatigue · dégagement</b>Deux bouts de cordon de plus, deux points chauds au pied.</figcaption></figure>
+    <figure><svg data-atlas="raid_continu" viewBox="0 0 160 84" role="img" aria-label="Raidisseur soudé en continu sur une soudure meulée, à préférer"></svg><figcaption><b>À préférer · cordon continu</b>Surépaisseur meulée, raidisseur soudé sans interruption.</figcaption></figure>
+    <figure><svg data-atlas="gousset_vif" viewBox="0 0 160 84" role="img" aria-label="Gousset terminé à angle vif, à éviter"></svg><figcaption><b>À éviter · gousset à angle vif</b>L'attache s'arrête net : point chaud en bout de cordon.</figcaption></figure>
+    <figure><svg data-atlas="gousset_rayon" viewBox="0 0 160 84" role="img" aria-label="Gousset terminé par un rayon, à préférer"></svg><figcaption><b>À préférer · gousset à rayon</b>La raideur décroît doucement jusqu'à la tôle.</figcaption></figure>
+    <figure><svg data-atlas="cordon_unique" viewBox="0 0 160 84" role="img" aria-label="Assemblage en T à cordon unique dont la racine s'ouvre, à éviter"></svg><figcaption><b>À éviter · racine qui s'ouvre</b>Un seul cordon, fléchi du mauvais côté : entaille à la racine.</figcaption></figure>
+    <figure><svg data-atlas="deux_cordons" viewBox="0 0 160 84" role="img" aria-label="Assemblage en T à deux cordons, à préférer"></svg><figcaption><b>À préférer · deux cordons</b>La racine reste fermée, l'effort passe des deux côtés.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : répare le détail</p>
+    <p class="lab-sub">Choisis un détail à éviter, puis la réparation qui supprime son point chaud.<span class="predict">🔮 Prédis d'abord : agrandir un dégagement améliore-t-il la tenue en fatigue ?</span></p>
+    <div class="btns" id="m1d">
+      <button class="btn on" data-d="0" type="button">Épaisseurs</button>
+      <button class="btn" data-d="1" type="button">Raidisseur sur joint</button>
+      <button class="btn" data-d="2" type="button">Gousset</button>
+      <button class="btn" data-d="3" type="button">Racine</button>
+    </div>
+    <div class="btns" id="m1f">
+      <button class="btn" data-f="0" type="button">réparation 1</button>
+      <button class="btn" data-f="1" type="button">réparation 2</button>
+      <button class="btn" data-f="2" type="button">réparation 3</button>
+    </div>
+    <svg id="m1svg" role="img" aria-label="Le détail choisi, avant ou après réparation, avec ses points chauds"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 Un raidisseur doit croiser la soudure bout à bout d'une semelle de poutre de roulement, sollicitée en fatigue : dégagement ou cordon continu ?</summary><p><b>Cordon continu</b>, après meulage de la surépaisseur de la soudure bout à bout. Le dégagement ajoute deux bouts de cordon, deux points chauds. On ne le garde que pour laisser passer un fluide (vidange d'un caisson) ou quand l'accès l'impose, et on soude alors le tour de la découpe.</p></details>
+  <details class="lis"><summary>🔎 Un plan prévoit des boulons et des cordons pour transmettre le même effort : est-ce plus sûr ?</summary><p>Non : c'est un <b>assemblage mixte</b>, à éviter. Le moyen le plus raide, la soudure, prend presque tout l'effort avant que les boulons ne travaillent. On dimensionne donc chacun comme s'il était seul, et l'autre ne sert à rien.</p></details>
+
+  <p><b>Cinq règles.</b> ① Des formes continues : délardages, rayons, pas de marche ni d'angle vif sur le chemin de l'effort. ② Les cordons hors des zones les plus sollicitées, et pas tous au même endroit : deux joints trop proches cumulent retraits et déformations. ③ Des cordons continus de préférence ; les cordons discontinus restent réservés aux charges statiques, hors corrosion et sans exigence d'étanchéité. ④ Des pièces libres de se déformer : souder une petite pièce épaisse entre deux ensembles raides, c'est préparer une fissure. ⑤ Pas de tôle tirée dans son épaisseur sans précaution contre l'arrachement lamellaire (cours 1 de la série).</p>
+
+  <div class="warn"><b>⚠️ Piège : « plus de métal, plus solide ».</b> Un gousset plus épais ou un cordon de plus sur un point chaud raidit davantage le détail et concentre encore l'effort. La réparation passe par la forme, pas par l'épaisseur.</div>
+  <div class="mnemo"><b>🧠 Arrondir, écarter, continuer, libérer.</b> Arrondir les formes, écarter les cordons, les souder en continu, laisser les pièces se déformer.</div>
+  <div class="weld"><b>🔥 Relire un plan :</b> suis l'effort au crayon d'une extrémité à l'autre de la pièce. Partout où le trait doit tourner brusquement, il y a un point chaud à supprimer ou à éloigner des soudures.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : statique ou fatigue</summary>
+    <p>Sous charge statique, un métal ductile efface les points chauds par adaptation plastique (cours 3 de la série) : beaucoup de détails « à éviter » restent alors acceptables. Sous charge répétée, la plasticité ne sauve plus rien : la fissure s'amorce au pied du cordon le plus sollicité et la durée de vie dépend de la classe du détail (fatigue, EN 1993-1-9). D'où une règle de conduite : plus l'ouvrage est sollicité en fatigue, plus les règles de cet atlas deviennent des obligations.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Délarder, arrondir : pas de marche ni d'angle vif sur l'effort.</li>
+      <li>En fatigue, cordon continu plutôt que dégagement.</li>
+      <li>Deux cordons plutôt qu'une racine qui s'ouvre ; pas d'assemblage mixte.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Raboutages et nœuds de profilés</h2><p>Rabouter une poutre en I, raidir un nœud poteau-poutre</p></div>
+    <div class="c-img"><span class="ico">🧩</span><span><small>Image à retenir</small>Le puzzle : chaque semelle doit trouver en face une semelle ou un raidisseur pour passer son effort</span></div>
+  </div>
+
+  <p>Dans une poutre en I, les <b>semelles</b> portent l'essentiel du moment de flexion, l'<b>âme</b> l'effort tranchant. Pour rabouter la poutre ou l'attacher à un poteau, chaque effort doit retrouver en face une pièce capable de le reprendre : une semelle face à une semelle, ou à un <span class="mat">raidisseur</span>. Sinon, l'effort passe par une âme ou une semelle fléchie, souple et très sollicitée.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> <b>Raboutage</b> : assemblage bout à bout de deux tronçons d'un profilé. <b>Couvre-joint</b> : plat rapporté qui recouvre le joint. <b>Trou de souris</b> : dégagement en demi-lune dans l'âme, à la jonction avec la semelle. <b>Raidisseur de continuité</b> : plat soudé dans le poteau, dans le prolongement d'une semelle de la poutre. <b>Panneau d'âme</b> : partie de l'âme du poteau comprise dans le nœud, cisaillée par le moment de la poutre. <b>Jarret</b> : renfort en biseau sous la poutre, qui allonge son bras de levier près du poteau.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="raboutage_I" viewBox="0 0 160 84" role="img" aria-label="Raboutage de poutre en I à pleine pénétration avec trous de souris"></svg><figcaption><b>À préférer · pleine pénétration</b>Semelles et âme soudées bout à bout, trous de souris.</figcaption></figure>
+    <figure><svg data-atlas="couvre_joint" viewBox="0 0 160 84" role="img" aria-label="Raboutage par couvre-joints soudés"></svg><figcaption><b>À éviter en fatigue · couvre-joints</b>Quatre bouts de cordon transversaux sur les semelles.</figcaption></figure>
+    <figure><svg data-atlas="noeud_nu" viewBox="0 0 160 84" role="img" aria-label="Nœud poteau-poutre sans raidisseur"></svg><figcaption><b>À éviter · nœud nu</b>Les semelles de la poutre tirent sur une semelle de poteau souple.</figcaption></figure>
+    <figure><svg data-atlas="noeud_raidi" viewBox="0 0 160 84" role="img" aria-label="Nœud poteau-poutre avec raidisseurs de continuité"></svg><figcaption><b>À préférer · raidisseurs</b>Les efforts des semelles traversent le poteau.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : statique ou fatigue ?</p>
+    <p class="lab-sub">Choisis un détail et le type de chargement : le verdict change-t-il quand la charge se répète ?<span class="predict">🔮 Prédis d'abord : des couvre-joints soudés conviennent-ils à une poutre de pont roulant ?</span></p>
+    <div class="btns" id="m2d">
+      <button class="btn on" data-d="raboutage_I" type="button">Raboutage bout à bout</button>
+      <button class="btn" data-d="couvre_joint" type="button">Couvre-joints soudés</button>
+      <button class="btn" data-d="noeud_nu" type="button">Nœud nu</button>
+      <button class="btn" data-d="noeud_raidi" type="button">Nœud raidi</button>
+    </div>
+    <div class="btns" id="m2c">
+      <button class="btn on" data-c="s" type="button">Charge statique</button>
+      <button class="btn" data-c="f" type="button">Fatigue</button>
+    </div>
+    <svg id="m2svg" role="img" aria-label="Le détail choisi avec ses points chauds et le verdict"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 À quoi servent les trous de souris d'un raboutage, et qu'en faire en fatigue ?</summary><p>Ils laissent passer la soudure de chaque semelle sur toute sa largeur, sans croiser celle de l'âme, et permettent de gouger et de reprendre l'envers. En fatigue, ce sont des entailles : découpe propre et meulée, rayon suffisant, tour de la découpe soudé ou laissé libre selon la spécification.</p></details>
+
+  <p><b>Rabouter une poutre en I.</b> On soude semelles et âme à pleine pénétration, chanfreins en X ou en V selon l'accès, et l'on réserve des trous de souris dans l'âme. Les semelles se soudent d'abord, l'âme ensuite (cours 1 de la série). On place le raboutage là où le moment est faible, jamais sous une charge concentrée ; en fatigue, on meule les surépaisseurs dans le sens de l'effort et l'on contrôle les semelles tendues. <b>Attacher une poutre à un poteau.</b> La semelle tendue de la poutre tire sur la semelle du poteau, qui fléchit ; la semelle comprimée écrase l'âme du poteau. Les raidisseurs de continuité, soudés dans le poteau en face des semelles de la poutre, ramènent ces efforts dans tout le profilé ; si le panneau d'âme est trop cisaillé, on ajoute une tôle de doublage ou un raidisseur diagonal.</p>
+
+  <div class="warn"><b>⚠️ Piège : le couvre-joint « de renfort ».</b> En fatigue, chaque bout de couvre-joint soudé crée un cordon transversal sur une semelle tendue, l'un des détails les plus défavorables. Il n'est acceptable qu'en statique.</div>
+  <div class="mnemo"><b>🧠 Semelle face à semelle.</b> Toute semelle qui arrive sur un profilé doit trouver en face une semelle ou un raidisseur.</div>
+  <div class="weld"><b>🔥 À l'atelier :</b> un nœud raidi demande des soudures dans le poteau, parfois dans un espace étroit. Vérifie sur le plan que la torche passe entre les raidisseurs et la semelle (chapitre 4).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : cornières et profils creux</summary>
+    <p>Une cornière attachée par une seule aile est excentrée : l'effort passe à côté de son centre de gravité et la fait fléchir. On l'accepte en calculant ce moment, ou l'on répartit les cordons pour que leur centre coïncide avec l'axe de la barre. Les profils creux se soudent directement les uns sur les autres ; ils résistent bien à la torsion et au flambement, mais leurs parois minces fléchissent sous un effort local : pour un gros effort, un gousset traversant ou une platine répartit la charge.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Raboutage : pleine pénétration, trous de souris, semelles d'abord.</li>
+      <li>Couvre-joints soudés : acceptables en statique, à éviter en fatigue.</li>
+      <li>Nœud poteau-poutre : raidisseurs face aux semelles de la poutre.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Poutres reconstituées et treillis</h2><p>Raidisseurs bien arrêtés, axes concourants</p></div>
+    <div class="c-img"><span class="ico">🌉</span><span><small>Image à retenir</small>Le pont en treillis : des barres qui ne tirent ou ne poussent que si leurs axes se croisent en un même point</span></div>
+  </div>
+
+  <p>Une <b>poutre reconstituée soudée</b> est un I fait de trois tôles : on choisit librement hauteur et épaisseurs, mais chaque cordon et chaque raidisseur devient un détail à soigner. Un <b>treillis</b> remplace l'âme par des barres qui ne travaillent qu'en traction ou en compression, à condition que leurs <span class="gam">axes</span> se croisent en un même point ; sinon, le nœud fléchit.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> <b>PRS</b> : poutre en I faite d'une âme et de deux semelles soudées. <b>Cordons âme-semelles</b> : cordons longitudinaux qui assemblent la PRS. <b>Raidisseur transversal</b> : plat soudé en travers de l'âme, contre son voilement et sous les charges concentrées ; <b>longitudinal</b> : plat soudé le long de l'âme ou d'une semelle. <b>Poutre alvéolaire</b> : âme d'un laminé découpée en zigzag puis ressoudée décalée, plus haute et percée d'alvéoles. <b>Membrure, diagonale, montant</b> : barres d'un treillis. <b>Excentricité <span class="gam">e</span></b> : distance entre le point où se croisent les axes des diagonales et l'axe de la membrure.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="raid_tendue" viewBox="0 0 160 84" role="img" aria-label="Raidisseur soudé sur la semelle tendue d'une PRS"></svg><figcaption><b>À éviter en fatigue · sur la semelle tendue</b>Cordon transversal sur la semelle tendue : point chaud.</figcaption></figure>
+    <figure><svg data-atlas="raid_jeu" viewBox="0 0 160 84" role="img" aria-label="Raidisseur arrêté avant la semelle tendue"></svg><figcaption><b>À préférer en fatigue · raidisseur arrêté</b>Soudé à l'âme et à la semelle comprimée, libre en bas.</figcaption></figure>
+    <figure><svg data-atlas="treillis_excentre" viewBox="0 0 160 84" role="img" aria-label="Nœud de treillis à axes non concourants"></svg><figcaption><b>À éviter · axes décalés</b>Le point de concours est à e de l'axe : moment secondaire.</figcaption></figure>
+    <figure><svg data-atlas="treillis_concourant" viewBox="0 0 160 84" role="img" aria-label="Nœud de treillis à axes concourants"></svg><figcaption><b>À préférer · axes concourants</b>Diagonales et membrure se croisent en un point.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : le nœud excentré</p>
+    <p class="lab-sub">Nœud en K, diagonales à 45° tirée et comprimée de N : règle l'effort et l'excentricité, et lis le moment que la membrure doit encaisser.<span class="predict">🔮 Prédis d'abord : à e = 0, la membrure reçoit-elle un moment ?</span></p>
+    <div class="ctrl"><label for="m3n">Effort dans chaque diagonale <b>N</b></label><input type="range" id="m3n" min="50" max="400" step="10" value="250"><output id="m3no"></output></div>
+    <div class="ctrl"><label for="m3e">Excentricité <b>e</b></label><input type="range" id="m3e" min="-40" max="60" step="5" value="40"><output id="m3eo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Nœud de treillis : membrure, deux diagonales, axes et excentricité"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 Sur la PRS d'un chemin de roulement, le plan montre des raidisseurs transversaux soudés aux deux semelles : que vérifier ?</summary><p>La semelle supérieure porte le rail : on y soude le raidisseur, avec soin, car il reprend les charges de roue. La semelle inférieure est tendue et la poutre travaille en fatigue : le raidisseur s'arrête avant elle, sauf exigence de calcul, pour ne pas y poser un cordon transversal.</p></details>
+
+  <p><b>PRS.</b> Les cordons âme-semelles sont continus, des deux côtés ; sous un rail de pont roulant, la liaison âme-semelle supérieure se fait souvent à pleine pénétration. Les raidisseurs transversaux sont soudés à l'âme et à la semelle comprimée, avec un coin coupé en biais pour ne pas croiser les cordons âme-semelles. À un croisement de raidisseurs d'âme, on interrompt le moins sollicité, en général le longitudinal, en soignant ses extrémités ; les raidisseurs longitudinaux de semelles restent continus. <b>Treillis.</b> On fait concourir les axes des barres en un point de l'axe de la membrure. Sinon, la membrure reçoit un moment <span class="m">M = ΔN·e</span>, ΔN étant la somme des composantes des efforts des diagonales le long de la membrure : pour deux diagonales à 45° de 250 kN et e = 40 mm, <span class="m">ΔN = 2 × 250 × cos 45° = 354 kN</span> et <span class="m">M = 354 × 0,040 = 14,1 kN·m</span>.</p>
+
+  <div class="warn"><b>⚠️ Piège : « un treillis soudé n'a que des efforts normaux ».</b> Un nœud excentré, ou des barres soudées raides, ajoutent des moments secondaires : à calculer, ou à supprimer en faisant concourir les axes.</div>
+  <div class="mnemo"><b>🧠 Un nœud, un point.</b> Les axes de toutes les barres d'un nœud passent par un même point.</div>
+  <div class="weld"><b>🔥 PRS à l'atelier :</b> les cordons âme-semelles se font souvent à l'arc submergé, en continu, des deux côtés quand c'est possible, pour limiter la déformation angulaire des semelles.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : poutres alvéolaires et caissons</summary>
+    <p>Une poutre alvéolaire gagne environ la moitié de sa hauteur sans ajouter de métal : on découpe l'âme d'un laminé en zigzag, on décale les deux moitiés et on ressoude les dents bout à bout. Ces soudures et les angles des alvéoles concentrent les contraintes : on les réserve aux charges principalement statiques. Les poutres caissons, fermées, résistent mieux à la torsion ; leurs soudures intérieures exigent des ouvertures pour le soudeur et l'aspiration des fumées, et des diaphragmes internes posés avant la fermeture.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>PRS : cordons âme-semelles continus ; raidisseur arrêté avant la semelle tendue en fatigue.</li>
+      <li>Croisement : interrompre le raidisseur le moins sollicité.</li>
+      <li>Treillis : axes concourants, sinon M = ΔN·e.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Concevoir pour fabriquer</h2><p>Accès de la torche, positions de soudage, préfabrication, formage</p></div>
+    <div class="c-img"><span class="ico">🤲</span><span><small>Image à retenir</small>La main du soudeur : là où elle ne passe pas, ou passe mal, la soudure sera mauvaise</span></div>
+  </div>
+
+  <p>Une soudure que le soudeur ne voit pas, ou qu'il atteint à bout de bras au plafond, sera mauvaise, quelle que soit sa qualification. Le concepteur qui pense à la <span class="frc">torche</span>, à la <span class="mat">position</span> et à l'ordre de montage économise des heures, des réparations et des contrôles refaits.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> <b>Accessibilité</b> : pouvoir voir l'arc et atteindre le fond du chanfrein avec l'électrode ou la torche. <b>Positions de l'ISO 6947</b> : <b>PA</b> à plat, <b>PB</b> en angle à plat, <b>PC</b> en corniche, <b>PD</b> en angle au plafond, <b>PE</b> au plafond, <b>PF</b> verticale montante, <b>PG</b> verticale descendante. <b>Préfabrication</b> : sous-ensembles soudés en atelier, avant le montage. <b>Formage</b> : plier ou cintrer une tôle au lieu d'assembler deux pièces par soudage.</div>
+
+  <div class="atlas">
+    <figure><svg data-atlas="pos-PA" viewBox="0 0 160 84" role="img" aria-label="Position PA, à plat"></svg><figcaption><b>PA · à plat</b>La plus facile : fort taux de dépôt, bain bien tenu.</figcaption></figure>
+    <figure><svg data-atlas="pos-PB" viewBox="0 0 160 84" role="img" aria-label="Position PB, en angle à plat"></svg><figcaption><b>PB · en angle à plat</b>Le cordon d'angle courant, presque aussi facile.</figcaption></figure>
+    <figure><svg data-atlas="pos-PF" viewBox="0 0 160 84" role="img" aria-label="Position PF, verticale montante"></svg><figcaption><b>PF · verticale montante</b>Bonne fusion, dépôt plus lent, soudeur entraîné.</figcaption></figure>
+    <figure><svg data-atlas="pos-PE" viewBox="0 0 160 84" role="img" aria-label="Position PE, au plafond"></svg><figcaption><b>PE · au plafond</b>Lente et fatigante : à éviter par la conception.</figcaption></figure>
+  </div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : l'accès de la torche</p>
+    <p class="lab-sub">Règle l'angle entre les deux pièces et le diamètre de la buse : la buse descend dans l'angle jusqu'à toucher les deux faces.<span class="predict">🔮 Prédis d'abord : une torche de 16 mm atteint-elle la racine d'un angle de 30° ?</span></p>
+    <div class="btns" id="m4x">
+      <button class="btn" data-p="30" type="button">Angle aigu, 30°</button>
+      <button class="btn on" data-p="90" type="button">Angle droit, 90°</button>
+      <button class="btn" data-p="135" type="button">Angle ouvert, 135°</button>
+    </div>
+    <div class="ctrl"><label for="m4p">Angle entre les pièces <b>φ</b></label><input type="range" id="m4p" min="20" max="150" step="5" value="90"><output id="m4po"></output></div>
+    <div class="ctrl"><label for="m4d">Diamètre de la buse <b>D</b></label><input type="range" id="m4d" min="10" max="24" step="1" value="16"><output id="m4do"></output></div>
+    <svg id="m4svg" role="img" aria-label="Angle entre deux pièces et buse de torche engagée dans l'angle"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 Un gousset est soudé sous une poutre, à 40 mm du plancher de l'atelier : quel problème ?</summary><p>La soudure se ferait au plafond (PD ou PE), la tête du soudeur coincée sous la pièce : lente, fatigante, sujette aux défauts. On retourne le sous-ensemble pour souder à plat ou en angle à plat, ou l'on éloigne le gousset pour laisser la place à la torche et au masque.</p></details>
+
+  <p><b>L'accès.</b> L'arc doit éclairer le fond du chanfrein, et la torche ou l'électrode l'atteindre : les angles aigus, les recoins entre raidisseurs et les soudures derrière un obstacle sont à éviter. Dans un caisson, il faut des ouvertures pour le soudeur et pour l'aspiration des fumées. Pense aussi au contrôle : un film de radiographie doit pouvoir se placer derrière la soudure, un traducteur d'ultrasons glisser sur une surface dégagée. <b>Les positions.</b> On cherche PA et PB, quitte à retourner la pièce sur un positionneur ; PF reste acceptable ; PE et PD, au plafond, sont lents et demandent une qualification plus exigeante. <b>Préfabriquer et former.</b> Des sous-ensembles soudés à plat en atelier, peu de soudures de chantier, de longues soudures rectilignes pour le soudage mécanisé ; et chaque pli qui remplace deux plats soudés supprime un cordon.</p>
+
+  <div class="warn"><b>⚠️ Piège : dessiner un cordon sans se demander d'où vient la torche.</b> Au fond d'un angle aigu ou derrière un raidisseur, la soudure sera faite de travers, ou pas du tout.</div>
+  <div class="mnemo"><b>🧠 A, B, F d'abord ; E et D en dernier recours.</b> À plat, en angle à plat, verticale montante ; le plafond seulement si l'on ne peut pas retourner la pièce.</div>
+  <div class="weld"><b>🔥 Préfabriquer :</b> une soudure faite à plat en atelier, sur positionneur, est plus rapide, plus sûre et plus facile à contrôler qu'une soudure de chantier au plafond.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : concevoir pour le soudage mécanisé</summary>
+    <p>Un robot ou un chariot soude vite et régulièrement, à condition que le joint soit accessible, répétitif et bien accosté : tolérances d'assemblage serrées (ISO 13920), préparations régulières, soudures longues et rectilignes ou circulaires, pièces positionnées par un outillage. Le concepteur choisit alors des détails que la machine sait faire : moins de reprises, moins de changements de position, des cordons d'angle plutôt que des chanfreins quand le calcul le permet.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Voir l'arc, atteindre la racine : pas d'angle aigu ni de recoin.</li>
+      <li>Positions : PA et PB d'abord ; PE et PD en dernier recours.</li>
+      <li>Préfabriquer à plat ; plier plutôt que souder.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Classes d'exécution et niveaux de qualité</h2><p>De la conséquence d'une ruine aux exigences de soudage (EN 1090-2)</p></div>
+    <div class="c-img"><span class="ico">🎚️</span><span><small>Image à retenir</small>Le curseur : plus la ruine serait grave et la charge répétée, plus la classe monte, et toutes les exigences avec elle</span></div>
+  </div>
+
+  <p>Un abri de jardin et un pont n'exigent pas le même soin. L'EN 1090-2 range les ouvrages en quatre <span class="mat">classes d'exécution</span> ; une fois la classe fixée par le cahier des charges, tout en découle : le système qualité du soudage, le niveau de qualité des soudures, l'étendue des contrôles et la compétence du coordinateur.</p>
+
+  <div class="def"><b>📖 Vocabulaire.</b> <b>EXC1 à EXC4</b> : exigences croissantes de EXC1 à EXC3 ; EXC4 reprend EXC3 avec des exigences propres au projet. La classe se choisit selon la <b>classe de conséquences</b> (CC1 faibles, CC2 moyennes, CC3 élevées, au sens de l'EN 1990) et le <b>type de chargement</b>. Pour un séisme, la classe de ductilité compte aussi. L’EN 1993-1-1:2005/A1:2014 (annexe C) regroupe la faible ductilité (DCL) avec le cas statique. Elle regroupe la ductilité moyenne (DCM) ou haute (DCH) avec la fatigue. La <b>spécification d'exécution</b> du marché indique la classe ; une même construction peut en avoir plusieurs, partie par partie.</div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Classe de conséquences</th><th>Statique, quasi-statique ou séisme DCL</th><th>Fatigue ou séisme DCM/DCH</th></tr>
+    <tr><td>CC1</td><td>EXC1</td><td>EXC2</td></tr>
+    <tr><td>CC2</td><td>EXC2</td><td>EXC3</td></tr>
+    <tr><td>CC3</td><td>EXC3</td><td>EXC3</td></tr>
+  </table></div>
+  <p class="cap">Choix recommandé par l'EN 1993-1-1:2005/A1:2014, annexe C ; l'annexe nationale peut l'adapter. EXC2 est la classe de la plupart des bâtiments, EXC3 celle des ponts.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Exigence (EN 1090-2+A1:2024)</th><th>EXC1</th><th>EXC2</th><th>EXC3</th><th>EXC4</th></tr>
+    <tr><td>Exigences de qualité en soudage</td><td>ISO 3834-4</td><td>ISO 3834-3</td><td>ISO 3834-2</td><td>ISO 3834-2</td></tr>
+    <tr><td>Niveau de qualité (ISO 5817)</td><td>D</td><td>C</td><td>B</td><td>B au minimum, complété selon le projet</td></tr>
+    <tr><td>CND complémentaires, bout à bout transversaux</td><td>0 %</td><td>10 %</td><td>20 %</td><td>≥ 20 %</td></tr>
+    <tr><td>Coordination, S235 à S355, t ≤ 25 mm</td><td>surveillance</td><td>B</td><td>S</td><td>C</td></tr>
+  </table></div>
+  <p class="cap">Contrôle visuel de toutes les soudures, quelle que soit la classe. Les pourcentages indiqués concernent les contrôles complémentaires de routine du tableau 24, hors cas particuliers. Pour les aciers A2 et B2 au sens du § 3.16, le minimum en EXC1 est celui d’EXC3. En EXC2, le niveau D suffit pour le débordement (506), le coup d'arc (601) et la retassure de cratère (2025). Coordination selon l'ISO 14731 : B de base, S spécifique, C approfondie, le niveau de l'IWE.</p>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : la classe d'exécution</p>
+    <p class="lab-sub">Choisis la classe de conséquences et le type de chargement : le curseur donne la classe d'exécution et ses exigences de soudage.<span class="predict">🔮 Prédis d'abord : une passerelle piétonne CC2, qui vibre sous les pas, est-elle en EXC2 ?</span></p>
+    <div class="btns" id="m5c">
+      <button class="btn" data-c="1" type="button">CC1, conséquences faibles</button>
+      <button class="btn on" data-c="2" type="button">CC2, moyennes</button>
+      <button class="btn" data-c="3" type="button">CC3, élevées</button>
+    </div>
+    <div class="btns" id="m5f">
+      <button class="btn on" data-f="0" type="button">Statique ou séisme DCL</button>
+      <button class="btn" data-f="1" type="button">Fatigue ou séisme DCM/DCH</button>
+    </div>
+    <svg id="m5svg" role="img" aria-label="Échelle des classes d'exécution, de EXC1 à EXC4"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <details class="lis"><summary>🔎 Un plan porte « EXC2 » et des cordons « a5 » sans fourche : quel niveau de qualité vérifier au contrôle visuel ?</summary><p>Le niveau <b>C</b> de l'ISO 5817, sauf le niveau D pour le débordement, le coup d'arc et la retassure de cratère ; l'EN 1090-2 ne retient ni le mauvais raccordement (505) ni le micromanque de fusion. Une note de l'EN 1090-2 rappelle que les assemblages calculés selon l'EN 1993-1-8 demandent en général ce niveau EXC2.</p></details>
+
+  <div class="warn"><b>⚠️ Piège : confondre classe d'exécution et niveau de qualité.</b> La classe (EXC) fixe les exigences d’exécution de l’ouvrage ou de la partie concernée ; le niveau (B, C, D) porte seulement sur les défauts admis dans les soudures, et il découle de la classe.</div>
+  <div class="mnemo"><b>🧠 EXC 1-2-3 → niveaux D-C-B → ISO 3834 parties 4-3-2.</b> Quand la classe monte, la lettre du niveau descend vers B, et le numéro de la partie de l'ISO 3834 aussi.</div>
+  <div class="weld"><b>🔥 Pour le coordinateur :</b> la classe d'exécution fixe sa propre compétence. Dès EXC2, l'EN 1090-2 exige une coordination selon l'ISO 14731 ; en EXC4, et en EXC3 pour les fortes épaisseurs ou les aciers à haute limite d'élasticité, des connaissances approfondies.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : fatigue et annexe C de l'ISO 5817</summary>
+    <p>Pour les soudures calculées en fatigue selon l'EN 1993-1-9, l'EN 1090-2 permet d'exiger en plus les niveaux de l'annexe C de l'ISO 5817, liés à la catégorie de détail : C63 jusqu'à la catégorie 63, B90 jusqu'à 90, B125 jusqu'à 125. Ces niveaux resserrent surtout la géométrie du pied de cordon, là où naissent les fissures de fatigue. L'EN 1090-2 renvoie à l'ISO 5817:2014 ; l'édition 2023 garde les mêmes niveaux B, C et D.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>CC et type de chargement → EXC ; EXC2 pour la plupart des bâtiments.</li>
+      <li>EXC 1, 2, 3 → niveaux D, C, B → ISO 3834-4, -3, -2.</li>
+      <li>CND complémentaires des bout à bout transversaux : 0, 10, 20 %.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : lire la fiche d'une passerelle, puis redessiner un nœud de treillis</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : cite la règle, puis la valeur. Le premier exercice se vérifie dans la manipulation 5 ; le second se rejoue dans les manipulations 3 et 4.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : lire la fiche d'une passerelle <span class="lvtag">★ application · chapitres 3 et 5</span></h4>
+    <p>Une passerelle piétonne en S355, de classe de conséquences CC2, est vérifiée en fatigue (vibrations sous les pas). Ses poutres sont des PRS à semelles de 20 mm, raboutées en atelier ; les raidisseurs sont soudés par des cordons d'angle de gorge 5 mm. Extraits de l'EN 1090-2 : CND complémentaires de 0, 10 et 20 % (EXC1, 2, 3) pour les bout à bout transversaux, de 0, 0 et 5 % pour les cordons d'angle transversaux de gorge au plus 12 mm sur des tôles d'au plus 30 mm.</p>
+    <p class="q"><b>a)</b> Quelle classe d'exécution ?</p>
+    <p class="q"><b>b)</b> Quelle partie de l'ISO 3834, et quel niveau de qualité de l'ISO 5817 ?</p>
+    <p class="q"><b>c)</b> Quelle étendue de CND complémentaires pour les raboutages des semelles ? pour les cordons des raidisseurs ?</p>
+    <p class="q"><b>d)</b> Quel niveau de connaissances pour le coordinateur en soudage ?</p>
+    <p class="q"><b>e)</b> Comment arrêter les raidisseurs transversaux des PRS ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> CC2 et fatigue : <b>EXC3</b>.</p>
+      <p><b>b)</b> EXC3 : <b>ISO 3834-2</b> (exigences complètes) et niveau <b>B</b>.</p>
+      <p><b>c)</b> Raboutages transversaux des semelles : <b>20 %</b>. Cordons d'angle des raidisseurs (a = 5 ≤ 12 mm, t = 20 ≤ 30 mm) : <b>5 %</b>. Le contrôle visuel porte, lui, sur toutes les soudures.</p>
+      <p><b>d)</b> EXC3, S355, épaisseur au plus 25 mm : connaissances <b>spécifiques (S)</b> selon l'ISO 14731.</p>
+      <p><b>e)</b> Soudés à l'âme et à la semelle comprimée, <b>arrêtés avant la semelle tendue</b> pour ne pas y poser de cordon transversal, coin coupé pour ne pas croiser les cordons âme-semelles.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : redessiner un nœud de treillis <span class="lvtag">★★ synthèse · chapitres 3 et 4 · rejouable dans les manipulations 3 et 4</span></h4>
+    <p>Un nœud en K relie deux diagonales, l'une tirée, l'autre comprimée de N = 250 kN, inclinées à 45° sur la membrure. Sur le plan, leurs axes se croisent 40 mm sous l'axe de la membrure, du côté opposé aux diagonales (e = 40 mm). Le soudage se fera en MAG, avec une buse de 16 mm.</p>
+    <p class="q"><b>a)</b> Quel moment parasite la membrure reçoit-elle ?</p>
+    <p class="q"><b>b)</b> Comment le supprimer ?</p>
+    <p class="q"><b>c)</b> Entre la diagonale et la membrure, l'angle vaut 45° d'un côté (le talon) et 135° de l'autre. La buse atteint-elle la racine des deux côtés ?</p>
+    <p class="q"><b>d)</b> Dans quelle position souder les diagonales ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">ΔN = 2 × 250 × cos 45° = 354 kN</span> ; <span class="m">M = ΔN·e = 354 × 0,040 = 14,1 kN·m</span>.</p>
+      <p><b>b)</b> Faire concourir les axes des deux diagonales sur l'axe de la membrure (e = 0), en les rapprochant ou en les faisant se recouvrir, ou par un gousset ; à défaut, calculer la membrure sous ce moment.</p>
+      <p><b>c)</b> La buse s'arrête, sur la bissectrice, à <span class="m">h = (D/2)/tan(φ/2)</span> de la racine. À 135° : <span class="m">8/tan 67,5° = 3,3 mm</span>, accès facile. À 45° : <span class="m">8/tan 22,5° = 19,3 mm</span>, à la limite : buse plus fine, biseau sur la diagonale côté talon, ou angle plus ouvert.</p>
+      <p><b>d)</b> Le treillis posé à plat sur un marbre ou un positionneur : <b>PB</b> (en angle à plat), retourné pour l'autre face ; jamais au plafond (PD, PE) si l'on peut l'éviter.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant la suite</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 5</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">✅</span><span><small>Image à retenir</small>Le courant de la rivière : l'effort contourne en douceur ce qu'on a dessiné en courbes ; chaque angle vif, chaque cordon mal placé ou inaccessible est un tourbillon où naîtra la fissure</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🌊</div><h4>La rivière</h4><div class="f">délardage ≤ 1/4 · rayon · pas d'angle vif</div><p>L'effort suit les formes douces ; chaque marche ou angle vif est un point chaud.</p></div>
+    <div><div class="ic">✂️</div><h4>Le dégagement</h4><div class="f">fatigue : cordon continu</div><p>Un dégagement ajoute deux bouts de cordon ; on le garde pour un fluide ou un accès.</p></div>
+    <div><div class="ic">🔗</div><h4>La racine</h4><div class="f">deux cordons · pas de mixte</div><p>Pas de racine qui s'ouvre d'un seul côté ; pas de boulons et soudure sur le même effort.</p></div>
+    <div><div class="ic">🧩</div><h4>Le puzzle</h4><div class="f">semelle face à semelle</div><p>Raboutage à pleine pénétration, trous de souris, semelles d'abord ; raidisseurs de continuité dans le poteau.</p></div>
+    <div><div class="ic">🚫</div><h4>Le couvre-joint</h4><div class="f">statique ✓ · fatigue ✗</div><p>Ses bouts de cordon transversaux sur semelle tendue sont parmi les pires détails en fatigue.</p></div>
+    <div><div class="ic">🌉</div><h4>Le treillis</h4><div class="f"><span class="frc">M</span> = ΔN·<span class="gam">e</span></div><p>Axes concourants ; PRS : raidisseurs arrêtés avant la semelle tendue en fatigue.</p></div>
+    <div><div class="ic">🤲</div><h4>La main du soudeur</h4><div class="f">h = (D/2)/tan(φ/2)</div><p>Voir l'arc, atteindre la racine ; positions PA, PB, PF ; préfabriquer à plat, plier plutôt que souder.</p></div>
+    <div><div class="ic">🎚️</div><h4>Le curseur</h4><div class="f">CC + chargement → <span class="mat">EXC</span></div><p>CC1 à CC3 en statique ou DCL → EXC1, 2, 3. Fatigue ou DCM/DCH → EXC2, 3, 3.</p></div>
+    <div><div class="ic">📋</div><h4>Les conséquences</h4><div class="f">EXC 1-2-3 → D-C-B → ISO 3834-4, -3, -2</div><p>CND complémentaires des bout à bout transversaux : 0, 10, 20 % ; visuel à 100 %.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🌉 Fun fact : un treillis sans un seul rivet</span>Près de Łowicz, en Pologne, le pont de Maurzyce, un treillis de 27 m conçu par l'ingénieur Stefan Bryła, est présenté comme le premier pont routier entièrement soudé au monde : construit en 1928, il est ouvert à la circulation en août 1929, à une époque où les charpentes se rivetaient. L'American Welding Society l'a distingué en 1995 comme ouvrage soudé historique. Ses nœuds sont ceux du <a href="#c3">chapitre 3</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Accessibilité</dt><dd>Possibilité de voir l'arc et d'atteindre le fond du chanfrein avec l'électrode ou la torche.</dd>
+    <dt>Assemblage mixte</dt><dd>Boulons et soudure sur le même effort ; à éviter, car le plus raide prend presque tout.</dd>
+    <dt>Classe de conséquences (CC1 à CC3)</dt><dd>Gravité des conséquences d'une ruine, au sens de l'EN 1990.</dd>
+    <dt>Classe d'exécution (EXC1 à EXC4)</dt><dd>Niveau d'exigence de l'EN 1090-2 pour l'exécution d'un ouvrage ou d'une partie d'ouvrage.</dd>
+    <dt>Coordination en soudage</dt><dd>Fonction définie par l'ISO 14731 ; connaissances de base (B), spécifiques (S) ou approfondies (C) selon la classe d'exécution.</dd>
+    <dt>Couvre-joint</dt><dd>Plat rapporté qui recouvre un joint ; soudé, il crée des bouts de cordon transversaux.</dd>
+    <dt>Dégagement (trou de souris, anguillé)</dt><dd>Découpe qui laisse passer une soudure ou un fluide ; ses bords sont des entailles.</dd>
+    <dt>Délardage</dt><dd>Amincissement en pente d'une tôle épaisse vers une tôle mince, au plus 1/4.</dd>
+    <dt>Excentricité (e)</dt><dd>Écart entre le point de concours des axes des barres d'un nœud et l'axe de la membrure.</dd>
+    <dt>Formage</dt><dd>Pliage ou cintrage d'une tôle, qui remplace un assemblage soudé.</dd>
+    <dt>Jarret</dt><dd>Renfort en biseau sous une poutre, près de son appui sur le poteau.</dd>
+    <dt>Point chaud</dt><dd>Zone où la géométrie concentre la contrainte ; la fissure de fatigue y naît.</dd>
+    <dt>Positions PA à PG (ISO 6947)</dt><dd>À plat, en angle à plat, en corniche, en angle au plafond, au plafond, verticale montante, verticale descendante.</dd>
+    <dt>Préfabrication</dt><dd>Soudage en atelier de sous-ensembles avant le montage.</dd>
+    <dt>PRS</dt><dd>Poutre reconstituée soudée : une âme et deux semelles assemblées par des cordons longitudinaux.</dd>
+    <dt>Raboutage</dt><dd>Assemblage bout à bout de deux tronçons d'un profilé.</dd>
+    <dt>Raidisseur de continuité</dt><dd>Plat soudé dans un poteau, en face d'une semelle de la poutre, qui transmet son effort.</dd>
+    <dt>Spécification d'exécution</dt><dd>Document du marché qui fixe notamment la classe d'exécution et les exigences complémentaires.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais repérer un changement brusque de section et le remplacer par un délardage ou un rayon.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais quand un dégagement (trou de souris) est utile et quand il nuit en fatigue.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais pourquoi un cordon unique dont la racine s'ouvre est à éviter.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais concevoir le raboutage d'une poutre en I et dire pourquoi les couvre-joints soudés sont à éviter en fatigue.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais raidir un nœud poteau-poutre dans le prolongement des semelles de la poutre.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais arrêter un raidisseur avant la semelle tendue d'une poutre sollicitée en fatigue.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais dessiner un nœud de treillis à axes concourants et chiffrer le moment d'une excentricité.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais vérifier l'accès de la torche et choisir une position de soudage favorable (ISO 6947).</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais choisir une classe d'exécution à partir de la classe de conséquences et du type de chargement.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais déduire d'une classe d'exécution la partie de l'ISO 3834, le niveau de l'ISO 5817, l'étendue des contrôles et la coordination.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">🏁 <b>Fin de la série « Conception des assemblages soudés ».</b> Tu as choisi les joints et leurs préparations, appris à les écrire sur un plan, à calculer leurs cordons, puis à assembler le tout en une construction sûre, fabricable et contrôlable. Devant un plan, tu sais maintenant suivre le chemin de l'effort, repérer le détail qui fissurera et dire à quelle classe d'exécution l'ouvrage appartient. Le comportement des structures sous des charges particulières (instabilités, froid, feu) et la fatigue prolongent cette série.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 5 sur 5, dernier de la matière « Conception des assemblages soudés » (sujet 3.6 du planning, « Conception » et « Conception des structures »). Règles de conception reformulées d'après l'usage de la construction métallique ; exigences d'exécution selon l'EN 1090-2+A1:2024, l'EN 1993-1-1:2005/A1:2014 (annexe C, valeurs recommandées), l'ISO 5817:2023, l'ISO 3834 et l'ISO 6947, et le référentiel de l'IIW. Pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* =========================================================
+   Modèles du cours Conception 5 (concevoir une construction soudée) — fonctions pures
+   Détails « à préférer, à éviter » : formes dans un cadre 160 × 84 (y vers le bas), rendues en SVG en ligne
+   ========================================================= */
+const DT=(()=>{
+  const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const P=(pts)=>({t:"p",pts:pts}),Wd=(pts)=>({t:"w",pts:pts}),H=(x,y)=>({t:"hot",x:x,y:y}),
+    F=(x1,y1,x2,y2)=>({t:"f",x1:x1,y1:y1,x2:x2,y2:y2}),L=(pts,d,c)=>({t:"l",pts:pts,d:d,c:c}),C=(x,y,r)=>({t:"c",x:x,y:y,r:r}),
+    Ld=(pts)=>({t:"l",pts:pts,d:"4 3",c:"var(--gam)"});
+  function truss(e){/* nœud en K, diagonales à 45° ; e en mm, positif quand le point de concours passe sous l'axe de la membrure (côté opposé aux diagonales) */
+    const Py=57+e*0.35,xl=y=>80-(Py-y),xr=y=>80+(Py-y),out=[P(R(8,50,144,14)),P([[xl(6)-7,6],[xl(6)+7,6],[xl(50)+7,50],[xl(50)-7,50]]),P([[xr(6)-7,6],[xr(6)+7,6],[xr(50)+7,50],[xr(50)-7,50]]),
+      Ld([[8,57],[152,57]]),Ld([[xl(6),6],[80,Py]]),Ld([[xr(6),6],[80,Py]])];
+    if(Math.abs(e)>0.5){out.push(L([[80,57],[80,Py]],null,"var(--gam)"),H(80,Py));}else out.push(C(80,57,2.4));
+    return out;}
+  const arc=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return o;};
+  return {
+    epaisseur_brusque:()=>[P(R(8,30,72,28)),P(R(84,37,68,14)),Wd([[78,36],[86,36],[86,52],[78,52]]),H(80,37),H(80,51),F(30,44,6,44),F(130,44,156,44)],
+    epaisseur_delarde:()=>[P([[8,30],[52,30],[80,37],[80,51],[52,58],[8,58]]),P(R(84,37,68,14)),Wd([[78,36],[86,36],[86,52],[78,52]]),F(30,44,6,44),F(130,44,156,44)],
+    raid_anguille:()=>[P(R(8,58,144,10)),P([[72,14],[88,14],[88,58]].concat(arc(80,58,6,0,-180,10),[[72,58]])),
+      Wd([[68,56],[74,56],[74,58],[68,58]]),Wd([[86,56],[92,56],[92,58],[86,58]]),Wd(R(78.5,58,3,10)),H(74,58),H(86,58),F(30,63,6,63),F(130,63,156,63)],
+    raid_continu:()=>[P(R(8,58,144,10)),P(R(72,14,16,44)),Wd([[66,55],[94,55],[94,58],[66,58]]),Wd(R(78.5,58,3,10)),L([[76,58],[84,58]],"2 2","var(--muted)"),F(30,63,6,63),F(130,63,156,63)],
+    gousset_vif:()=>[P(R(8,50,144,10)),P(R(40,20,70,30)),Wd(R(38,47,74,3)),H(110,50),F(28,55,4,55),F(132,55,156,55)],
+    gousset_rayon:()=>[P(R(8,50,144,10)),P([[40,20],[80,20]].concat(arc(110,20,30,180,90,12).slice(1),[[40,50]])),Wd([[38,47],[110,47],[112,50],[38,50]]),F(28,55,4,55),F(132,55,156,55)],
+    cordon_unique:()=>[P(R(20,56,120,10)),P(R(74,12,12,44)),Wd([[86,56],[96,56],[86,46]]),H(86,56),F(80,16,108,16)],
+    deux_cordons:()=>[P(R(20,56,120,10)),P(R(74,12,12,44)),Wd([[86,56],[96,56],[86,46]]),Wd([[74,56],[64,56],[74,46]]),F(80,16,108,16)],
+    raboutage_I:()=>[P(R(8,12,144,8)),P(R(8,64,144,8)),P(R(8,20,144,44)),Wd(R(78,12,4,60)),C(80,20,5),C(80,64,5),F(30,42,6,42),F(130,42,156,42)],
+    couvre_joint:()=>[P(R(8,12,144,8)),P(R(8,64,144,8)),P(R(8,20,144,44)),L([[80,12],[80,72]],"3 2","var(--ink)"),P(R(56,6,48,6)),P(R(56,72,48,6)),
+      Wd([[52,12],[56,12],[56,8]]),Wd([[104,12],[108,12],[104,8]]),Wd([[52,72],[56,72],[56,76]]),Wd([[104,72],[108,72],[104,76]]),H(56,12),H(104,12),H(56,72),H(104,72)],
+    noeud_nu:()=>[P(R(34,4,8,76)),P(R(70,4,8,76)),P(R(42,4,28,76)),P(R(78,18,74,7)),P(R(78,55,74,7)),P(R(78,25,74,30)),Wd(R(78,17,3,9)),Wd(R(78,54,3,9)),H(70,21),H(70,58),F(150,50,150,74)],
+    noeud_raidi:()=>[P(R(34,4,8,76)),P(R(70,4,8,76)),P(R(42,4,28,76)),P(R(42,18,28,7)),P(R(42,55,28,7)),P(R(78,18,74,7)),P(R(78,55,74,7)),P(R(78,25,74,30)),
+      Wd(R(78,17,3,9)),Wd(R(78,54,3,9)),Wd(R(42,17,2,9)),Wd(R(68,17,2,9)),Wd(R(42,54,2,9)),Wd(R(68,54,2,9)),F(150,50,150,74)],
+    raid_tendue:()=>[P(R(8,10,144,7)),P(R(8,67,144,7)),P(R(8,17,144,50)),P(R(76,17,8,50)),Wd(R(73,17,14,3)),Wd(R(73,64,14,3)),H(80,67),F(30,70,6,70),F(130,70,156,70)],
+    raid_jeu:()=>[P(R(8,10,144,7)),P(R(8,67,144,7)),P(R(8,17,144,50)),P(R(76,17,8,42)),Wd(R(73,17,14,3)),L([[80,59],[80,67]],"2 2","var(--mat)"),F(30,70,6,70),F(130,70,156,70)],
+    treillis_excentre:()=>truss(40),
+    treillis_concourant:()=>truss(0),
+    truss:e=>truss(e)
+  };})();
+function detailSVG(shapes,box){/* markup SVG (styles en ligne, sans id) ; box = [x, y, w, h] du cadre 160 × 84 */
+  const f=v=>(+v).toFixed(1),out=[];
+  shapes.forEach(s=>{
+    if(s.t==="p"||s.t==="w"){const d="M"+s.pts.map(q=>f(q[0])+","+f(q[1])).join("L")+"Z";
+      out.push('<path d="'+d+'" style="'+(s.t==="p"?"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1":"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8")+'"/>');}
+    else if(s.t==="c")out.push('<circle cx="'+f(s.x)+'" cy="'+f(s.y)+'" r="'+f(s.r)+'" style="fill:var(--card);stroke:var(--ink);stroke-width:0.9"/>');
+    else if(s.t==="hot")out.push('<circle cx="'+f(s.x)+'" cy="'+f(s.y)+'" r="4.5" style="fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6"/>');
+    else if(s.t==="l")out.push('<polyline points="'+s.pts.map(q=>f(q[0])+","+f(q[1])).join(" ")+'" style="fill:none;stroke:'+(s.c||"var(--ink)")+';stroke-width:1.1'+(s.d?";stroke-dasharray:"+s.d:"")+'"/>');
+    else if(s.t==="f"){const dx=s.x2-s.x1,dy=s.y2-s.y1,Lg=Math.hypot(dx,dy),ux=dx/Lg,uy=dy/Lg,h=6,bx=s.x2-ux*h,by=s.y2-uy*h;
+      out.push('<line x1="'+f(s.x1)+'" y1="'+f(s.y1)+'" x2="'+f(bx)+'" y2="'+f(by)+'" style="stroke:var(--frc);stroke-width:2.2"/>');
+      out.push('<polygon points="'+f(s.x2)+","+f(s.y2)+" "+f(bx-uy*3)+","+f(by+ux*3)+" "+f(bx+uy*3)+","+f(by-ux*3)+'" style="fill:var(--frc)"/>');}
+  });
+  return out.join("");}
+/* classes d'exécution : EN 1993-1-1:2005/A1:2014, annexe C (valeurs recommandées) et EN 1090-2+A1:2024 */
+function exc(cc,fatigue){return fatigue?(cc===1?2:3):cc;}
+const EXCX={
+  3834:{1:"ISO 3834-4",2:"ISO 3834-3",3:"ISO 3834-2",4:"ISO 3834-2"},
+  q5817:{1:"D",2:"C (D pour 506, 601, 2025)",3:"B",4:"B et exigences propres"},
+  ndtBB:{1:"0 %",2:"10 %",3:"20 %",4:"au moins 20 %"},
+  ndtAngle:{1:"0 %",2:"0 %",3:"5 %",4:"au moins 5 %"},
+  coord:{1:"surveillance",2:"B (de base)",3:"S (spécifique)",4:"C (approfondie)"}};
+/* nœud de treillis en K : diagonales à θ de la membrure, efforts ±N ; excentricité e (mm) */
+function noeudK(N,e,theta){const dN=2*N*Math.cos(theta*Math.PI/180);return {dN:dN,M:dN*e/1000};}/* N en kN, M en kN·m */
+
+/* =========================================================
+   Aides du cours : détail dans un cadre, positions de soudage
+   ========================================================= */
+function cadreDetail(svg,shapes,x,y,w){/* insère un détail 160 × 84 à la largeur w ; renvoie sa hauteur */
+  const h=w*84/160,s=el("svg",{x:x,y:y,width:w,height:h,viewBox:"0 0 160 84"},svg);s.innerHTML=detailSVG(shapes);return h;}
+function posShapes(code){/* positions de l'ISO 6947 : pièces, cordon, torche (flèche) */
+  const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],P=p=>({t:"p",pts:p}),Wd=p=>({t:"w",pts:p}),F=(a,b,c,d)=>({t:"f",x1:a,y1:b,x2:c,y2:d}),L=(p,c)=>({t:"l",pts:p,d:"3 3",c:c});
+  if(code==="PA")return [P(R(14,46,64,10)),P(R(82,46,64,10)),Wd([[74,46],[86,46],[85,42],[80,40],[75,42]]),Wd(R(78,46,4,10)),F(80,6,80,34)];
+  if(code==="PB")return [P(R(20,58,120,10)),P(R(70,12,10,46)),Wd([[80,58],[93,58],[80,45]]),F(118,20,94,46)];
+  if(code==="PF")return [P(R(36,6,40,72)),P(R(84,6,40,72)),Wd([[76,40],[84,40],[84,78],[76,78]]),F(146,44,96,44),F(66,72,66,36),L([[80,6],[80,40]],"var(--muted)")];
+  return [P(R(14,26,64,10)),P(R(82,26,64,10)),Wd([[74,36],[86,36],[85,40],[80,42],[75,40]]),Wd(R(78,26,4,10)),F(80,78,80,50)];}
+(function(){/* atlas : détails et positions */
+  $$("svg[data-atlas]").forEach(svg=>{const k=svg.dataset.atlas;
+    if(k.startsWith("pos-"))svg.innerHTML=detailSVG(posShapes(k.slice(4)));
+    else if(DT[k])svg.innerHTML=detailSVG(DT[k]());});
+})();
+const nbHot=sh=>sh.filter(s=>s.t==="hot").length;
+function tampon(svg,x,y,txt,col){const t=tx(svg,x,y,txt,{"text-anchor":"end"});t.style.fontSize="14px";t.style.fontWeight="700";t.style.fill=col;halo(t,svg);return t;}
+
+/* =========================================================
+   M1 : répare le détail
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const ro=$("#m1r"),msg=$("#m1msg");
+  const D=[
+    {n:"épaisseurs",bad:"epaisseur_brusque",good:"epaisseur_delarde",ok:1,f:["Ajouter un cordon d'angle sur la marche","Délarder la tôle épaisse à 1/4","Élargir le cordon bout à bout"],
+      why:["Un cordon de plus ajoute un pied de cordon sur le point chaud.","","La marche reste : élargir le cordon ne change pas la géométrie."],
+      res:"La pente de 1/4 au plus fait glisser l'effort d'une épaisseur à l'autre : plus de coin sur son chemin."},
+    {n:"raidisseur sur joint",bad:"raid_anguille",good:"raid_continu",ok:0,f:["Meuler la surépaisseur et souder en continu","Agrandir le dégagement","Souder le raidisseur d'un seul côté"],
+      why:["","Les deux bouts de cordon restent, un peu plus loin du joint, mais toujours là.","Un seul côté soudé laisse une racine ouverte : un point chaud de plus."],
+      res:"Le cordon continu supprime les deux extrémités ; la soudure bout à bout meulée ne gêne plus le raidisseur."},
+    {n:"gousset",bad:"gousset_vif",good:"gousset_rayon",ok:2,f:["Épaissir le gousset","Prolonger le cordon au-delà du gousset","Terminer le gousset par un rayon"],
+      why:["Plus raide, il attire encore plus d'effort à son extrémité.","Le bout de cordon reste au droit du changement brusque de raideur.",""],
+      res:"Le rayon fait décroître la raideur du gousset en douceur : l'effort n'a plus de marche à franchir."},
+    {n:"racine",bad:"cordon_unique",good:"deux_cordons",ok:1,f:["Augmenter la gorge du cordon unique","Souder des deux côtés","Meuler le cordon"],
+      why:["La racine s'ouvre toujours : une gorge plus grande ne la ferme pas.","","Meuler retire de la gorge sans fermer la racine."],
+      res:"Le second cordon ferme la racine : la flexion passe des deux côtés, sans entaille."}];
+  let d=0,f=-1;
+  function draw(){
+    const W=svgW(svg),n=W<560,o=D[d],good=f===o.ok,sh=DT[good?o.good:o.bad]();clear(svg);
+    $$("#m1f .btn").forEach((b,i)=>{b.textContent=o.f[i];b.classList.toggle("on",i===f);});
+    const w=Math.min(W-20,n?W-20:560),h=cadreDetail(svg,sh,(W-w)/2,24,w);
+    lbl(svg,(W-w)/2,16,f<0?"le détail à éviter":good?"le détail réparé":"réparation sans effet",{fs:11});
+    tampon(svg,(W+w)/2,18,f<0?"À ÉVITER":good?"✓ RÉPARÉ":"✗ POINT CHAUD",f<0||!good?"var(--sig)":"var(--mat)");
+    setVB(svg,W,24+h+8);
+    ro.innerHTML=nbsp("<span>détail : "+o.n+"</span><span>points chauds : "+nbHot(sh)+"</span><span>"+(f<0?"choisis une réparation":good?"réparation juste":"réparation inutile")+"</span>");
+    let s=f<0?"Détail « "+o.n+" » : repère le point chaud entouré de rouge, puis choisis la réparation qui le supprime.":good?o.res:o.why[f]+" Essaie une autre réparation.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> on répare un point chaud par la forme (pente, rayon, continuité, deuxième cordon), pas par plus de métal.";
+  }
+  $$("#m1d .btn").forEach(b=>b.addEventListener("click",()=>{d=+b.dataset.d;f=-1;setOn("#m1d",b);draw();}));
+  $$("#m1f .btn").forEach(b=>b.addEventListener("click",()=>{f=+b.dataset.f;draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : statique ou fatigue ?
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const ro=$("#m2r"),msg=$("#m2msg");
+  const V={
+    raboutage_I:{n:"raboutage bout à bout",s:["✓","Pleine pénétration : le joint vaut la poutre."],f:["✓","Convient, surépaisseurs meulées dans le sens de l'effort, trous de souris propres, semelles contrôlées."]},
+    couvre_joint:{n:"couvre-joints soudés",s:["✓","Simple à fabriquer, sans chanfrein : acceptable sous charge statique."],f:["✗","Quatre cordons transversaux sur les semelles : parmi les pires détails en fatigue."]},
+    noeud_nu:{n:"nœud nu",s:["≈","Acceptable seulement si le calcul de la semelle et de l'âme du poteau le permet ; sinon, raidir."],f:["✗","La semelle du poteau fléchit à chaque cycle : fissure au pied des cordons des semelles."]},
+    noeud_raidi:{n:"nœud raidi",s:["✓","Les raidisseurs de continuité ramènent les efforts des semelles dans tout le poteau."],f:["✓","Convient, raidisseurs soudés avec soin et cordons continus."]}};
+  let k="raboutage_I",c="s";
+  function draw(){
+    const W=svgW(svg),n=W<560,v=V[k][c],sh=DT[k]();clear(svg);
+    const w=Math.min(W-20,n?W-20:560),h=cadreDetail(svg,sh,(W-w)/2,24,w);
+    lbl(svg,(W-w)/2,16,c==="s"?"sous charge statique":"sous charge de fatigue",{fs:11});
+    tampon(svg,(W+w)/2,18,v[0]==="✓"?"✓ CONVIENT":v[0]==="✗"?"✗ À ÉVITER":"≈ À VÉRIFIER",v[0]==="✓"?"var(--mat)":v[0]==="✗"?"var(--sig)":"var(--frc)");
+    setVB(svg,W,24+h+8);
+    ro.innerHTML=nbsp("<span>"+V[k].n+"</span><span>statique : "+V[k].s[0]+"</span><span>fatigue : "+V[k].f[0]+"</span>");
+    msg.innerHTML=fr((c==="s"?"Charge statique : ":"Fatigue : ")+v[1])+"<br><b>À retenir :</b> en fatigue, chaque bout de cordon transversal sur une semelle tendue est un point chaud ; en statique, la ductilité pardonne davantage.";
+  }
+  $$("#m2d .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.d;setOn("#m2d",b);draw();}));
+  $$("#m2c .btn").forEach(b=>b.addEventListener("click",()=>{c=b.dataset.c;setOn("#m2c",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : le nœud excentré (treillis en K)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sN=$("#m3n"),sE=$("#m3e"),ro=$("#m3r"),msg=$("#m3msg"),TH=45;
+  function draw(){
+    const W=svgW(svg),n=W<560,N=+sN.value,e=+sE.value,r=noeudK(N,e,TH);clear(svg);
+    $("#m3no").textContent=nf(N,0)+NB+"kN";$("#m3eo").textContent=(e>0?"+":"")+nf(e,0)+NB+"mm";
+    const w=Math.min(W-20,n?W-20:520),x0=(W-w)/2,h=cadreDetail(svg,DT.truss(e),x0,20,w),k=w/160;
+    /* moment : arc fléché autour du point de concours, rayon ∝ |M| */
+    const Mx=x0+80*k,My=20+(57+e*0.35)*k,Rm=Math.min(36,4+Math.abs(r.M)*1.6)*k/1.6;
+    if(Math.abs(r.M)>0.05){const a0=200,a1=340,P=[];for(let i=0;i<=20;i++){const a=(a0+(a1-a0)*i/20)*Math.PI/180;P.push([Mx+Rm*Math.cos(a),My+Rm*Math.sin(a)*0.7]);}
+      el("polyline",{points:pts(P),fill:"none",stroke:"var(--frc)","stroke-width":2.4},svg);
+      const q=P[e>0?P.length-1:0],p=P[e>0?P.length-2:1];arrow(svg,p[0],p[1],q[0]+(q[0]-p[0])*1.5,q[1]+(q[1]-p[1])*1.5,"var(--frc)",2.4,9);
+      const tm=lbl(svg,Mx+Rm+10,My+Rm*0.7+16,"M = "+nf(Math.abs(r.M),1)+" kN·m",{fs:11.5,fill:"var(--frc)"});fitText(tm,x0,x0+w,6);halo(tm,svg);}
+    setVB(svg,W,Math.max(20+h+10,My+Rm+30));
+    ro.innerHTML=nbsp("<span>ΔN = "+nf(r.dN,0)+" kN</span><span>e = "+nf(e,0)+" mm</span><span>M = "+nf(Math.abs(r.M),1)+" kN·m</span>");
+    let s="Deux diagonales à 45° de "+nf(N,0)+" kN : leurs composantes le long de la membrure s'ajoutent, ΔN = 2·N·cos 45° = "+nf(r.dN,0)+" kN. ";
+    s+=Math.abs(e)<0.5?"Les axes concourent sur l'axe de la membrure : aucun moment secondaire.":"Le point de concours est à "+nf(Math.abs(e),0)+" mm de l'axe ("+(e>0?"du côté opposé aux diagonales":"du côté des diagonales")+") : la membrure reçoit M = ΔN·e = "+nf(Math.abs(r.M),1)+" kN·m.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> un nœud, un point ; sinon, M = ΔN·e à calculer dans la membrure.";
+  }
+  [sN,sE].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : l'accès de la torche (modèle géométrique)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sP=$("#m4p"),sD=$("#m4d"),ro=$("#m4r"),msg=$("#m4msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,phi=+sP.value,D=+sD.value,t=Math.tan(phi*Math.PI/360),hmm=(D/2)/t;clear(svg);
+    $("#m4po").textContent=nf(phi,0)+"°";$("#m4do").textContent=nf(D,0)+NB+"mm";
+    const H=n?220:250,k=(H-40)/70,cx=W/2,yr=H-20,Lp=68*k,a=phi*Math.PI/360,th=8*k;
+    /* deux pièces symétriques autour de la bissectrice verticale */
+    [-1,1].forEach(sg=>{const ux=sg*Math.sin(a),uy=-Math.cos(a),px=-uy*sg,py=ux*sg,
+      Q=[[cx,yr],[cx+ux*Lp,yr+uy*Lp],[cx+ux*Lp+px*th,yr+uy*Lp+py*th],[cx+px*th,yr+py*th]];
+      el("polygon",{points:pts(Q),fill:mixc("var(--muted)",20),stroke:"var(--ink)","stroke-width":1.2},svg);});
+    el("circle",{cx:cx,cy:yr,r:4,fill:"var(--weld)"},svg);
+    /* buse : rectangle de largeur D, extrémité à h de la racine */
+    const hp=Math.min(hmm,66)*k,wd=D*k,yb=yr-hp,top=Math.max(6,yb-34*k);
+    const etat=hmm<=15?"ok":hmm<=25?"lim":"non",col=etat==="ok"?"var(--mat)":etat==="lim"?"var(--frc)":"var(--sig)";
+    el("rect",{x:cx-wd/2,y:top,width:wd,height:yb-top,fill:mixc(col,25),stroke:col,"stroke-width":1.6,rx:3},svg);
+    el("line",{x1:cx,y1:yb,x2:cx,y2:yr,stroke:"var(--gam)","stroke-width":1.4,"stroke-dasharray":"4 3"},svg);
+    const tl=lbl(svg,cx+wd/2+6,(yb+yr)/2+4,"h = "+nf(hmm,1)+" mm",{fs:11.5,fill:"var(--gam)"});halo(tl,svg);
+    lbl(svg,cx+wd/2+6,top+14,"buse Ø "+nf(D,0),{fs:11});
+    setVB(svg,W,H);
+    ro.innerHTML=nbsp("<span>φ = "+nf(phi,0)+"°</span><span>h = "+nf(hmm,1)+" mm</span><span>"+(etat==="ok"?"accès facile":etat==="lim"?"accès limite":"racine inaccessible")+"</span>");
+    let s="La buse de "+nf(D,0)+" mm touche les deux pièces à h = (D/2)/tan(φ/2) = "+nf(hmm,1)+" mm de la racine. ";
+    s+=etat==="ok"?"Le fil atteint la racine avec une longueur libre normale.":etat==="lim"?"À la limite : il faut un fil plus sorti, une buse plus fine, ou ouvrir l'angle.":"Le fil devrait sortir de plus de 25 mm : arc instable, racine non fondue. Ouvre l'angle ou change de préparation.";
+    msg.innerHTML=fr(s)+" (Modèle : accès facile jusqu'à 15 mm, limite jusqu'à 25 mm.)<br><b>À retenir :</b> plus l'angle se ferme, plus la torche reste loin de la racine ; sous 60°, l'accès devient difficile.";
+  }
+  $$("#m4x .btn").forEach(b=>b.addEventListener("click",()=>{sP.value=b.dataset.p;setOn("#m4x",b);draw();}));
+  sP.addEventListener("input",()=>{$$("#m4x .btn").forEach(b=>b.classList.toggle("on",b.dataset.p===sP.value));draw();});
+  sD.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : la classe d'exécution
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const ro=$("#m5r"),msg=$("#m5msg");let cc=2,fat=false;
+  function draw(){
+    const W=svgW(svg),n=W<560,x=exc(cc,fat);clear(svg);
+    const x0=14,x1=W-14,y0=26,bw=(x1-x0)/4,bh=n?34:40;
+    lbl(svg,x0,16,"exigences croissantes →",{fs:11});
+    for(let i=1;i<=4;i++){const bx=x0+(i-1)*bw,on=i===x,h=bh+(i-1)*10;
+      el("rect",{x:bx+3,y:y0+40-(i-1)*10,width:bw-6,height:h,fill:on?mixc("var(--mat)",35):mixc("var(--muted)",12),stroke:on?"var(--mat)":"var(--line)","stroke-width":on?2.4:1,rx:3},svg);
+      const t=tx(svg,bx+bw/2,y0+40-(i-1)*10+h/2+5,"EXC"+i,{"text-anchor":"middle"});t.style.fontSize="14px";t.style.fontWeight=on?"700":"400";}
+    const yl=y0+40+bh+16;
+    lbl(svg,x0,yl,"niveaux ISO 5817 :",{fs:10.5});
+    ["D","C","B","≥ B"].forEach((q,i)=>{const t=tx(svg,x0+(i+0.5)*bw,yl+16,q,{"text-anchor":"middle"});t.style.fontSize="12px";t.style.fill=i+1===x?"var(--eps)":"var(--muted)";if(i+1===x)t.style.fontWeight="700";});
+    setVB(svg,W,yl+24);
+    ro.innerHTML=nbsp("<span>EXC"+x+"</span><span>"+EXCX[3834][x]+"</span><span>ISO 5817 : "+EXCX.q5817[x].split(" (")[0]+"</span><span>CND bout à bout : "+EXCX.ndtBB[x]+"</span><span>coordination : "+EXCX.coord[x]+"</span>");
+    let s="CC"+cc+", "+(fat?"fatigue ou séisme DCM/DCH":"statique ou séisme DCL")+" : classe recommandée EXC"+x+". Système qualité "+EXCX[3834][x]+", niveau "+EXCX.q5817[x]+" de l'ISO 5817, CND complémentaires de "+EXCX.ndtBB[x]+" des bout à bout transversaux et de "+EXCX.ndtAngle[x]+" des cordons d’angle transversaux (a ≤ 12 mm, t ≤ 30 mm), coordination "+EXCX.coord[x]+" (S235 à S355, t ≤ 25 mm).";
+    if(x===3&&cc===3)s+=" Pour un ouvrage aux conséquences extrêmes, le marché peut imposer EXC4.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> la spécification d’exécution précise la classe et les exigences du projet.";
+  }
+  $$("#m5c .btn").forEach(b=>b.addEventListener("click",()=>{cc=+b.dataset.c;setOn("#m5c",b);draw();}));
+  $$("#m5f .btn").forEach(b=>b.addEventListener("click",()=>{fat=b.dataset.f==="1";setOn("#m5f",b);draw();}));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Raboutage de deux tôles d'épaisseurs différentes, avec une marche\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M8.0,30.0L80.0,30.0L80.0,58.0L8.0,58.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M84.0,37.0L152.0,37.0L152.0,51.0L84.0,51.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M78.0,36.0L86.0,36.0L86.0,52.0L78.0,52.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"80.0\" cy=\"37.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"80.0\" cy=\"51.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><line x1=\"30.0\" y1=\"44.0\" x2=\"12.0\" y2=\"44.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"6.0,44.0 12.0,41.0 12.0,47.0\" style=\"fill:var(--frc)\"/><line x1=\"130.0\" y1=\"44.0\" x2=\"150.0\" y2=\"44.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"156.0,44.0 150.0,47.0 150.0,41.0\" style=\"fill:var(--frc)\"/></svg>Ce raboutage de deux tôles d'épaisseurs différentes est :",o:["à préférer : la soudure est plus courte","acceptable seulement en fatigue","à éviter : la marche concentre l'effort, il faut délarder","à préférer si le cordon est bombé"],c:2,e:"La <b>marche</b> fait sauter la section : point chaud aux deux coins. On délarde la tôle épaisse en pente de 1/4 au plus."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Raidisseur avec un dégagement au-dessus d'une soudure de la tôle\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M8.0,58.0L152.0,58.0L152.0,68.0L8.0,68.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M72.0,14.0L88.0,14.0L88.0,58.0L86.0,58.0L85.7,56.1L84.9,54.5L83.5,53.1L81.9,52.3L80.0,52.0L78.1,52.3L76.5,53.1L75.1,54.5L74.3,56.1L74.0,58.0L72.0,58.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M68.0,56.0L74.0,56.0L74.0,58.0L68.0,58.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M86.0,56.0L92.0,56.0L92.0,58.0L86.0,58.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M78.5,58.0L81.5,58.0L81.5,68.0L78.5,68.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"74.0\" cy=\"58.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"86.0\" cy=\"58.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><line x1=\"30.0\" y1=\"63.0\" x2=\"12.0\" y2=\"63.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"6.0,63.0 12.0,60.0 12.0,66.0\" style=\"fill:var(--frc)\"/><line x1=\"130.0\" y1=\"63.0\" x2=\"150.0\" y2=\"63.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"156.0,63.0 150.0,66.0 150.0,60.0\" style=\"fill:var(--frc)\"/></svg>En fatigue, ce dégagement au pied du raidisseur :",o:["ajoute deux bouts de cordon, deux points chauds","supprime tout point chaud","améliore la tenue en fatigue","est exigé par l'EN 1090-2"],c:0,e:"Le dégagement interrompt le cordon : <b>deux extrémités, deux points chauds</b>. En fatigue, on meule la surépaisseur et l'on soude en continu."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Assemblage en T soudé par un seul cordon, fléchi par un effort horizontal\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M20.0,56.0L140.0,56.0L140.0,66.0L20.0,66.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M74.0,12.0L86.0,12.0L86.0,56.0L74.0,56.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M86.0,56.0L96.0,56.0L86.0,46.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"86.0\" cy=\"56.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><line x1=\"80.0\" y1=\"16.0\" x2=\"102.0\" y2=\"16.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"108.0,16.0 102.0,19.0 102.0,13.0\" style=\"fill:var(--frc)\"/></svg>Sous l'effort dessiné, ce cordon unique :",o:["travaille en compression pure","ouvre sa racine, qui agit comme une entaille","est le meilleur choix","ne reçoit aucun effort"],c:1,e:"La flexion ouvre le plan non soudé : <b>la racine devient une entaille</b>. On soude des deux côtés."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Raboutage de poutre en I par couvre-joints soudés\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M8.0,12.0L152.0,12.0L152.0,20.0L8.0,20.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M8.0,64.0L152.0,64.0L152.0,72.0L8.0,72.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M8.0,20.0L152.0,20.0L152.0,64.0L8.0,64.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><polyline points=\"80.0,12.0 80.0,72.0\" style=\"fill:none;stroke:var(--ink);stroke-width:1.1;stroke-dasharray:3 2\"/><path d=\"M56.0,6.0L104.0,6.0L104.0,12.0L56.0,12.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M56.0,72.0L104.0,72.0L104.0,78.0L56.0,78.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M52.0,12.0L56.0,12.0L56.0,8.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M104.0,12.0L108.0,12.0L104.0,8.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M52.0,72.0L56.0,72.0L56.0,76.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M104.0,72.0L108.0,72.0L104.0,76.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"56.0\" cy=\"12.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"104.0\" cy=\"12.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"56.0\" cy=\"72.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"104.0\" cy=\"72.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/></svg>Ce raboutage par couvre-joints soudés convient :",o:["en fatigue seulement","jamais","en statique et en fatigue","en statique, mais pas en fatigue"],c:3,e:"Acceptable <b>en statique</b> ; en fatigue, ses bouts de cordon transversaux sur les semelles tendues sont parmi les pires détails."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Nœud poteau-poutre soudé sans raidisseur dans le poteau\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M34.0,4.0L42.0,4.0L42.0,80.0L34.0,80.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M70.0,4.0L78.0,4.0L78.0,80.0L70.0,80.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M42.0,4.0L70.0,4.0L70.0,80.0L42.0,80.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M78.0,18.0L152.0,18.0L152.0,25.0L78.0,25.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M78.0,55.0L152.0,55.0L152.0,62.0L78.0,62.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M78.0,25.0L152.0,25.0L152.0,55.0L78.0,55.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M78.0,17.0L81.0,17.0L81.0,26.0L78.0,26.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M78.0,54.0L81.0,54.0L81.0,63.0L78.0,63.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"70.0\" cy=\"21.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><circle cx=\"70.0\" cy=\"58.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><line x1=\"150.0\" y1=\"50.0\" x2=\"150.0\" y2=\"68.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"150.0,74.0 147.0,68.0 153.0,68.0\" style=\"fill:var(--frc)\"/></svg>Pour que les semelles de la poutre passent leur effort dans le poteau, il manque :",o:["des raidisseurs dans le prolongement des semelles de la poutre","un couvre-joint","un trou de souris","un cordon discontinu"],c:0,e:"<b>Semelle face à semelle</b> : des raidisseurs de continuité dans le poteau reprennent les efforts des semelles de la poutre."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Nœud de treillis dont les axes des diagonales se croisent au-dessus de l'axe de la membrure\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M8.0,50.0L152.0,50.0L152.0,64.0L8.0,64.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M8.0,6.0L22.0,6.0L66.0,50.0L52.0,50.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M138.0,6.0L152.0,6.0L108.0,50.0L94.0,50.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><polyline points=\"8.0,57.0 152.0,57.0\" style=\"fill:none;stroke:var(--gam);stroke-width:1.1;stroke-dasharray:4 3\"/><polyline points=\"15.0,6.0 80.0,71.0\" style=\"fill:none;stroke:var(--gam);stroke-width:1.1;stroke-dasharray:4 3\"/><polyline points=\"145.0,6.0 80.0,71.0\" style=\"fill:none;stroke:var(--gam);stroke-width:1.1;stroke-dasharray:4 3\"/><polyline points=\"80.0,57.0 80.0,71.0\" style=\"fill:none;stroke:var(--gam);stroke-width:1.1\"/><circle cx=\"80.0\" cy=\"71.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/></svg>Dans ce nœud, l'écart entre le point de concours des diagonales et l'axe de la membrure :",o:["n'a aucun effet","réduit l'effort des diagonales","ne compte qu'en compression","crée un moment M = ΔN·e dans la membrure"],c:3,e:"L'excentricité e fait de la différence d'efforts ΔN un <b>moment M = ΔN·e</b> : à calculer, ou à supprimer en faisant concourir les axes."},
+    {q:"<svg viewBox=\"0 0 160 84\" role=\"img\" aria-label=\"Raidisseur transversal de PRS soudé aux deux semelles\" style=\"display:block;width:100%;max-width:300px;height:auto;margin:.45rem 0\"><path d=\"M8.0,10.0L152.0,10.0L152.0,17.0L8.0,17.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M8.0,67.0L152.0,67.0L152.0,74.0L8.0,74.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M8.0,17.0L152.0,17.0L152.0,67.0L8.0,67.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M76.0,17.0L84.0,17.0L84.0,67.0L76.0,67.0Z\" style=\"fill:color-mix(in srgb,var(--muted) 20%,var(--card));stroke:var(--ink);stroke-width:1\"/><path d=\"M73.0,17.0L87.0,17.0L87.0,20.0L73.0,20.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><path d=\"M73.0,64.0L87.0,64.0L87.0,67.0L73.0,67.0Z\" style=\"fill:color-mix(in srgb,var(--weld) 50%,var(--card));stroke:var(--weld);stroke-width:0.8\"/><circle cx=\"80.0\" cy=\"67.0\" r=\"4.5\" style=\"fill:color-mix(in srgb,var(--sig) 22%,transparent);stroke:var(--sig);stroke-width:1.6\"/><line x1=\"30.0\" y1=\"70.0\" x2=\"12.0\" y2=\"70.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"6.0,70.0 12.0,67.0 12.0,73.0\" style=\"fill:var(--frc)\"/><line x1=\"130.0\" y1=\"70.0\" x2=\"150.0\" y2=\"70.0\" style=\"stroke:var(--frc);stroke-width:2.2\"/><polygon points=\"156.0,70.0 150.0,73.0 150.0,67.0\" style=\"fill:var(--frc)\"/></svg>Sur une poutre sollicitée en fatigue, ce raidisseur soudé sur la semelle tendue :",o:["pose un cordon transversal sur la semelle tendue : mieux vaut l'arrêter avant","est indispensable","renforce la semelle tendue","n'a aucun effet en fatigue"],c:0,e:"Un cordon transversal sur une semelle tendue est un <b>point chaud de fatigue</b> : le raidisseur s'arrête avant la semelle tendue, sauf exigence de calcul."},
+    {q:"Quelle position de soudage de l'ISO 6947 est la plus favorable ?",o:["PE, au plafond","PA, à plat","PD, en angle au plafond","PG, verticale descendante"],c:1,e:"<b>PA</b>, à plat : taux de dépôt le plus fort, bain bien tenu. On retourne la pièce pour s'en rapprocher."},
+    {q:"Une buse de 16 mm doit atteindre la racine d'un angle de 30° entre deux pièces :",o:["elle l'atteint sans difficulté","elle l'atteint si l'on soude au plafond","l'angle ne change rien","elle ne l'atteint pas : l'angle est trop fermé"],c:3,e:"La buse s'arrête à (D/2)/tan(φ/2) = 8/tan 15° ≈ <b>30 mm</b> de la racine : bien trop loin pour un arc stable."},
+    {q:"Bâtiment courant, classe de conséquences CC2, charge statique : classe d'exécution recommandée ?",o:["EXC1","EXC2","EXC3","EXC4"],c:1,e:"Annexe C de l'EN 1993-1-1 : CC2 en statique, <b>EXC2</b>, la classe de la plupart des bâtiments."},
+    {q:"En EXC3, le niveau de qualité des soudures selon l'ISO 5817 est :",o:["D","C","B","aucun"],c:2,e:"EXC1, 2, 3 → niveaux D, C, <b>B</b> (EN 1090-2, 7.6.1)."},
+    {q:"En EXC2, l'étendue des CND complémentaires des soudures bout à bout transversales est de :",o:["0 %","5 %","10 %","20 %"],c:2,e:"<b>10 %</b> en EXC2, 20 % en EXC3, 0 % en EXC1 ; le contrôle visuel porte sur toutes les soudures."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour la suite":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="conception-cours5-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour la suite !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="conception-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conception, cours 4 : le comportement des structures soudées</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+
+/* propre au cours */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:1rem 0}
+.atlas figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:6px 8px 8px}
+.atlas svg{display:block;width:100%;height:auto;color:var(--ink)}
+.atlas figcaption{font-size:.86rem;line-height:1.3;color:var(--muted)}
+.atlas figcaption b{display:block;font-family:var(--font-head);font-size:1.02rem;font-weight:600;color:var(--ink)}
+details.lis{margin:1rem 0;padding:0 16px;border:1.5px solid var(--mat);border-left-width:6px;border-radius:4px;background:color-mix(in srgb,var(--mat) 6%,var(--card))}
+details.lis>summary{font-weight:700;padding:8px 0;cursor:pointer}
+details.lis[open]{padding-bottom:8px}
+.lab-figs{display:flex;flex-wrap:wrap;gap:12px;margin:.6rem 0;align-items:flex-start}
+.lab-figs>svg{width:auto;flex:3 1 330px;min-width:0}
+.lab-figs>svg.fig-micro{flex:2 1 240px}
+@media print{.atlas{grid-template-columns:repeat(4,1fr)}}
+svg[data-sym],svg[data-sym2]{display:block;width:100%;height:auto;color:var(--ink)}
+details.lis>summary svg{max-width:280px;margin:.45rem 0 .2rem}
+figure.anat{margin:1rem 0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 10px}
+figure.anat svg{display:block;width:100%;max-width:620px;height:auto;margin:auto}
+figure.anat figcaption{font-size:.88rem;color:var(--muted);margin-top:.3rem}
+.symrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:.6rem 0}
+.symrow figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.symrow figcaption{text-align:center;font-weight:700}
+figure.symsol{margin:.4rem 0;max-width:360px}
+.fiche .f svg{display:block;width:100%;max-width:210px;height:auto;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Conception des assemblages soudés, sujet 3.6 : comment une structure soudée tient, ou cède</p>
+        <h1>Le comportement des structures soudées : ductilité, instabilités, froid et feu</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>4 sur 5 : la structure entière sous des charges et des températures différentes</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 15 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>adaptation plastique et ductilité des cordons (cours 3 de la série) ; essai Charpy et transition ductile-fragile (Rupture, cours 2) ; diagramme FAD (Rupture, cours 4) ; courbe de fluage (Fluage, cours 1) ; moment quadratique (RDM, cours 8)</b></div>
+      <div><small>À la fin tu sais</small><b>distinguer charge statique, lentement variable et dynamique ; expliquer pourquoi la ductilité rend acceptables concentrations et contraintes résiduelles, et ce que fait une mise en charge ; calculer une charge critique d'Euler et reconnaître flambement, déversement et voilement ; choisir une qualité d'acier contre la rupture fragile ; prévoir la perte de résistance au chaud et une température critique ; organiser l'évaluation d'une structure existante</b></div>
+    </div>
+  </div>
+  <p class="lede">Une structure soudée ne cède pas toujours là où le calcul de ses cordons l'attend. Elle peut se rompre sans prévenir si le métal n'est plus ductile, se dérober d'un coup par instabilité, casser comme du verre par grand froid ou s'affaisser dans un incendie. Ce cours parcourt ces comportements pour un concepteur : ductilité et contraintes résiduelles, instabilités, froid, chaud et feu, puis l'évaluation d'une structure en service. Les manipulations font passer une mise en charge sur un joint, flamber une colonne et chauffer une poutre jusqu'à sa température critique.</p>
+
+  <h4>Le code couleur de la série</h4>
+
+  <div class="cc" role="img" aria-label="Code couleur : les contraintes et les menaces en rouge et violet, les choix du concepteur en vert, les résistances en bleu, les déformations en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les menaces</small><div class="cc-syms"><span class="sig">σ<sub>r</sub></span><span class="tau">N<sub>cr</sub></span><span class="tau">θ</span></div><p><span class="sig">rouge</span> : les contraintes (résiduelles, thermiques, appliquées) ; <span class="tau">violet</span> : ce qui fait céder sans prévenir (instabilité, froid, feu)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les choix</small><div class="cc-syms"><span class="mat">L</span><span class="mat">J2</span><span class="mat">μ<sub>0</sub></span></div><p>en <span class="mat">vert</span> : ce que décide le concepteur (section, longueur et appuis, nuance et sous-nuance, protection au feu)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les résultats</small><div class="cc-syms"><span class="eps">f<sub>y</sub></span><span class="eps">k<sub>y,θ</sub></span><span class="gam">δ</span></div><p><span class="eps">bleu</span> : ce que le métal oppose (limite d'élasticité, résistance réduite, résilience) ; <span class="gam">bleu-vert</span> : les déformations, flèches et redistributions</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit (efforts F, moments M).</div>
+    <div><b>Noir</b> : la géométrie dessinée (pièces hachurées, cotes).</div>
+    <div><b class="wcol">Bronze</b> : le métal fondu dans les coupes, et les encadrés « métier » 🔥 tournés vers le bureau d'études et l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 Ductilité et contraintes résiduelles</a>
+    <a href="#c2">2 Les instabilités</a>
+    <a href="#c3">3 Le froid</a>
+    <a href="#c4">4 Le chaud et le feu</a>
+    <a href="#c5">5 Évaluer une structure</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f">pointe → plastification → redistribution</div>Un métal ductile écrête les pointes de contrainte et fait travailler toute la section (cours 3 de la série).</div>
+    <div><div class="f">KV(T) · T<sub>27J</sub></div>Sous sa température de transition, l'acier casse fragile ; la résilience Charpy la situe (Rupture, cours 2).</div>
+    <div><div class="f">I = b·h³/12 · i = √(I/A)</div>Moment quadratique et rayon de giration d'une section (RDM, cours 8).</div>
+  </div>
+
+  <div class="def"><b>📘 Le sujet du planning</b> : <b>3.6 « Comp. structure »</b>, dans le domaine « Comportement des structures soudées sous différents types de chargement » du référentiel de l'IIW. Attendus de l'IWE : expliquer comment une structure soudée réagit à une charge statique, dynamique, au froid et au chaud ; relier ce comportement au choix des matériaux, à la conception et à la fabrication ; évaluer une structure et décider d'une réparation.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1993-1-1</b> : calcul des structures en acier, dont le flambement ; <b>EN 1993-1-2</b> : calcul au feu ; <b>EN 1993-1-10</b> : choix des qualités d'acier vis-à-vis de la ténacité. <b>E</b> : module d'Young (210 000 MPa) ; <b>α</b> : coefficient de dilatation (12 × 10<sup>−6</sup> K<sup>−1</sup>) ; <b>N<sub>cr</sub></b> : charge critique d'Euler ; <b>λ</b> : élancement ; <b>k<sub>y,θ</sub></b> : réduction de la limite d'élasticité à la température θ ; <b>μ<sub>0</sub></b> : taux d'utilisation ; <b>ECA</b> : analyse critique des défauts (<i>engineering critical assessment</i>). Les manipulations sont des modèles pédagogiques.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le soudage modifie justement ce qui gouverne ces comportements : il crée des contraintes résiduelles, des zones moins tenaces, des déformations qui amorcent le flambement. Le coordinateur en soudage doit savoir quand ces effets restent sans gravité, et quand ils décident de la tenue de l'ouvrage.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div><b>1 Types de joints et préparations</b>Assemblages, pleine pénétration, gorge, chanfreins, métal à déposer.</div>
+    <div><b>2 Symboles et tolérances</b>Écrire un joint sur un plan (ISO 2553), tolérances générales (ISO 13920).</div>
+    <div><b>3 Calculer les soudures</b>Section de gorge, critère de l'EN 1993-1-8, bout à bout, groupes de cordons, ductilité.</div>
+    <div class="here"><b>4 Le comportement des structures soudées</b>Ductilité et contraintes résiduelles, instabilités, froid, chaud et feu, évaluation.</div>
+    <div><b>5 Concevoir une construction soudée</b>Règles de bonne conception, profilés, poutres, treillis, classes d'exécution.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>Ductilité et contraintes résiduelles</b><p>Pourquoi un métal ductile pardonne, et ce que fait une épreuve.</p></li>
+    <li><span class="dot">2</span><b>Les instabilités</b><p>Flambement, déversement, voilement.</p></li>
+    <li><span class="dot">3</span><b>Le froid</b><p>La transition ductile-fragile et le choix de la qualité.</p></li>
+    <li><span class="dot">4</span><b>Le chaud et le feu</b><p>Dilatation bridée, perte de résistance, température critique.</p></li>
+    <li><span class="dot">5</span><b>Évaluer une structure</b><p>Inspecter, recalculer, juger les défauts, réparer.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>Ductilité, concentrations et contraintes résiduelles</h2><p>Pourquoi un métal ductile pardonne, et ce que fait une mise en charge</p></div>
+    <div class="c-img"><span class="ico">🎻</span><span><small>Image à retenir</small>La corde de violon : le cordon refroidi reste tendu entre des tôles comprimées ; une forte mise en charge le fait céder un peu et le détend</span></div>
+  </div>
+
+  <p>Un cordon qui refroidit veut se raccourcir, mais les tôles froides l'en empêchent : il reste <span class="sig">tendu</span>, souvent jusqu'à la limite d'élasticité, et les tôles voisines restent <span class="sig">comprimées</span>. Ces contraintes résiduelles existent sans aucune charge. Dans un métal ductile, elles peuvent se redistribuer quand la zone tendue plastifie. Après décharge, une partie subsiste généralement ; dans un métal fragile, elles s'ajoutent à la charge et peuvent suffire à rompre.</p>
+
+  <div class="def"><b>📖 Charges et contraintes.</b> Une charge <b>statique</b> ne varie pas ou très peu ; <b>lentement variable</b>, elle change de valeur ou de place (pont roulant) et peut finir en fatigue ; <b>dynamique</b>, elle frappe ou vibre (choc, machine, houle). Les efforts parasites (vent, dilatation jour-nuit, vibrations) font d'une structure « statique » une structure en fatigue. Les <b>concentrations de contraintes</b> viennent de la géométrie, des défauts, du bridage et des <span class="sig">contraintes résiduelles</span>, qui sont auto-équilibrées : leur somme sur la section est nulle.</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">σ<sub>r</sub></span> ≈ <span class="eps">f<sub>y</sub></span> dans le cordon</span><span>après une mise en charge à <span class="frc">σ<sub>m</sub></span> : σ<sub>r,max</sub> ≈ f<sub>y</sub> − σ<sub>m</sub></span></div><p class="cap">Modèle d'un métal parfaitement plastique : sous la charge, la zone tendue plafonne à f<sub>y</sub> ; à la décharge, toute la section se détend élastiquement de σ<sub>m</sub>.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : la mise en charge qui détend</p>
+    <p class="lab-sub">Profil des contraintes en travers d'un joint en S235 : règle la largeur de la zone tendue et la charge d'épreuve, puis charge et décharge.<span class="predict">🔮 Prédis d'abord : après une épreuve à 150 MPa, que reste-t-il des 235 MPa résiduels ?</span></p>
+    <div class="btns" id="m1pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Charger puis décharger</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m1s">Contrainte d'épreuve moyenne <b>σ<sub>m</sub></b></label><input type="range" id="m1s" min="0" max="220" step="10" value="150"><output id="m1so"></output></div>
+    <div class="ctrl"><label for="m1c">Largeur relative de la zone tendue <b>c</b></label><input type="range" id="m1c" min="0.05" max="0.4" step="0.05" value="0.15"><output id="m1co"></output></div>
+    <svg id="m1svg" role="img" aria-label="Profil des contraintes en travers d'un joint soudé, avant, pendant et après la mise en charge"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Joint en S235, zone tendue de 15 % de la largeur : σ<sub>r</sub> = 235 MPa dans le cordon, et <span class="m">−235 × 0,15/0,85 = −41 MPa</span> dans les tôles. Sous une épreuve à 150 MPa, la zone tendue plafonne à 235 MPa et les tôles montent à 135 MPa. Après décharge, il reste <span class="m">235 − 150 = 85 MPa</span> dans le cordon et −15 MPa dans les tôles : la mise en charge a détendu le joint aux deux tiers. C'est l'un des effets d'une épreuve hydraulique d'un appareil à pression.</p>
+
+  <p><b>Ce que les contraintes résiduelles changent.</b> En traction statique, une section ductile peut atteindre sa résistance plastique malgré une plastification locale précoce. Ce raisonnement suppose une redistribution suffisante et l’absence d’instabilité. Les contraintes résiduelles s'ajoutent à la charge dans un métal fragile (chapitre 3), favorisent la corrosion sous contrainte, abaissent la charge de flambement des pièces comprimées (chapitre 2), déforment les pièces usinées et rendent la tenue en fatigue des soudures presque indifférente à la contrainte moyenne. Les remèdes : moins de bridage à la conception, traitement thermique de détente (Soudabilité, cours 4), mise en charge contrôlée.</p>
+
+  <div class="warn"><b>⚠️ Piège : modifier une structure en service sans la repenser.</b> Percer un trou, entailler une semelle ou souder un support « en passant » crée une concentration et des contraintes résiduelles nouvelles : toute modification se justifie comme une conception.</div>
+  <div class="mnemo"><b>🧠 Tendu dans le cordon, comprimé autour, effacé par la plasticité.</b></div>
+  <div class="weld"><b>🔥 Statique, vraiment ?</b> Avant d'appliquer un calcul statique, cherche les efforts qui varient : vent sur un mât, vibrations d'une machine, dilatation d'une longue structure bridée. On les découvre trop souvent à l'expertise après rupture.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : ductile ou non</summary>
+    <p>Les aciers de construction courants sont ductiles à la température de service : un défaut ou une concentration non prévue y plastifie localement sans rompre. Les aciers à très haute limite d'élasticité, un métal fondu mal choisi, une zone affectée durcie ou une température trop basse réduisent cette marge : la redistribution n'a plus lieu et la rupture survient à la première surcharge. La ductilité est donc une exigence de sécurité à part entière, qu'on vérifie par l'allongement (traction) et par la résilience (Charpy).</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Contraintes résiduelles : traction ≈ f<sub>y</sub> au cordon, compression autour, somme nulle.</li>
+      <li>En traction ductile, la plastification redistribue les contraintes. En compression, vérifier aussi le flambement.</li>
+      <li>Elles comptent en fatigue, rupture fragile, corrosion sous contrainte et flambement.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Les instabilités</h2><p>Flambement, déversement, voilement</p></div>
+    <div class="c-img"><span class="ico">📏</span><span><small>Image à retenir</small>La règle qu'on pousse par les bouts : elle tient droite, puis se courbe d'un coup ; il suffisait d'un rien</span></div>
+  </div>
+
+  <p>Pousse une règle par ses deux bouts : elle reste droite, puis d'un coup se courbe, sans que la charge ait beaucoup augmenté. Ce n'est pas le métal qui a cédé, c'est la forme : une pièce comprimée et élancée trouve un équilibre plus facile en fléchissant. C'est une <span class="tau">instabilité</span> : elle survient souvent sous la limite d'élasticité, et sans prévenir.</p>
+
+  <div class="def"><b>📖 Trois instabilités.</b> Le <b>flambement</b> : une barre comprimée fléchit latéralement. Le <b>déversement</b> : la semelle comprimée d'une poutre fléchie flambe de côté en tordant la poutre. Le <b>voilement</b> : une plaque mince comprimée ou cisaillée, l'âme d'une PRS par exemple, gondole hors de son plan. Pour une barre parfaite, Euler donne la charge critique ; elle dépend de la raideur EI, de la <span class="mat">longueur de flambement</span> L<sub>cr</sub> = K·L, fixée par les appuis, et de l'<b>élancement</b> λ = L<sub>cr</sub>/i, avec i = √(I/A).</div>
+
+  <div class="fx"><div class="row big"><span><span class="tau">N<sub>cr</sub></span> = π²·E·I/L<sub>cr</sub>²</span><span>λ<sub>1</sub> = π·√(E/f<sub>y</sub>)</span><span>λ̄ = λ/λ<sub>1</sub></span></div><p class="cap">K = 1 bi-articulée ; 2 encastrée-libre ; 0,7 encastrée-articulée ; 0,5 bi-encastrée. λ<sub>1</sub> = 93,9 pour le S235, 76,4 pour le S355. Si λ̄ dépasse 1, Euler gouverne avant la plastification.</p></div>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la colonne qui flambe</p>
+    <p class="lab-sub">Tube carré en S235 : règle sa longueur, sa largeur et ses appuis ; le point se place sur la courbe d'Euler, sous le plafond de plastification.<span class="predict">🔮 Prédis d'abord : encastrer la colonne en pied, sans tête retenue, l'aide-t-il ou la pénalise-t-il ?</span></p>
+    <div class="btns" id="m2k">
+      <button class="btn on" data-k="1" type="button">Bi-articulée, K = 1</button>
+      <button class="btn" data-k="2" type="button">Encastrée-libre, K = 2</button>
+      <button class="btn" data-k="0.5" type="button">Bi-encastrée, K = 0,5</button>
+    </div>
+    <div class="ctrl"><label for="m2l">Longueur <b>L</b></label><input type="range" id="m2l" min="1" max="8" step="0.5" value="4"><output id="m2lo"></output></div>
+    <div class="ctrl"><label for="m2b">Largeur du tube <b>b</b> (épaisseur b/20)</label><input type="range" id="m2b" min="60" max="200" step="10" value="100"><output id="m2bo"></output></div>
+    <svg id="m2svg" role="img" aria-label="Courbe d'Euler et plafond de plastification en fonction de l'élancement"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Tube 100 × 5 mm de 4 m, bi-articulé : <span class="m">A = 1 900 mm²</span>, <span class="m">I = 2,87 × 10<sup>6</sup> mm<sup>4</sup></span>, <span class="m">i = 38,8 mm</span>, <span class="m">λ = 4 000/38,8 = 103</span>. <span class="m">N<sub>cr</sub> = π² × 210 000 × 2,87 × 10<sup>6</sup>/4 000² = 371 kN</span>, sous la charge de plastification <span class="m">N<sub>pl</sub> = 1 900 × 235 = 447 kN</span> : λ̄ = 1,10, le flambement gouverne. Encastrée en pied et libre en tête, la même colonne ne porterait plus que 93 kN.</p>
+
+  <p><b>La réalité est moins bonne qu'Euler.</b> Une barre réelle n'est jamais droite ni sans contraintes : défaut de rectitude, excentricité de la charge et contraintes résiduelles de compression laissées par le soudage dans les semelles font fléchir la barre avant N<sub>cr</sub>. L'EN 1993-1-1 en tient compte par des courbes de flambement, plus basses pour les sections soudées que pour les laminées. <b>Parades</b> : réduire la longueur de flambement (appuis intermédiaires, contreventements), choisir des sections raides et fermées, maintenir latéralement la semelle comprimée contre le déversement, raidir les âmes minces contre le voilement, et tenir les tolérances de rectitude et de planéité à la fabrication.</p>
+
+  <div class="warn"><b>⚠️ Piège : la compression « qui passe » à la contrainte.</b> Une barre comprimée peut avoir une contrainte bien sous f<sub>y</sub> et flamber quand même : on vérifie toujours la stabilité, pas seulement la section.</div>
+  <div class="mnemo"><b>🧠 Longueur au carré.</b> Doubler la longueur de flambement divise la charge critique par quatre.</div>
+  <div class="weld"><b>🔥 À l'atelier :</b> le soudage d'une PRS ou d'un caisson laisse des flèches et des voilements de tôle. Une séquence de soudage symétrique et le respect des tolérances de rectitude font partie de la résistance au flambement de la pièce.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le flambement d'ensemble</summary>
+    <p>Une structure n'est pas une collection de barres isolées : un portique peut flamber d'ensemble, ses poteaux se déplaçant ensemble latéralement, avec une longueur de flambement bien supérieure à leur hauteur si rien ne les retient. On s'en protège par des contreventements ou des nœuds rigides, et le calcul tient compte des déformations de toute la structure.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>N<sub>cr</sub> = π²EI/(K·L)² : les appuis fixent K, la longueur compte au carré.</li>
+      <li>Imperfections et contraintes résiduelles font flamber avant Euler.</li>
+      <li>Déversement : maintenir la semelle comprimée ; voilement : raidir l'âme.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Le froid et le choix de la qualité</h2><p>La transition ductile-fragile, l'épaisseur, et la sous-nuance qui convient</p></div>
+    <div class="c-img"><span class="ico">🍫</span><span><small>Image à retenir</small>La barre de chocolat : tiède, elle plie ; sortie du congélateur, elle casse net</span></div>
+  </div>
+
+  <p>Un acier ferritique change de caractère avec la température : ductile quand il fait doux, il devient <span class="tau">fragile</span> sous sa température de transition et casse alors sans déformation, à une contrainte parfois bien inférieure à sa limite d'élasticité. Pour une structure soudée, qui porte toujours des défauts et des contraintes résiduelles, la règle est simple : la transition doit rester sous la température minimale de service.</p>
+
+  <div class="def"><b>📖 La transition et ce qui la déplace.</b> L'essai Charpy situe la transition : l'énergie <span class="eps">KV</span> chute d'un palier ductile à un palier fragile (Rupture, cours 2). La transition remonte, donc le danger aussi, quand l'<b>épaisseur</b> augmente (plus de triaxialité), quand la <b>vitesse</b> de chargement croît (choc), avec un <b>écrouissage</b> à froid suivi d'un vieillissement, et dans une zone affectée ou un métal fondu mal maîtrisés. Les <span class="mat">sous-nuances</span> des aciers de construction garantissent une énergie à une température : <b>JR</b> 27 J à +20 °C, <b>J0</b> 27 J à 0 °C, <b>J2</b> 27 J à −20 °C, <b>K2</b> 40 J à −20 °C (EN 10025-2).</div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Facteur (EN 1993-1-10)</th><th>Effet sur la qualité exigée</th></tr>
+    <tr><td>Température minimale de service plus basse</td><td>sous-nuance plus tenace</td></tr>
+    <tr><td>Tôle plus épaisse</td><td>sous-nuance plus tenace, ou épaisseur limitée</td></tr>
+    <tr><td>Contrainte de service plus élevée</td><td>sous-nuance plus tenace</td></tr>
+    <tr><td>Formage à froid, vitesse de chargement</td><td>corrections défavorables de la température de référence</td></tr>
+  </table></div>
+  <p class="cap">L'EN 1993-1-10 donne, pour chaque nuance et sous-nuance, l'épaisseur maximale admise selon la température de référence et le niveau de contrainte. Le tableau ci-dessus résume sa logique, sans ses valeurs.</p>
+
+  <p><b>Exemple.</b> Une même nuance S355 peut convenir en J2 à −30 °C pour une tôle mince et ne plus convenir à −10 °C en très forte épaisseur : la température d'essai n'est pas la température de service, et l'épaisseur pèse autant que le froid. Le soudage doit suivre : le mode opératoire est qualifié avec des essais de résilience dans le métal fondu et la zone affectée, à la température exigée pour le métal de base, et l'apport est choisi pour la même ténacité.</p>
+
+  <div class="warn"><b>⚠️ Piège : choisir la sous-nuance sur la seule température.</b> À −20 °C, un J2 peut suffire en 20 mm et ne plus suffire en 80 mm : l'épaisseur et la contrainte entrent dans le choix au même titre que le froid.</div>
+  <div class="mnemo"><b>🧠 JR, J0, J2 : vingt, zéro, moins vingt.</b> Les chiffres de la sous-nuance disent la température d'essai ; la lettre K, 40 J au lieu de 27.</div>
+  <div class="weld"><b>🔥 Le soudeur et le froid :</b> un cordon trop rapide sur une tôle épaisse durcit la zone affectée et remonte sa transition ; une énergie trop forte grossit le grain et fait de même. Le mode opératoire qualifié, avec ses résiliences, fixe la fenêtre à respecter (Soudabilité, cours 1 et 2).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : du Charpy à la mécanique de la rupture</summary>
+    <p>L'énergie Charpy est un indicateur, pas une ténacité utilisable dans un calcul. Quand un défaut est connu ou supposé, on passe à la mécanique de la rupture : ténacité K<sub>IC</sub>, CTOD ou J, et diagramme FAD qui confronte rupture fragile et ruine plastique (Rupture, cours 4). Les règles de l'EN 1993-1-10 en sont d'ailleurs déduites, avec un défaut de référence et des corrélations entre résilience et ténacité.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Transition sous la température minimale de service, toujours.</li>
+      <li>Épaisseur, contrainte et froid choisissent ensemble la sous-nuance.</li>
+      <li>JR, J0, J2 : 27 J à +20, 0, −20 °C ; K2 : 40 J à −20 °C.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Le chaud et le feu</h2><p>Dilatation bridée, perte de résistance, température critique</p></div>
+    <div class="c-img"><span class="ico">🕯️</span><span><small>Image à retenir</small>La bougie : chauffée, la poutre ne fond pas, elle ramollit ; vers 600 °C, elle ne garde que la moitié de sa résistance</span></div>
+  </div>
+
+  <p>Chauffé, l'acier fait deux choses : il se <span class="gam">dilate</span>, et il perd de sa <span class="eps">résistance</span>. Libre de s'allonger, une pièce chaude n'a aucune contrainte ; bridée, elle se met en compression. Plus chaude encore, elle ne porte plus sa charge : dans un incendie, une poutre en acier ne fond pas, elle s'affaisse quand sa résistance réduite tombe sous l'effort qu'elle porte.</p>
+
+  <div class="def"><b>📖 Dilatation et résistance à chaud.</b> L'allongement libre vaut α·ΔT·L, avec α = 12 × 10<sup>−6</sup> K<sup>−1</sup> ; empêché, il crée σ = E·α·ΔT. La limite d'élasticité effective devient <span class="eps">f<sub>y,θ</sub></span> = <span class="eps">k<sub>y,θ</sub></span>·f<sub>y</sub> : selon l'EN 1993-1-2, k<sub>y,θ</sub> vaut 1 jusqu'à 400 °C, puis 0,78 à 500 °C, 0,47 à 600 °C, 0,23 à 700 °C. Le <span class="mat">taux d'utilisation</span> μ<sub>0</sub> rapporte l'effort en situation d'incendie à la résistance de l'élément à froid ; la <b>température critique</b> est celle où la résistance réduite égale cet effort, k<sub>y,θ</sub> = μ<sub>0</sub>.</div>
+
+  <div class="fx"><div class="row big"><span><span class="sig">σ</span> = E·α·ΔT</span><span><span class="eps">f<sub>y,θ</sub></span> = k<sub>y,θ</sub>·f<sub>y</sub></span><span>θ<sub>cr</sub> : k<sub>y,θ</sub> = μ<sub>0</sub></span></div><p class="cap">Principe pour un élément sans instabilité ; l'EN 1993-1-2 donne une formule de la température critique fondée sur le même principe. Au-delà d'environ 400 °C, l'acier au carbone flue aussi sous charge (Fluage, cours 1).</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : la poutre dans l'incendie</p>
+    <p class="lab-sub">Règle le taux d'utilisation de la poutre, puis laisse monter la température : la courbe donne la part de résistance qui reste.<span class="predict">🔮 Prédis d'abord : une poutre moins chargée tient-elle plus chaud ou moins chaud ?</span></p>
+    <div class="btns" id="m3pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ L'incendie</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m3m">Taux d'utilisation <b>μ<sub>0</sub></b></label><input type="range" id="m3m" min="0.25" max="1" step="0.05" value="0.6"><output id="m3mo"></output></div>
+    <div class="ctrl"><label for="m3t">Température de l'acier <b>θ</b></label><input type="range" id="m3t" min="20" max="700" step="10" value="20"><output id="m3to"></output></div>
+    <svg id="m3svg" role="img" aria-label="Réduction de la limite d'élasticité de l'acier avec la température, et taux d'utilisation"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemples.</b> Une barre bridée chauffée de 50 K prend <span class="m">σ = 210 000 × 12 × 10<sup>−6</sup> × 50 = 126 MPa</span> de compression ; de 100 K, 252 MPa : elle plastifie ou flambe. Une poutre utilisée à μ<sub>0</sub> = 0,6 cède quand k<sub>y,θ</sub> tombe à 0,6, entre 500 et 600 °C : <span class="m">θ<sub>cr</sub> = 500 + (0,78 − 0,60)/(0,78 − 0,47) × 100 ≈ 558 °C</span>. Moins chargée, à μ<sub>0</sub> = 0,4, elle tient jusque vers 629 °C. Pour retarder l'échauffement : peinture intumescente, plaques ou projection isolantes, sections massives.</p>
+
+  <div class="warn"><b>⚠️ Piège : croire qu'une structure chaude libre est sans contrainte.</b> Libre, oui ; mais une poutre longue entre deux appuis fixes, ou chauffée d'un seul côté, se met en compression ou fléchit sous son propre gradient de température.</div>
+  <div class="mnemo"><b>🧠 400, 500, 600, 700 → 1 ; 0,78 ; 0,47 ; 0,23.</b> Au-delà de 400 °C, l'acier perd environ un quart, puis la moitié, puis les trois quarts de sa limite d'élasticité.</div>
+  <div class="weld"><b>🔥 Soudure et chaleur :</b> un assemblage de métaux de dilatations différentes (inox sur acier au carbone, par exemple) se fatigue à chaque cycle thermique ; on prévoit des pièces de transition ou des formes souples (Cr-Mo, cours 5).</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : chaud de service et feu</summary>
+    <p>Une structure qui travaille durablement à chaud (chaudières, tuyauteries de vapeur) se calcule au fluage, sur des durées de dizaines de milliers d'heures, avec des aciers résistants au fluage (Fluage, cours 1 et 2 ; Cr-Mo). Le feu est un accident court : on vérifie que la structure tient pendant la durée exigée, par exemple 30, 60 ou 90 minutes, sous des charges réduites, avec la résistance réduite de l'EN 1993-1-2. La massiveté de la section, rapport de sa surface exposée à son volume, règle la vitesse d'échauffement.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Bridée, une pièce chauffée prend σ = E·α·ΔT : 126 MPa pour 50 K.</li>
+      <li>k<sub>y,θ</sub> = 1 jusqu'à 400 °C ; 0,78 à 500 ; 0,47 à 600 ; 0,23 à 700.</li>
+      <li>Température critique : k<sub>y,θ</sub> = μ<sub>0</sub> ; moins chargée, la poutre tient plus chaud.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Évaluer une structure</h2><p>Inspecter, recalculer, juger les défauts, réparer</p></div>
+    <div class="c-img"><span class="ico">🩺</span><span><small>Image à retenir</small>Le médecin : interroger, examiner, mesurer, puis traiter ou surveiller</span></div>
+  </div>
+
+  <p>Une structure en service change : elle se corrode, se fissure, reçoit un choc ou un incendie, change d'usage. L'évaluer, c'est faire comme un médecin : <b>interroger</b> son histoire, l'<b>examiner</b>, <b>mesurer</b> ce qui compte, puis décider de la <b>réparer</b>, de la renforcer ou de la surveiller.</p>
+
+  <div class="def"><b>📖 Les étapes.</b> ① <b>Documents</b> : plans, nuances, certificats matière, modes opératoires de soudage, procès-verbaux de contrôle, historique des charges. ② <b>Inspection</b> visuelle, puis <b>CND</b> ciblés : ultrasons pour les fissures, radiographie pour les défauts volumiques (CND, cours 1), magnétoscopie ou ressuage en surface ; mesures d'épaisseur et de flèche. ③ <b>Essais</b> sur prélèvements si la matière est inconnue : traction, résilience, dureté. ④ <b>Recalcul</b> sous les charges réelles. ⑤ <b>Analyse critique des défauts</b> (ECA) : un défaut connu est accepté s'il reste loin de la rupture fragile et de la ruine plastique, ce que dit le diagramme FAD (Rupture, cours 4), et en fatigue s'il ne grandira pas jusqu'à la taille critique avant la prochaine inspection. ⑥ <b>Décision</b>.</div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Situation</th><th>Ce qu'on regarde d'abord</th></tr>
+    <tr><td>Fissure trouvée en service</td><td>origine (fatigue, fragile, corrosion sous contrainte), taille, ECA</td></tr>
+    <tr><td>Après un incendie</td><td>déformations, dureté, état des assemblages, prélèvements si doute</td></tr>
+    <tr><td>Changement d'usage</td><td>nouvelles charges, fatigue nouvelle, recalcul des assemblages</td></tr>
+    <tr><td>Corrosion</td><td>épaisseurs restantes, piqûres en pied de cordon, recalcul</td></tr>
+  </table></div>
+
+  <p><b>Réparer par soudage.</b> On ne ressoude pas une fissure sans l'avoir comprise : on l'affouille jusqu'au métal sain, contrôlé par ressuage ou magnétoscopie, on prépare le chanfrein, on soude selon un mode opératoire qualifié adapté au métal existant (préchauffage, apport, énergie), on traite thermiquement si nécessaire, puis on contrôle. Une fissure de fatigue qui revient dit que le détail est mauvais : on le modifie, sinon la réparation refissurera au même endroit. Après un incendie, un acier de construction refroidi retrouve souvent l'essentiel de sa résistance, mais les déformations et l'état des assemblages restent à juger.</p>
+
+  <div class="warn"><b>⚠️ Piège : réparer sans comprendre.</b> Meuler et recharger une fissure sans connaître sa cause, c'est préparer la suivante, souvent plus grande, au pied de la réparation.</div>
+  <div class="mnemo"><b>🧠 Interroger, examiner, mesurer, juger, traiter.</b></div>
+  <div class="weld"><b>🔥 Le dossier fait la moitié du diagnostic :</b> un mode opératoire, un certificat matière et un procès-verbal de contrôle bien archivés évitent des prélèvements et des semaines d'incertitude le jour où il faut évaluer.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : les guides d'évaluation</summary>
+    <p>Les analyses critiques de défauts suivent des guides comme le BS 7910 ou l'API 579-1/ASME FFS-1 : ils fixent les données à réunir (géométrie du défaut, contraintes primaires et résiduelles, ténacité), les niveaux d'analyse, des plus simples et prudents aux plus détaillés, et la façon de traiter la fatigue et le fluage. Les contraintes résiduelles de soudage y comptent explicitement, d'où l'intérêt d'un traitement de détente ou d'une mise en charge préalable.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Documents, inspection et CND, essais, recalcul, ECA, décision.</li>
+      <li>Un défaut est acceptable s'il reste loin de la courbe du FAD.</li>
+      <li>Réparer seulement une fissure comprise ; modifier le détail qui l'a fait naître.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : vérifier une colonne de mezzanine, puis juger une poutre après un incendie</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : formule littérale, puis valeurs (longueurs en mm, efforts en kN, contraintes en MPa). Le premier exercice se vérifie dans la manipulation 2 ; le second se rejoue dans la manipulation 3.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : la colonne de mezzanine <span class="lvtag">★ application · chapitres 1 et 2</span></h4>
+    <p>Une colonne en tube carré 120 × 6 mm, en S235, de 3,5 m, articulée à ses deux extrémités, porte N<sub>Ed</sub> = 300 kN. E = 210 000 MPa.</p>
+    <p class="q"><b>a)</b> Calcule A, I et le rayon de giration i.</p>
+    <p class="q"><b>b)</b> Calcule l'élancement λ, la charge critique d'Euler N<sub>cr</sub> et l'élancement réduit λ̄.</p>
+    <p class="q"><b>c)</b> Compare à N<sub>pl</sub> et à N<sub>Ed</sub>. Le calcul est-il fini ?</p>
+    <p class="q"><b>d)</b> La colonne est ressoudée sur place après un choc qui l'a légèrement courbée. Qu'est-ce que cela change ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> Intérieur 108 mm : <span class="m">A = 120² − 108² = 2 736 mm²</span> ; <span class="m">I = (120<sup>4</sup> − 108<sup>4</sup>)/12 = 5,94 × 10<sup>6</sup> mm<sup>4</sup></span> ; <span class="m">i = √(5,94 × 10<sup>6</sup>/2 736) = 46,6 mm</span>.</p>
+      <p><b>b)</b> <span class="m">λ = 3 500/46,6 = 75</span> ; <span class="m">N<sub>cr</sub> = π² × 210 000 × 5,94 × 10<sup>6</sup>/3 500² = 1 005 kN</span> ; <span class="m">λ̄ = 75/93,9 = 0,80</span>.</p>
+      <p><b>c)</b> <span class="m">N<sub>pl</sub> = 2 736 × 235 = 643 kN</span>. N<sub>Ed</sub> = 300 kN reste loin des deux, mais le calcul n'est pas fini : la résistance réelle au flambement, χ·N<sub>pl</sub>, se lit sur la courbe de flambement de l'EN 1993-1-1, sous N<sub>pl</sub> et sous Euler.</p>
+      <p><b>d)</b> La courbure initiale et les contraintes résiduelles de la réparation abaissent la charge de flambement : on mesure le défaut de rectitude, on le compare aux tolérances et l'on recalcule ; au besoin on redresse ou l'on remplace.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : la poutre dans l'incendie <span class="lvtag">★★ synthèse · chapitres 4 et 5 · rejouable dans la manipulation 3</span></h4>
+    <p>Une poutre en S355 travaille, en situation d'incendie, à un taux d'utilisation μ<sub>0</sub> = 0,5. Données : k<sub>y,θ</sub> = 1 jusqu'à 400 °C, 0,78 à 500 °C, 0,47 à 600 °C, 0,23 à 700 °C ; α = 12 × 10<sup>−6</sup> K<sup>−1</sup>.</p>
+    <p class="q"><b>a)</b> Quelle est sa température critique ?</p>
+    <p class="q"><b>b)</b> À 550 °C, quelle limite d'élasticité lui reste-t-il ?</p>
+    <p class="q"><b>c)</b> Avant de s'affaisser, la poutre, bridée entre deux voiles, chauffe de 80 K : quelle compression subit-elle ?</p>
+    <p class="q"><b>d)</b> Après l'incendie, comment l'évaluer ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> k<sub>y,θ</sub> = 0,5 entre 500 et 600 °C : <span class="m">θ<sub>cr</sub> = 500 + (0,78 − 0,50)/(0,78 − 0,47) × 100 = 590 °C</span>.</p>
+      <p><b>b)</b> <span class="m">k<sub>y,550</sub> = (0,78 + 0,47)/2 = 0,625</span> ; <span class="m">f<sub>y,θ</sub> = 0,625 × 355 = 222 MPa</span>.</p>
+      <p><b>c)</b> <span class="m">σ = 210 000 × 12 × 10<sup>−6</sup> × 80 = 202 MPa</span>, de quoi pousser les appuis ou faire flamber la poutre avant même qu'elle perde sa résistance.</p>
+      <p><b>d)</b> Dossier et historique, inspection des déformations et des assemblages, dureté, prélèvements si doute sur la matière, recalcul, décision : remise en service, redressage, renforcement ou remplacement (chapitre 5).</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 5</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 4</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🏗️</span><span><small>Image à retenir</small>La structure qui prévient : ductile, elle se déforme avant de rompre et laisse le temps d'agir ; instable, froide ou surchauffée, elle cède sans crier gare</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🎻</div><h4>La corde de violon</h4><div class="f"><span class="sig">σ<sub>r</sub></span> ≈ f<sub>y</sub> au cordon · somme nulle</div><p>Tendu au cordon, comprimé autour. Une plastification locale redistribue les contraintes.</p></div>
+    <div><div class="ic">🏋️</div><h4>L'épreuve</h4><div class="f">σ<sub>r,max</sub> ≈ f<sub>y</sub> − σ<sub>m</sub></div><p>Une mise en charge contrôlée détend le joint ; un TTAS aussi.</p></div>
+    <div><div class="ic">🌬️</div><h4>Statique, vraiment ?</h4><div class="f">vent · dilatation · vibrations</div><p>Les efforts parasites transforment une structure statique en structure en fatigue.</p></div>
+    <div><div class="ic">📏</div><h4>La règle poussée</h4><div class="f"><span class="tau">N<sub>cr</sub></span> = π²EI/(K·L)²</div><p>K = 1, 2, 0,7, 0,5 ; λ<sub>1</sub> = 93,9 (S235), 76,4 (S355) ; λ̄ > 1 : Euler gouverne.</p></div>
+    <div><div class="ic">🌀</div><h4>Les trois instabilités</h4><div class="f">flambement · déversement · voilement</div><p>Appuis et contreventements, semelle comprimée tenue, âmes raidies ; rectitude à la fabrication.</p></div>
+    <div><div class="ic">🍫</div><h4>Le chocolat</h4><div class="f">JR +20 · J0 0 · J2 −20 °C (27 J) · K2 −20 °C (40 J)</div><p>Transition sous la température de service ; épaisseur, contrainte et froid choisissent la sous-nuance (EN 1993-1-10).</p></div>
+    <div><div class="ic">🔥</div><h4>La dilatation bridée</h4><div class="f"><span class="sig">σ</span> = E·α·ΔT</div><p>α = 12 × 10<sup>−6</sup> K<sup>−1</sup> : 126 MPa pour 50 K.</p></div>
+    <div><div class="ic">🕯️</div><h4>La bougie</h4><div class="f">k<sub>y,θ</sub> : 1 (400 °C) · 0,78 · 0,47 · 0,23 (700 °C)</div><p>Température critique : k<sub>y,θ</sub> = μ<sub>0</sub> ; μ<sub>0</sub> = 0,6 → ≈ 558 °C.</p></div>
+    <div><div class="ic">🩺</div><h4>Le médecin</h4><div class="f">documents · CND · essais · recalcul · ECA</div><p>Un défaut est accepté s'il reste loin de la courbe du FAD ; on répare une fissure comprise.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">📐 Fun fact : une formule née dans un appendice</span>La charge critique qui porte son nom, Leonhard Euler l'a établie en 1744, dans un appendice, <i>De curvis elasticis</i>, de son traité de calcul des variations, <i>Methodus inveniendi</i>. Il y étudiait d'abord la forme que prend une lame élastique fléchie, la courbe élastique, en suivant une idée de Daniel Bernoulli. Voir le <a href="#c2">chapitre 2</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Analyse critique des défauts (ECA)</dt><dd>Évaluation de la nocivité d'un défaut connu, par la mécanique de la rupture et la fatigue (BS 7910, API 579).</dd>
+    <dt>Charge critique d'Euler (N<sub>cr</sub>)</dt><dd>Effort de compression qui fait flamber une barre parfaite : π²EI/L<sub>cr</sub>².</dd>
+    <dt>Contraintes résiduelles</dt><dd>Contraintes qui subsistent sans charge après le soudage ; auto-équilibrées.</dd>
+    <dt>Déversement</dt><dd>Flambement latéral de la semelle comprimée d'une poutre fléchie, avec torsion.</dd>
+    <dt>Dilatation thermique (α)</dt><dd>Allongement par degré : 12 × 10<sup>−6</sup> K<sup>−1</sup> pour l'acier.</dd>
+    <dt>Ductilité</dt><dd>Aptitude à se déformer plastiquement avant de rompre ; elle permet la redistribution des contraintes.</dd>
+    <dt>Élancement (λ, λ̄)</dt><dd>Rapport L<sub>cr</sub>/i ; réduit, rapporté à λ<sub>1</sub> = π√(E/f<sub>y</sub>).</dd>
+    <dt>Flambement</dt><dd>Fléchissement brusque d'une barre comprimée élancée.</dd>
+    <dt>k<sub>y,θ</sub></dt><dd>Coefficient de réduction de la limite d'élasticité à la température θ (EN 1993-1-2).</dd>
+    <dt>Longueur de flambement (L<sub>cr</sub>)</dt><dd>K·L, avec K fixé par les appuis (1, 2, 0,7, 0,5).</dd>
+    <dt>Mise en charge (épreuve)</dt><dd>Charge contrôlée, supérieure au service, qui plastifie les pointes et réduit les contraintes résiduelles.</dd>
+    <dt>Sous-nuance (JR, J0, J2, K2)</dt><dd>Garantie de résilience Charpy d'un acier de construction à une température donnée.</dd>
+    <dt>Taux d'utilisation (μ<sub>0</sub>)</dt><dd>Rapport de l'effort en situation d'incendie à la résistance de l'élément à froid.</dd>
+    <dt>Température critique</dt><dd>Température à laquelle la résistance réduite d'un élément égale l'effort qu'il porte.</dd>
+    <dt>Température de transition</dt><dd>Température sous laquelle un acier ferritique casse de façon fragile.</dd>
+    <dt>Voilement</dt><dd>Gondolement hors de son plan d'une plaque mince comprimée ou cisaillée.</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais distinguer une charge statique, lentement variable et dynamique, et repérer les efforts parasites (vent, dilatation, vibrations).</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais expliquer pourquoi un métal ductile tolère concentrations de contraintes et contraintes résiduelles en statique.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais ce que fait une mise en charge (épreuve) sur les contraintes résiduelles d'un joint.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais calculer une charge critique d'Euler et une longueur de flambement selon les appuis.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je sais reconnaître le flambement, le déversement et le voilement, et citer une parade pour chacun.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais pourquoi la température de transition d'un acier doit rester sous la température minimale de service.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais quels paramètres l'EN 1993-1-10 relie pour choisir une sous-nuance (JR, J0, J2, K2) selon l'épaisseur.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais calculer la contrainte d'une pièce bridée chauffée et citer l'ordre de grandeur de la perte de résistance au feu.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais définir le taux d'utilisation et la température critique d'un élément en acier.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je sais organiser l'évaluation d'une structure : inspection, CND, recalcul, analyse critique des défauts, réparation.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">Le <b>cours 5</b> rassemble ces comportements en règles de conception : détails à préférer et à éviter, raboutages et nœuds, poutres et treillis, fabrication, puis classes d'exécution de l'EN 1090-2.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 4 sur 5 de la matière « Conception des assemblages soudés » (sujet 3.6 du planning, « Comp. structure »). Notions alignées sur l'EN 1993-1-1:2005, l'EN 1993-1-2:2005 (tableau 3.1), l'EN 1993-1-10:2005 et le référentiel de l'IIW ; valeurs recommandées, l'annexe nationale du projet faisant foi. Pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* =========================================================
+   Modèles du cours Conception 4 (comportement des structures soudées) — fonctions pures
+   ========================================================= */
+const E_ACIER=210000,ALPHA=12e-6;
+/* contraintes résiduelles d'un joint bout à bout : bande centrale tendue à fy (largeur 2c), compression ailleurs (moyenne nulle) */
+function residuel(x,fy,c,b){/* x et c en fraction de la demi-largeur b = 1 */
+  return Math.abs(x)<=c?fy:-fy*c/(1-c);}
+function chargement(fy,c,sm,N){/* contrainte totale sous une contrainte moyenne appliquée sm, métal parfaitement plastique ; renvoie {d, s[]} */
+  N=N||100;const xs=[];for(let i=0;i<=N;i++)xs.push(-1+2*i/N);
+  const tot=d=>xs.map(x=>Math.min(fy,Math.max(-fy,residuel(x,fy,c)+d)));
+  const mean=d=>{const s=tot(d);let m=0;s.forEach((v,i)=>m+=(i===0||i===N)?v/2:v);return m/N;};
+  let lo=-2*fy,hi=2*fy;for(let k=0;k<60;k++){const mid=(lo+hi)/2;if(mean(mid)<sm)lo=mid;else hi=mid;}
+  const d=(lo+hi)/2;return {d:d,x:xs,s:tot(d)};}
+/* flambement d'Euler : tube carré b × t, longueur L (m), coefficient de longueur de flambement K */
+function tubeCarre(b,t){const bi=b-2*t;return {A:b*b-bi*bi,I:(Math.pow(b,4)-Math.pow(bi,4))/12};}
+function euler(b,t,Lm,K,fy){const s=tubeCarre(b,t),Lcr=K*Lm*1000,i=Math.sqrt(s.I/s.A),lam=Lcr/i,Ncr=Math.PI*Math.PI*E_ACIER*s.I/(Lcr*Lcr),scr=Ncr/s.A,l1=Math.PI*Math.sqrt(E_ACIER/fy);
+  return {A:s.A,I:s.I,i:i,Lcr:Lcr,lam:lam,Ncr:Ncr/1000,scr:scr,Npl:s.A*fy/1000,lb:lam/l1,l1:l1};}
+/* feu : coefficient de réduction de la limite d'élasticité effective (EN 1993-1-2, tableau 3.1), de 20 à 700 °C */
+const KY=[[20,1],[400,1],[500,0.78],[600,0.47],[700,0.23]];
+function ky(T){if(T<=400)return 1;for(let i=1;i<KY.length;i++)if(T<=KY[i][0]){const a=KY[i-1],b=KY[i];return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0]);}return KY[KY.length-1][1];}
+function tCrit(mu){/* température où ky = μ0 (principe), entre 400 et 700 °C */
+  if(mu>=1)return 400;if(mu<KY[KY.length-1][1])return null;for(let i=1;i<KY.length;i++){const a=KY[i-1],b=KY[i];if(mu<=a[1]&&mu>=b[1])return a[0]+(a[1]-mu)/(a[1]-b[1])*(b[0]-a[0]);}return null;}
+const sigTherm=dT=>E_ACIER*ALPHA*dT; /* contrainte d'une barre bridée chauffée de ΔT */
+
+/* =========================================================
+   M1 : la mise en charge qui détend (contraintes résiduelles)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sS=$("#m1s"),sC=$("#m1c"),ro=$("#m1r"),msg=$("#m1msg"),FY=235;let tau=0;
+  function etat(){
+    const sm=+sS.value,c=+sC.value,load=tau<=0.5;const sa=sm*(load?2*tau:2-2*tau);
+    const base=chargement(FY,c,0),top=chargement(FY,c,sm);
+    const cur=load?chargement(FY,c,sa):{x:top.x,s:top.s.map(v=>v-(sm-sa))};
+    return {sm:sm,c:c,sa:sa,load:load,base:base,cur:cur};}
+  function draw(){
+    const W=svgW(svg),n=W<560,S=etat();clear(svg);
+    $("#m1so").textContent=nf(S.sm,0)+NB+"MPa";$("#m1co").textContent=nf(S.c,2);
+    const x0=n?44:54,x1=W-14,y0=26,y1=n?200:220;
+    const ax=axes(svg,x0,x1,y0,y1,-1,1,-250,250,"position en travers du joint (le cordon au centre)","contrainte (MPa)",0.5,100,v=>Math.abs(v)<1e-9?"0":"",v=>nf(v,0));
+    [[FY,"f_y"],[-FY,"−f_y"]].forEach(q=>el("line",{x1:x0,y1:ax.Y(q[0]),x2:x1,y2:ax.Y(q[0]),stroke:"var(--sig)","stroke-dasharray":"5 4","stroke-width":1.2},svg));
+    el("line",{x1:x0,y1:ax.Y(0),x2:x1,y2:ax.Y(0),stroke:"var(--ink)","stroke-width":1},svg);
+    const B=S.base.x.map((x,i)=>[ax.X(x),ax.Y(S.base.s[i])]),C=S.cur.x.map((x,i)=>[ax.X(x),ax.Y(S.cur.s[i])]);
+    el("polyline",{points:pts(B),fill:"none",stroke:mixc("var(--sig)",45),"stroke-width":1.6,"stroke-dasharray":"4 3"},svg);
+    el("polygon",{points:pts([[ax.X(-1),ax.Y(0)]].concat(C,[[ax.X(1),ax.Y(0)]])),fill:mixc("var(--sig)",16),stroke:"var(--sig)","stroke-width":2.4},svg);
+    el("rect",{x:ax.X(-S.c),y:y1+2,width:ax.X(S.c)-ax.X(-S.c),height:6,fill:"var(--weld)"},svg);
+    const lg=legend(svg,x0,y1+40,[["var(--sig)","maintenant","o"],[mixc("var(--sig)",45),"avant l'épreuve","o"]],x1);
+    setVB(svg,W,lg+4);
+    const pic=Math.max(...S.cur.s),tole=S.cur.s[0];
+    const phase=tau<=0.001?"état brut":S.load?"mise en charge":tau>=0.999?"après l'épreuve":"décharge";
+    ro.innerHTML=nbsp("<span>"+phase+"</span><span>σ appliquée "+nf(S.sa,0)+" MPa</span><span>cordon "+nf(pic,0)+" MPa</span><span>tôles "+nf(tole,0)+" MPa</span>");
+    let s;
+    if(tau<=0.001)s="État brut de soudage : cordon tendu à f<sub>y</sub> = 235 MPa, tôles comprimées à "+nf(tole,0)+" MPa ; la somme sur la largeur est nulle.";
+    else if(S.load)s="Mise en charge : le cordon, déjà à f<sub>y</sub>, ne peut plus monter et plastifie ; ce sont les tôles qui prennent la charge supplémentaire ("+nf(tole,0)+" MPa).";
+    else s="Décharge : toute la section se détend élastiquement. Au cordon il reste "+nf(pic,0)+" MPa"+(tau>=0.999?", soit f<sub>y</sub> − σ<sub>m</sub> = 235 − "+nf(S.sm,0)+".":".");
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> une mise en charge contrôlée réduit le pic résiduel d'environ la contrainte appliquée.";
+  }
+  [sS,sC].forEach(x=>x.addEventListener("input",draw));
+  player("m1pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:6000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : la colonne qui flambe (Euler)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sL=$("#m2l"),sB=$("#m2b"),ro=$("#m2r"),msg=$("#m2msg"),FY=235;let K=1;
+  function draw(){
+    const W=svgW(svg),n=W<560,L=+sL.value,b=+sB.value,t=Math.max(4,Math.round(b/20)),r=euler(b,t,L,K,FY);clear(svg);
+    $("#m2lo").textContent=nf(L,1)+NB+"m";$("#m2bo").textContent=nf(b,0)+" × "+nf(t,0)+NB+"mm";
+    const x0=n?44:54,x1=W-14,y0=26,y1=n?200:220,lmax=250;
+    const ax=axes(svg,x0,x1,y0,y1,0,lmax,0,400,"élancement λ = L_cr/i","contrainte (MPa)",50,100);
+    const P=[];for(let l=40;l<=lmax;l+=2)P.push([ax.X(l),ax.Y(Math.min(400,Math.PI*Math.PI*E_ACIER/(l*l)))]);
+    el("polyline",{points:pts(P),fill:"none",stroke:"var(--tau)","stroke-width":2.4},svg);
+    el("line",{x1:x0,y1:ax.Y(FY),x2:x1,y2:ax.Y(FY),stroke:"var(--eps)","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    const tf=lbl(svg,x1-4,ax.Y(FY)-6,"f_y = 235 MPa (plastification)",{fs:11,"text-anchor":"end",fill:"var(--eps)"});halo(tf,svg);
+    const te=lbl(svg,ax.X(lmax*0.62),ax.Y(Math.PI*Math.PI*E_ACIER/Math.pow(lmax*0.62,2))-8,"Euler σ_cr = π²E/λ²",{fs:11,fill:"var(--tau)"});halo(te,svg);
+    el("line",{x1:ax.X(r.l1),y1:ax.Y(0),x2:ax.X(r.l1),y2:ax.Y(FY),stroke:"var(--muted)","stroke-dasharray":"2 3"},svg);
+    const lx=Math.min(r.lam,lmax),gov=Math.min(r.scr,FY);
+    el("circle",{cx:ax.X(lx),cy:ax.Y(Math.min(400,gov)),r:6,fill:r.scr<FY?"var(--tau)":"var(--eps)",stroke:"var(--card)","stroke-width":2},svg);
+    setVB(svg,W,y1+40);
+    ro.innerHTML=nbsp("<span>λ = "+nf(r.lam,0)+"</span><span>λ̄ = "+nf(r.lb,2)+"</span><span>N_cr = "+nf(r.Ncr,0)+" kN</span><span>N_pl = "+nf(r.Npl,0)+" kN</span>");
+    let s="Tube "+nf(b,0)+" × "+nf(t,0)+" mm, L = "+nf(L,1)+" m, K = "+nf(K,K%1?1:0)+" : L<sub>cr</sub> = "+nf(r.Lcr/1000,1)+" m, i = "+nf(r.i,1)+" mm, λ = "+nf(r.lam,0)+". ";
+    s+=r.scr<FY?"σ<sub>cr</sub> = "+nf(r.scr,0)+" MPa reste sous f<sub>y</sub> : la colonne flambe avant de plastifier (N<sub>cr</sub> = "+nf(r.Ncr,0)+" kN < N<sub>pl</sub> = "+nf(r.Npl,0)+" kN).":"Euler dépasse f<sub>y</sub> : en théorie, la section plastifie d'abord ; en réalité, imperfections et contraintes résiduelles font flamber plus tôt.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> N<sub>cr</sub> varie comme 1/L<sub>cr</sub>² : les appuis et la longueur décident.";
+  }
+  $$("#m2k .btn").forEach(b=>b.addEventListener("click",()=>{K=+b.dataset.k;setOn("#m2k",b);draw();}));
+  [sL,sB].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : la poutre dans l'incendie (EN 1993-1-2, tableau 3.1)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sM=$("#m3m"),sT=$("#m3t"),ro=$("#m3r"),msg=$("#m3msg");
+  function draw(){
+    const W=svgW(svg),n=W<560,mu=+sM.value,T=+sT.value,k=ky(T),tc=tCrit(mu);clear(svg);
+    $("#m3mo").textContent=nf(mu,2);$("#m3to").textContent=nf(T,0)+NB+"°C";
+    const x0=n?40:50,x1=W-14,y0=26,y1=n?200:220;
+    const ax=axes(svg,x0,x1,y0,y1,0,700,0,1.1,"température de l'acier (°C)","k_y,θ = f_y,θ/f_y",100,0.25,null,v=>nf(v,2));
+    const P=[];for(let t=20;t<=700;t+=10)P.push([ax.X(t),ax.Y(ky(t))]);
+    el("polyline",{points:pts(P),fill:"none",stroke:"var(--eps)","stroke-width":2.6},svg);
+    KY.slice(1).forEach(q=>el("circle",{cx:ax.X(q[0]),cy:ax.Y(q[1]),r:3.5,fill:"var(--eps)"},svg));
+    el("line",{x1:x0,y1:ax.Y(mu),x2:x1,y2:ax.Y(mu),stroke:"var(--frc)","stroke-width":1.8,"stroke-dasharray":"6 4"},svg);
+    const tm=lbl(svg,x0+6,ax.Y(mu)-6,"μ0 = "+nf(mu,2)+" (charge en incendie)",{fs:11,fill:"var(--frc)"});halo(tm,svg);
+    if(tc!==null){el("circle",{cx:ax.X(tc),cy:ax.Y(mu),r:6,fill:"none",stroke:"var(--sig)","stroke-width":2.2},svg);
+      const tt=lbl(svg,ax.X(tc)+8,ax.Y(mu)+16,"θcr ≈ "+nf(tc,0)+" °C",{fs:11,fill:"var(--sig)"});fitText(tt,x0,x1,8);halo(tt,svg);}
+    el("line",{x1:ax.X(T),y1:y0,x2:ax.X(T),y2:y1,stroke:"var(--sig)","stroke-width":1.6},svg);
+    const cede=k<mu-1e-9;
+    if(cede){const sx=tx(svg,(x0+x1)/2,y0+16,"LA POUTRE CÈDE",{"text-anchor":"middle"});sx.style.fontSize="14px";sx.style.fontWeight="700";sx.style.fill="var(--sig)";halo(sx,svg);}
+    setVB(svg,W,y1+40);
+    ro.innerHTML=nbsp("<span>θ = "+nf(T,0)+" °C</span><span>k_y,θ = "+nf(k,2)+"</span><span>S355 : "+nf(k*355,0)+" MPa</span><span>θcr ≈ "+(tc===null?"au-delà de 700":nf(tc,0))+" °C</span>");
+    let s="À "+nf(T,0)+" °C, l'acier garde "+nf(k*100,0)+" % de sa limite d'élasticité. La poutre, utilisée à "+nf(mu*100,0)+" %, ";
+    s+=cede?"ne porte plus sa charge : elle s'affaisse.":"tient encore"+(tc!==null?" ; elle cédera vers "+nf(tc,0)+" °C.":".");
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> plus la poutre est chargée, plus sa température critique est basse ; vers 600 °C, il ne reste qu'environ la moitié de f<sub>y</sub>.";
+  }
+  [sM,sT].forEach(x=>x.addEventListener("input",draw));
+  player("m3pl",{get:()=>(+sT.value-20)/680,set:v=>{sT.value=Math.round((20+680*v)/10)*10;draw();},dur:7000,steps:17});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Dans un joint soudé brut, à l'état libre de toute charge, le cordon est en général :",o:["sans contrainte","comprimé à la limite d'élasticité","tendu à la résistance à la traction","tendu, souvent près de la limite d'élasticité"],c:3,e:"Le cordon refroidi veut se raccourcir et en est empêché : il reste <b>tendu, souvent près de f<sub>y</sub></b>, équilibré par une compression dans les tôles."},
+    {q:"En traction statique, sur une section ductile sans instabilité, les contraintes résiduelles de soudage :",o:["divisent la résistance par deux","doublent la résistance","empêchent toute plastification","peuvent se redistribuer par plastification locale"],c:3,e:"Avec assez de ductilité, la section peut atteindre sa <b>résistance plastique</b>. Des contraintes résiduelles peuvent subsister après décharge. Elles comptent en fatigue, rupture fragile, corrosion sous contrainte et flambement."},
+    {q:"Joint en S235 (σ<sub>r</sub> = 235 MPa) éprouvé à une contrainte moyenne de 120 MPa puis déchargé. Contrainte résiduelle restante dans le cordon, d'après le modèle du cours ?",o:["0 MPa","115 MPa","120 MPa","235 MPa"],c:1,e:"σ<sub>r,max</sub> ≈ f<sub>y</sub> − σ<sub>m</sub> = 235 − 120 = <b>115 MPa</b> : la mise en charge détend le joint."},
+    {q:"La charge critique d'Euler d'une barre bi-articulée vaut :",o:["π²·E·I/L²","E·I/L²","π·E·A/L","f<sub>y</sub>·A"],c:0,e:"<b>N<sub>cr</sub> = π²·E·I/L<sub>cr</sub>²</b>, avec L<sub>cr</sub> = L pour une barre bi-articulée."},
+    {q:"Une colonne encastrée en pied et libre en tête, comparée à la même colonne bi-articulée, a une charge critique :",o:["4 fois plus grande","2 fois plus grande","2 fois plus petite","4 fois plus petite"],c:3,e:"L<sub>cr</sub> = 2·L : la charge critique est divisée par 2² = <b>4</b>."},
+    {q:"Le déversement d'une poutre fléchie se combat d'abord en :",o:["raidissant sa semelle tendue","réduisant sa gorge de soudure","maintenant latéralement sa semelle comprimée","chauffant la poutre"],c:2,e:"Le déversement est le flambement latéral de la <b>semelle comprimée</b> : on la maintient latéralement, ou l'on choisit un profil plus raide en torsion."},
+    {q:"Pourquoi les sections soudées ont-elles des courbes de flambement plus défavorables que les laminées ?",o:["Leurs contraintes résiduelles de compression et leurs défauts de rectitude les font fléchir plus tôt","Leur module d'Young est plus faible","Leur limite d'élasticité est plus faible","Elles sont toujours plus élancées"],c:0,e:"Le soudage laisse des <b>contraintes résiduelles de compression</b> dans les semelles et des défauts de rectitude : la barre fléchit avant la charge d'Euler."},
+    {q:"La sous-nuance J2 d'un acier de construction garantit :",o:["27 J à +20 °C","27 J à −20 °C","40 J à −20 °C","27 J à 0 °C"],c:1,e:"JR : 27 J à +20 °C ; J0 : à 0 °C ; <b>J2 : 27 J à −20 °C</b> ; K2 : 40 J à −20 °C."},
+    {q:"Selon l'EN 1993-1-10, à température de service et contrainte égales, une tôle plus épaisse demande :",o:["une sous-nuance plus tenace","une sous-nuance moins tenace","la même sous-nuance","aucune exigence de résilience"],c:0,e:"L'épaisseur remonte la transition : <b>plus épaisse, plus tenace</b>, ou épaisseur limitée."},
+    {q:"Une barre d'acier totalement bridée est chauffée de 50 K (E = 210 000 MPa, α = 12 × 10<sup>−6</sup> K<sup>−1</sup>). Sa contrainte de compression vaut environ :",o:["13 MPa","63 MPa","126 MPa","252 MPa"],c:2,e:"σ = E·α·ΔT = 210 000 × 12 × 10<sup>−6</sup> × 50 = <b>126 MPa</b>."},
+    {q:"D'après l'EN 1993-1-2, à 600 °C, la limite d'élasticité effective d'un acier de construction vaut environ :",o:["100 % de f<sub>y</sub>","78 % de f<sub>y</sub>","47 % de f<sub>y</sub>","23 % de f<sub>y</sub>"],c:2,e:"k<sub>y,θ</sub> = 1 jusqu'à 400 °C, 0,78 à 500 °C, <b>0,47 à 600 °C</b>, 0,23 à 700 °C."},
+    {q:"Une fissure de fatigue est trouvée au pied d'un cordon. La bonne démarche :",o:["meuler et recharger aussitôt","comprendre son origine, juger sa taille (ECA), puis réparer et modifier le détail","la peindre pour la protéger","augmenter la charge pour vérifier"],c:1,e:"On <b>comprend, juge, puis répare</b> ; sinon la fissure revient au même détail."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 5":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="conception-cours4-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 5 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="conception-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conception, cours 3 : calculer les soudures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+:root{
+  --paper:#F3F6F9; --paper-2:#E6ECF2; --card:#FFFFFF; --ink:#17212B; --muted:#56626F; --line:#C5CFD9;
+  --grid:rgba(40,90,160,.075);
+  --sig:#CF2438; --tau:#8A34B6; --eps:#1B5ED3; --gam:#06849A; --frc:#D46A00; --mat:#26844A; --weld:#9A5B12;
+  --ok:#26844A; --warn:#B86E00; --bad:#C62828;
+  --lv2:#E4EBF2; --hl:#FFF3B0;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+    --grid:rgba(120,160,220,.07);
+    --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+    --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161D; --paper-2:#1B242E; --card:#161E27; --ink:#E4EBF2; --muted:#9AA8B6; --line:#2F3B48;
+  --grid:rgba(120,160,220,.07);
+  --sig:#FF5D6E; --tau:#C987F0; --eps:#5E9DFF; --gam:#37C7DB; --frc:#FFA23D; --mat:#5CCB7A; --weld:#E7A95A;
+  --ok:#5CCB7A; --warn:#FFB84D; --bad:#FF6B6B; --lv2:#1C2631; --hl:#4A4214;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.62;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden;
+}
+img,svg{max-width:100%}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px}
+.wide{max-width:980px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.1;margin:0}
+h3{font-size:1.65rem;font-weight:600;margin:2rem 0 .6rem}
+h4{font-size:1.3rem;font-weight:600;margin:1.4rem 0 .4rem}
+p{margin:.7em 0}
+a{color:var(--eps)}
+b,strong{font-weight:700}
+small{font-size:.8em}
+sub{font-size:.72em}
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.sig{color:var(--sig)} .tau{color:var(--tau)} .eps{color:var(--eps)} .gam{color:var(--gam)} .frc{color:var(--frc)} .mat{color:var(--mat)} .mut{color:var(--muted)} .wcol{color:var(--weld)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .08em}
+.frac>span:last-child{padding:.08em .2em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+
+/* ---------- en-tête ---------- */
+.hero{padding:34px 0 10px}
+.title-block{border:2.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:1fr 300px}
+.tb-main{padding:22px 24px;border-right:2.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tb-series{margin:0 0 .5rem;color:var(--muted);font-size:.95rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;letter-spacing:-.01em}
+.tb-cells{display:grid;grid-template-rows:repeat(4,auto)}
+.tb-cells>div{padding:9px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.tb-cells>div:last-child{border-bottom:0}
+.tb-cells small{color:var(--muted);font-size:.78rem}
+.tb-cells b{font-family:var(--font-head);font-size:1.25rem;font-weight:600;line-height:1.15}
+.lede{font-size:1.13rem;max-width:760px;margin:1.2rem 0}
+.theme-btn{align-self:flex-start;font-family:var(--font-body);font-size:.85rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (max-width:760px){.title-block{grid-template-columns:1fr}.tb-main{border-right:0;border-bottom:2.5px solid var(--ink)}.tb-cells{grid-template-rows:none;grid-template-columns:1fr 1fr}.tb-cells>div:nth-child(odd){border-right:1.5px solid var(--ink)}.tb-cells>div:nth-child(3){border-bottom:0}}
+@media (max-width:420px){.tb-cells{grid-template-columns:1fr}.tb-cells>div:nth-child(odd){border-right:0}.tb-cells>div:nth-child(3){border-bottom:1.5px solid var(--ink)}}
+
+/* code couleur */
+.cc{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:1rem 0 .4rem}
+.cc-box{background:var(--card);border:2px solid var(--line);padding:12px 14px;border-radius:4px}
+.cc-cause{border-color:var(--sig)} .cc-link{border-color:var(--mat)} .cc-eff{border-color:var(--eps)}
+.cc-box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.cc-syms{font-family:var(--font-math);font-size:1.7rem;line-height:1.25;display:flex;flex-wrap:wrap;gap:.1em .45em;margin:.2rem 0}
+.cc-box p{margin:0;font-size:.9rem;line-height:1.35}
+.cc-arrow{align-self:center;font-size:1.8rem;color:var(--muted)}
+@media (max-width:700px){.cc{grid-template-columns:1fr}.cc-arrow{transform:rotate(90deg);justify-self:center;line-height:1}}
+.cc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.cc-more>div{border:2px solid var(--line);background:var(--card);border-radius:4px;padding:6px 10px;font-size:.9rem}
+@media (max-width:640px){.cc-more{grid-template-columns:1fr}}
+
+/* ---------- sommaire ---------- */
+.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:18px}
+.toc-in{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:4px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.toc a.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.toc a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+
+/* ---------- sections ---------- */
+section.chap{padding:46px 0 10px}
+.cartouche{display:grid;grid-template-columns:86px 1fr 250px;border:2.5px solid var(--ink);background:var(--card);margin-bottom:1.4rem}
+.c-num{font-family:var(--font-head);font-size:3.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2.5px solid var(--ink)}
+.c-title{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.c-title h2{font-size:2.1rem;font-weight:700}
+.c-title p{margin:.25rem 0 0;color:var(--muted)}
+.c-img{padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--paper-2)}
+.c-img .ico{font-size:2.3rem;line-height:1}
+.c-img small{display:block;color:var(--muted);font-size:.78rem}
+.c-img span{font-size:.95rem;line-height:1.3}
+@media (max-width:700px){.cartouche{grid-template-columns:64px 1fr}.c-num{font-size:2.6rem}.c-title{border-right:0}.c-img{grid-column:1/-1;border-top:2px solid var(--ink)}.c-title h2{font-size:1.7rem}}
+
+/* gabarit court : approfondissement replié, à retenir, prédiction */
+details.deep{margin:1.2rem 0;padding:0 18px;background:var(--lv2);border-left:6px solid var(--ink);border-radius:4px}
+details.deep>summary{font-family:var(--font-head);font-size:1.2rem;font-weight:600;padding:9px 0}
+details.deep[open]{padding-bottom:10px}
+.retenir{margin:1.4rem 0 .4rem;padding:8px 18px 6px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.retenir>b:first-child{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.retenir ul{margin:.3rem 0 .3rem}
+.predict{display:block;margin-top:.35rem;color:var(--ink);font-weight:700}
+@media (max-width:520px){details.deep{padding:0 12px}.retenir{padding:8px 12px 6px}}
+
+/* formules et encadrés */
+.fx{margin:1.1rem auto;background:var(--card);border:2.5px solid var(--ink);padding:14px 18px;max-width:600px;text-align:center;border-radius:3px;overflow-x:auto}
+.fx .big{font-family:var(--font-math);font-size:1.9rem;line-height:1.4}
+.fx .cap{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+.fx .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+.syms{margin:.6rem 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-items:baseline}
+.syms dt{font-family:var(--font-math);font-size:1.25rem;text-align:right;white-space:nowrap}
+.syms dd{margin:0}
+.def{margin:.9rem 0;padding:.5rem .9rem;border-left:3px dotted var(--muted);font-size:.96rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.def>b:first-child{font-family:var(--font-head);font-size:1.08rem;font-weight:600}
+.tip{margin:1rem 0;padding:.7rem 1rem;border:1.5px dashed var(--mat);border-radius:4px;font-size:.97rem}
+.warn{margin:1rem 0;padding:.7rem 1rem;border:2px solid var(--bad);border-radius:4px;font-size:.97rem;background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.mnemo{margin:1rem 0;padding:.7rem 1rem;background:var(--hl);border-radius:4px;font-size:.98rem}
+.fun{margin:1.2rem 0;padding:.8rem 1rem;border:2px dashed var(--muted);border-radius:10px;background:var(--card);font-size:.98rem}
+.fun-h{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:1.15rem;font-weight:600;letter-spacing:.02em}
+.meta{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--frc);border-radius:4px;background:color-mix(in srgb,var(--frc) 6%,transparent)}
+.weld{margin:1.2rem 0;padding:.8rem 1rem;border:2px solid var(--weld);border-radius:4px;background:color-mix(in srgb,var(--weld) 7%,transparent)}
+.weld>b:first-child{font-family:var(--font-head);font-size:1.15rem;font-weight:600;color:var(--weld)}
+.hp{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--weld);color:var(--card);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.recall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.recall>div{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 12px;font-size:.92rem}
+.recall .f{font-family:var(--font-math);font-size:1.2rem;margin-bottom:.2rem}
+@media (max-width:640px){.recall{grid-template-columns:1fr}}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.hist>div{background:var(--card);border:1.5px solid var(--weld);border-radius:4px;padding:8px 12px;font-size:.93rem}
+.hist .yr{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--weld);line-height:1}
+@media (max-width:720px){.hist{grid-template-columns:1fr}}
+
+/* manipulations */
+.lab{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px 12px;margin:1.4rem 0}
+.lab-h{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin:0 0 .2rem}
+.lab-sub{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
+.lab svg{display:block;width:100%;height:auto;color:var(--ink);font-family:var(--font-body);touch-action:pan-y}
+.ctrl{display:grid;grid-template-columns:minmax(110px,auto) 1fr minmax(92px,auto);gap:4px 12px;align-items:center;margin:.5rem 0}
+.ctrl label{font-size:.95rem}
+.ctrl output{font-family:var(--font-math);font-size:1.08rem;text-align:right;white-space:nowrap}
+@media (max-width:520px){.ctrl{grid-template-columns:1fr auto}.ctrl input[type=range]{grid-column:1/-1;grid-row:2}}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input.r-sig{accent-color:var(--sig)} input.r-tau{accent-color:var(--tau)} input.r-frc{accent-color:var(--frc)} input.r-mat{accent-color:var(--mat)} input.r-eps{accent-color:var(--eps)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.btn{font-family:var(--font-body);font-size:.9rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{background:var(--paper-2)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn.play{border-color:var(--eps);color:var(--eps);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-family:var(--font-math);font-size:1.08rem;background:var(--paper-2);border-radius:4px;padding:.5rem .8rem;margin:.5rem 0;overflow-x:auto;display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+.readout>span{white-space:nowrap}
+.status{font-size:.97rem;margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid var(--eps);background:color-mix(in srgb,var(--eps) 6%,transparent);border-radius:0 4px 4px 0;min-height:2.6em}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.4rem 0;font-size:.95rem}
+.radios label{display:inline-block;cursor:pointer}
+.radios input{margin:0 6px 0 0;vertical-align:middle}
+
+/* svg */
+svg text{fill:currentColor;font-size:13px}
+svg .lbl{font-size:12.5px;fill:var(--muted)}
+svg .mth{font-family:var(--font-math);font-size:16px}
+svg .ttl{font-family:var(--font-head);font-size:15px;font-weight:600}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .tick{stroke:var(--muted);stroke-width:1}
+svg .gridbg{stroke:var(--line);stroke-width:1}
+svg .ref{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.arr line{stroke:currentColor}
+.arr polygon{fill:currentColor}
+
+/* tableaux */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}
+table.data th{font-family:var(--font-head);font-weight:600;font-size:1.05rem;background:var(--paper-2)}
+table.data td.n{font-family:var(--font-math);white-space:nowrap}
+table.data tr.now td{background:var(--hl)}
+
+/* parcours */
+.route{list-style:none;padding:0;margin:1rem 0;position:relative}
+.route::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:0 0 14px 52px;margin:0}
+.route li .dot{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.route li b{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.route li p{margin:.1rem 0 0;font-size:.95rem}
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.8rem 0}
+.series>div{background:var(--card);border:1.5px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.88rem}
+.series>div.here{border:2.5px solid var(--ink)}
+.series b{display:block;font-family:var(--font-head);font-size:1.05rem}
+@media (max-width:700px){.series{grid-template-columns:1fr 1fr}}
+
+/* exercices et quiz */
+.exo{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ink);padding:6px 20px 12px;margin:1.2rem 0;border-radius:4px}
+.exo.defi{border-left-color:var(--weld)}
+.exo h4{margin-top:.8rem}
+.exo .lvtag{font-family:var(--font-body);font-size:.85rem;font-weight:400;color:var(--muted);margin-left:.4rem}
+.exo .q{margin:.25rem 0}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+details .sol{padding:.4rem .9rem;border-left:3px solid var(--mat);margin:.4rem 0}
+details .sol p{margin:.45em 0}
+.qz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 16px;margin:.8rem 0}
+.qz-q{margin:.3rem 0 .6rem}
+.qz-o{display:flex;flex-direction:column;gap:6px}
+.qz-b{text-align:left;font-family:var(--font-body);font-size:.97rem;padding:8px 12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;cursor:pointer}
+.qz-b:hover{border-color:var(--ink)}
+.qz-b.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.qz-b.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qz-e{font-size:.94rem;margin:.6rem 0 .2rem}
+.score{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:inline-block;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:.95rem;margin:.6rem 0}
+
+/* fiche mémoire */
+.fiche{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:var(--card);margin:1rem 0}
+.fiche>div{padding:12px 14px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.fiche>div:nth-child(3n){border-right:0}
+.fiche>div:nth-last-child(-n+3){border-bottom:0}
+.fiche .ic{font-size:1.9rem;line-height:1}
+.fiche h4{margin:.3rem 0 .2rem;font-size:1.15rem}
+.fiche .f{font-family:var(--font-math);font-size:1.1rem;margin:.2rem 0}
+.fiche p{margin:.2rem 0 0;font-size:.88rem;color:var(--muted)}
+@media (max-width:720px){.fiche{grid-template-columns:1fr 1fr}.fiche>div{border-right:1.5px solid var(--ink)!important;border-bottom:1.5px solid var(--ink)!important}.fiche>div:nth-child(2n){border-right:0!important}.fiche>div:last-child{border-bottom:0!important}}
+@media (max-width:440px){.fiche{grid-template-columns:1fr}.fiche>div{border-right:0!important}}
+.gloss{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:0;border-top:1.5px solid var(--line);margin:1rem 0}
+.gloss dt,.gloss dd{border-bottom:1.5px solid var(--line);padding:7px 8px;margin:0}
+.gloss dt{font-weight:700}
+.gloss dd{font-size:.95rem}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dt{border-bottom:0;padding-bottom:0}}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--mat);flex:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem}
+hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
+@media (max-width:700px){.m{white-space:normal}.fx{padding:12px 10px}.fx .big{font-size:1.4rem}}
+@media (max-width:400px){body{font-size:16.5px}.wrap{padding:0 14px}.lab{padding:12px 10px}}
+
+/* compléments de la série Rupture */
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.btn.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ctrl[hidden]{display:none}
+
+/* impression : le cours sur papier clair, ou la fiche mémoire seule sur une page */
+@media print{
+  :root,:root[data-theme]{--paper:#fff!important;--paper-2:#EEF2F6!important;--card:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--grid:transparent!important;--lv2:#F2F5F8!important;--hl:#FFF3B0!important;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  .toc,.theme-btn,.btns,.ctrl,#qzReset,.score{display:none!important}
+  section.chap{padding:14px 0 4px}
+  .lab,.fx,.retenir,details.deep,.fiche>div,.exo{break-inside:avoid}
+  body.print-fiche header,body.print-fiche main>section:not(#fiche),body.print-fiche footer{display:none!important}
+  body.print-fiche #fiche .cartouche{margin-bottom:.6rem}
+  body.print-fiche .fiche>div{padding:8px 10px}
+}
+
+/* propre au cours */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:1rem 0}
+.atlas figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:6px 8px 8px}
+.atlas svg{display:block;width:100%;height:auto;color:var(--ink)}
+.atlas figcaption{font-size:.86rem;line-height:1.3;color:var(--muted)}
+.atlas figcaption b{display:block;font-family:var(--font-head);font-size:1.02rem;font-weight:600;color:var(--ink)}
+details.lis{margin:1rem 0;padding:0 16px;border:1.5px solid var(--mat);border-left-width:6px;border-radius:4px;background:color-mix(in srgb,var(--mat) 6%,var(--card))}
+details.lis>summary{font-weight:700;padding:8px 0;cursor:pointer}
+details.lis[open]{padding-bottom:8px}
+.lab-figs{display:flex;flex-wrap:wrap;gap:12px;margin:.6rem 0;align-items:flex-start}
+.lab-figs>svg{width:auto;flex:3 1 330px;min-width:0}
+.lab-figs>svg.fig-micro{flex:2 1 240px}
+@media print{.atlas{grid-template-columns:repeat(4,1fr)}}
+svg[data-sym],svg[data-sym2]{display:block;width:100%;height:auto;color:var(--ink)}
+details.lis>summary svg{max-width:280px;margin:.45rem 0 .2rem}
+figure.anat{margin:1rem 0;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 10px}
+figure.anat svg{display:block;width:100%;max-width:620px;height:auto;margin:auto}
+figure.anat figcaption{font-size:.88rem;color:var(--muted);margin-top:.3rem}
+.symrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:.6rem 0}
+.symrow figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.symrow figcaption{text-align:center;font-weight:700}
+figure.symsol{margin:.4rem 0;max-width:360px}
+.fiche .f svg{display:block;width:100%;max-width:210px;height:auto;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap wide">
+  <div class="title-block">
+    <div class="tb-main">
+      <div>
+        <p class="tb-series">Conception des assemblages soudés, sujets 3.3 et 3.4 : du chargement à la gorge</p>
+        <h1>Calculer les soudures : de l'effort à la gorge (EN 1993-1-8)</h1>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">◐ Thème : automatique</button>
+    </div>
+    <div class="tb-cells">
+      <div><small>Cours</small><b>3 sur 5 : vérifier et dimensionner les cordons d'un assemblage</b></div>
+      <div><small>Durée conseillée</small><b>≈ 1 h 25 avec les exercices</b></div>
+      <div><small>Prérequis</small><b>la gorge a et le côté z d'un cordon d'angle (cours 1 de la série) ; la section de gorge et ses trois contraintes (RDM, cours 2) ; moments quadratique et polaire d'une section (RDM, cours 8) ; limite d'élasticité et résistance à la traction des aciers S235 à S355 (Aciers de construction, cours 1)</b></div>
+      <div><small>À la fin tu sais</small><b>calculer la section de gorge d'un cordon et y décomposer un effort en σ⊥, τ⊥ et τ∥ ; vérifier un cordon d'angle par la méthode directionnelle et par la méthode simplifiée de l'EN 1993-1-8 ; dimensionner la gorge qui reprend la pleine résistance d'une tôle ; justifier une soudure bout à bout à pleine ou à partielle pénétration ; vérifier un groupe de cordons sous un effort excentré ; appliquer les règles pratiques de longueur, de gorge minimale et de ductilité</b></div>
+    </div>
+  </div>
+  <p class="lede">Un cordon d'angle casse par sa gorge, le plan le plus étroit du métal fondu : le calcul consiste à y ramener tous les efforts. L'EN 1993-1-8 donne deux façons de vérifier cette gorge, l'une qui tient compte de la direction de l'effort, l'autre plus rapide et plus prudente. Ce cours va de l'effort à la gorge : décomposition, critère, soudures bout à bout, groupes de cordons excentrés, puis la ductilité qui rend tout cela légitime. Les manipulations décomposent l'effort, dimensionnent la gorge, comparent les préparations, chargent une console et font plastifier un long cordon.</p>
+
+  <h4>Le code couleur de la série</h4>
+
+  <div class="cc" role="img" aria-label="Code couleur : les contraintes en rouge et violet, les choix du concepteur en vert, les résistances calculées en bleu, les excentricités en bleu-vert">
+    <div class="cc-box cc-cause"><small>Les contraintes</small><div class="cc-syms"><span class="sig">σ⊥</span><span class="tau">τ⊥</span><span class="tau">τ∥</span></div><p><span class="sig">rouge</span> : la contrainte normale qui ouvre la gorge ; <span class="tau">violet</span> : les cisaillements qui la font glisser, en travers ou le long du cordon</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-link"><small>Les choix</small><div class="cc-syms"><span class="mat">a</span><span class="mat">l</span><span class="mat">S355</span></div><p>en <span class="mat">vert</span> : ce que décide le concepteur (gorge a, longueur l, nuance d'acier, préparation, méthode de vérification)</p></div>
+    <div class="cc-arrow">→</div>
+    <div class="cc-box cc-eff"><small>Les résultats</small><div class="cc-syms"><span class="eps">f<sub>vw,d</sub></span><span class="eps">F<sub>w,Rd</sub></span><span class="gam">e</span></div><p><span class="eps">bleu</span> : ce qu'on calcule (contrainte équivalente, résistances, gorge nécessaire, taux de travail) ; <span class="gam">bleu-vert</span> : les excentricités et la redistribution des efforts</p></div>
+  </div>
+  <div class="cc-more">
+    <div><b class="frc">Orange</b> : ce qui agit (efforts F, moments M).</div>
+    <div><b>Noir</b> : la géométrie dessinée (pièces hachurées, cotes).</div>
+    <div><b class="wcol">Bronze</b> : le métal fondu dans les coupes, et les encadrés « métier » 🔥 tournés vers le bureau d'études et l'atelier.</div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="toc-in">
+    <a href="#avant">Avant de commencer</a>
+    <a href="#c1">1 La section de gorge</a>
+    <a href="#c2">2 Le critère de l'EN 1993-1-8</a>
+    <a href="#c3">3 Bout à bout</a>
+    <a href="#c4">4 Groupes de cordons</a>
+    <a href="#c5">5 Ductilité et règles pratiques</a>
+    <a href="#exos">Exercices</a>
+    <a href="#quiz-s">Quiz</a>
+    <a href="#fiche">Fiche mémoire</a>
+    <a href="#gloss">Glossaire</a>
+    <a href="#check">Check-list</a>
+  </div>
+</nav>
+
+<main>
+<section class="chap" id="avant">
+<div class="wrap">
+  <h3 style="margin-top:0">Avant de commencer</h3>
+  <h4>Ce qu'il faut avoir en tête, en trois cases</h4>
+  <div class="recall">
+    <div><div class="f"><span class="mat">a</span> = z/√2 ≈ 0,7·z</div>La gorge a est la hauteur du triangle inscrit dans le cordon ; z est le côté (cours 1 de la série). La section de gorge vaut a × l (RDM, cours 2).</div>
+    <div><div class="f">σ<sub>éq</sub> = √(σ² + 3τ²)</div>Le critère de von Mises combine une contrainte normale et un cisaillement : le cisaillement compte trois fois (RDM, cours 5).</div>
+    <div><div class="f">I = b·h³/12 · I<sub>p</sub> = I<sub>y</sub> + I<sub>z</sub></div>Moments quadratique et polaire d'une section, pour la flexion et la torsion (RDM, cours 8).</div>
+  </div>
+
+  <div class="def"><b>📘 Les sujets du planning</b> : <b>3.4 « Principe conception »</b> et <b>3.3 « Base conception »</b>, dans les domaines « Bases du calcul des soudures » (3.4) et « Conception des joints » (3.3) du référentiel de l'IIW. Attendus de l'IWE : calculer en détail la gorge d'un cordon, les contraintes nominales et les contraintes combinées ; vérifier qu'une conception de soudure convient à la construction.</div>
+
+  <div class="def"><b>📖 Normes et sigles</b>. <b>EN 1993-1-8</b> (Eurocode 3, partie 1-8) : calcul des assemblages des structures en acier, dont les soudures (édition 2005 et son annexe nationale ; une deuxième génération, l'EN 1993-1-8:2024, garde les mêmes méthodes) ; <b>EN 1993-1-1</b> : règles générales et propriétés des aciers ; <b>ISO 2553</b> : symboles a et z. <b>a</b> : gorge ; <b>l</b> ou <b>L</b> : longueur efficace ; <b>f<sub>y</sub></b>, <b>f<sub>u</sub></b> : limite d'élasticité et résistance à la traction de l'acier ; <b>β<sub>w</sub></b> : facteur de corrélation ; <b>γ<sub>M2</sub></b> : coefficient partiel des assemblages ; <b>f<sub>vw,d</sub></b> : résistance de calcul au cisaillement d'un cordon ; indice <b>Ed</b> : effort de calcul, <b>Rd</b> : résistance de calcul. Les manipulations sont des outils pédagogiques ; un calcul de projet suit la norme et son annexe nationale.</div>
+
+  <div class="weld"><b>🔥 Pourquoi ce cours compte en soudage</b>
+    <p>Le coordinateur en soudage reçoit des plans où chaque « a5 » a été calculé : il doit savoir d'où vient ce chiffre, juger si une gorge réalisée plus petite reste acceptable et proposer un cordon plus économique sans perdre la résistance.</p>
+  </div>
+
+  <h4>La série</h4>
+  <div class="series" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div><b>1 Types de joints et préparations</b>Assemblages, pleine pénétration, gorge, chanfreins, métal à déposer.</div>
+    <div><b>2 Symboles et tolérances</b>Écrire un joint sur un plan (ISO 2553), tolérances générales (ISO 13920).</div>
+    <div class="here"><b>3 Calculer les soudures</b>Section de gorge, critère de l'EN 1993-1-8, bout à bout, groupes de cordons, ductilité.</div>
+    <div><b>4 Le comportement des structures soudées</b>Ductilité, concentrations et contraintes résiduelles, instabilités, froid et feu.</div>
+    <div><b>5 Concevoir une construction soudée</b>Règles de bonne conception, profilés, poutres, treillis, classes d'exécution.</div>
+  </div>
+
+  <h4>Le plan du cours</h4>
+  <ol class="route">
+    <li><span class="dot">1</span><b>La section de gorge</b><p>Ramener l'effort sur la gorge, le décomposer en trois contraintes.</p></li>
+    <li><span class="dot">2</span><b>Le critère de l'EN 1993-1-8</b><p>Méthode directionnelle, méthode simplifiée, gorge nécessaire.</p></li>
+    <li><span class="dot">3</span><b>Bout à bout</b><p>Pleine pénétration sans calcul, pénétration partielle comme un cordon d'angle.</p></li>
+    <li><span class="dot">4</span><b>Groupes de cordons</b><p>Excentricité, flexion et torsion : la console.</p></li>
+    <li><span class="dot">5</span><b>Ductilité et règles pratiques</b><p>L'adaptation plastique, et ce qu'elle exige.</p></li>
+  </ol>
+</div>
+</section>
+<section class="chap" id="c1">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">1</div>
+    <div class="c-title"><h2>La section de gorge et ses trois contraintes</h2><p>Gorge, longueur efficace, effort frontal, latéral ou oblique</p></div>
+    <div class="c-img"><span class="ico">🧀</span><span><small>Image à retenir</small>Le triangle de fromage : on le coupe par sa hauteur, la gorge ; l'effort qui la traverse s'y décompose en trois flèches</span></div>
+  </div>
+
+  <p>Un cordon d'angle est un petit prisme triangulaire de métal fondu. Il cède par son plan le plus étroit, la <span class="mat">gorge</span>, qui part de la racine. Le calcul ramène donc tout effort sur cette surface a × l, comme si le cordon était une poutre à section rectangulaire, puis regarde comment l'effort la traverse : en l'<span class="sig">ouvrant</span>, en la faisant <span class="tau">glisser en travers</span>, ou <span class="tau">le long du cordon</span>.</p>
+
+  <div class="def"><b>📖 Section de gorge et contraintes.</b> La <b>section de gorge</b> vaut A<sub>w</sub> = Σ <span class="mat">a</span>·<span class="mat">l</span><sub>eff</sub>. La gorge <b>a</b> est la hauteur du plus grand triangle inscrit dans le cordon, au moins 3 mm. La longueur efficace <b>l<sub>eff</sub></b> est celle où la gorge est complète : on retire environ a à chaque bout si les départs et arrêts ne sont pas à pleine section. Sur la gorge, l'effort donne trois contraintes, supposées uniformes : <span class="sig">σ⊥</span>, normale au plan de gorge ; <span class="tau">τ⊥</span>, cisaillement dans ce plan, perpendiculaire à l'axe du cordon ; <span class="tau">τ∥</span>, cisaillement parallèle à l'axe. La contrainte normale parallèle à l'axe, σ∥, ne compte pas.</div>
+
+  <div class="fx"><div class="row big"><span><span class="eps">n</span> = <span class="frc">F</span>/(Σ a·l)</span><span><span class="sig">σ⊥</span> = <span class="tau">τ⊥</span> = n·sin θ/√2</span><span><span class="tau">τ∥</span> = n·cos θ</span></div><p class="cap">θ : angle entre l'effort et l'axe du cordon ; 90° pour un cordon frontal, 0° pour un cordon latéral. Le plan de gorge étant à 45°, la part transversale de l'effort se partage également entre σ⊥ et τ⊥.</p></div>
+
+  <div class="lab" id="m1">
+    <p class="lab-h">Manipulation 1 : l'effort ramené sur la gorge</p>
+    <p class="lab-sub">Fais tourner l'effort par rapport à l'axe du cordon et règle la gorge : la coupe montre σ⊥, τ⊥ et τ∥ pour 600 N par millimètre de cordon.<span class="predict">🔮 Prédis d'abord : à effort égal, la contrainte équivalente est-elle plus forte en frontal ou en latéral ?</span></p>
+    <div class="btns" id="m1e">
+      <button class="btn on" data-t="90" type="button">Frontal, θ = 90°</button>
+      <button class="btn" data-t="45" type="button">Oblique, θ = 45°</button>
+      <button class="btn" data-t="0" type="button">Latéral, θ = 0°</button>
+    </div>
+    <div class="ctrl"><label for="m1t">Angle effort-cordon <b>θ</b></label><input type="range" id="m1t" min="0" max="90" step="5" value="90"><output id="m1to"></output></div>
+    <div class="ctrl"><label for="m1a">Gorge <b>a</b></label><input type="range" id="m1a" min="3" max="12" step="0.5" value="5"><output id="m1ao"></output></div>
+    <svg id="m1svg" role="img" aria-label="Vue de dessus du cordon avec l'effort incliné, et coupe du cordon avec les trois contraintes sur la gorge"></svg>
+    <div class="readout" id="m1r"></div>
+    <p class="status" id="m1msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Deux cordons de 120 mm, de gorge 5 mm, transmettent F = 150 kN. <span class="m">A<sub>w</sub> = 2 × 5 × 120 = 1 200 mm²</span> ; <span class="m">n = 150 000/1 200 = 125 MPa</span>. Frontaux : <span class="m">σ⊥ = τ⊥ = 125/√2 = 88,4 MPa</span>, contrainte équivalente <span class="m">√(88,4² + 3 × 88,4²) = 177 MPa</span>. Latéraux : <span class="m">τ∥ = 125 MPa</span>, équivalente <span class="m">√3 × 125 = 217 MPa</span>. À 45°, 198 MPa. Pour comparer, la tôle de 10 mm qui porte ces cordons travaille à 150 000/(10 × 120) = 125 MPa : la gorge est le maillon étroit.</p>
+
+  <div class="warn"><b>⚠️ Piège : un effort frontal n'ouvre pas seulement la gorge.</b> Le plan de gorge est incliné à 45° : un effort perpendiculaire au cordon donne σ⊥ = τ⊥ = n/√2, pas σ⊥ = n.</div>
+  <div class="mnemo"><b>🧠 Ouvrir, glisser en travers, filer le long.</b> σ⊥ ouvre la gorge, τ⊥ la fait glisser vers la racine, τ∥ la fait filer le long du cordon.</div>
+  <div class="weld"><b>🔥 Au contrôle :</b> une gorge mesurée à 4 mm au lieu de 5 retire 20 % de la résistance du cordon ; un cordon plus bombé n'en ajoute pas, car le bombé ne compte pas.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : σ∥ et la pénétration</summary>
+    <p>σ∥ est la contrainte qui parcourt le cordon dans sa longueur : elle suit celle de la tôle voisine et ne menace pas la gorge, d'où son absence dans le critère. À l'inverse, une pénétration au-delà de la racine épaissit la gorge : l'EN 1993-1-8 permet de la compter quand des essais de qualification prouvent qu'on l'obtient régulièrement (gorge efficace a + p de l'ISO 17659, cours 1 de la série). Sans cette preuve, on calcule avec la gorge géométrique.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Section de gorge Σ a·l<sub>eff</sub> ; a ≥ 3 mm ; cratères déduits.</li>
+      <li>Frontal : σ⊥ = τ⊥ = n/√2 ; latéral : τ∥ = n.</li>
+      <li>σ∥ ne compte pas ; on raisonne sur la gorge, pas sur la tôle.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c2">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">2</div>
+    <div class="c-title"><h2>Le critère de l'EN 1993-1-8</h2><p>Méthode directionnelle, méthode simplifiée, β<sub>w</sub>, γ<sub>M2</sub> et gorge nécessaire</p></div>
+    <div class="c-img"><span class="ico">⚖️</span><span><small>Image à retenir</small>La balance : d'un côté la contrainte équivalente sur la gorge, de l'autre la résistance du métal de base, corrigée par β<sub>w</sub> et γ<sub>M2</sub></span></div>
+  </div>
+
+  <p>On connaît mal la résistance du métal fondu, qui dépend du produit d'apport et de la dilution. L'Eurocode compare donc la gorge à la résistance <span class="eps">f<sub>u</sub></span> de la pièce la plus faible, corrigée par un <span class="mat">facteur β<sub>w</sub></span> tiré d'essais et par un coefficient de sécurité. Deux balances sont permises : l'une pèse chaque contrainte selon sa direction, l'autre ignore la direction et reste du côté de la sécurité.</p>
+
+  <div class="def"><b>📖 Les deux méthodes de l'EN 1993-1-8:2005.</b> <b>Directionnelle</b> (4.5.3.2) : la contrainte équivalente de gorge ne dépasse pas f<sub>u</sub>/(β<sub>w</sub>·γ<sub>M2</sub>), et σ⊥ seule ne dépasse pas 0,9·f<sub>u</sub>/γ<sub>M2</sub>. <b>Simplifiée</b> (4.5.3.3) : la force par unité de longueur F<sub>w,Ed</sub> ne dépasse pas F<sub>w,Rd</sub> = f<sub>vw,d</sub>·a, quelle que soit sa direction. <b>f<sub>u</sub></b> est la résistance à la traction de la pièce la plus faible ; le métal d'apport doit être au moins aussi résistant que le métal de base. <b>γ<sub>M2</sub></b> = 1,25, valeur recommandée.</div>
+
+  <div class="fx"><div class="row big"><span>√(<span class="sig">σ⊥</span>² + 3(<span class="tau">τ⊥</span>² + <span class="tau">τ∥</span>²)) ≤ <span class="eps">f<sub>u</sub></span>/(β<sub>w</sub>·γ<sub>M2</sub>)</span><span><span class="sig">σ⊥</span> ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub></span><span><span class="eps">f<sub>vw,d</sub></span> = f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>)</span></div><p class="cap">Le facteur 3 vient du critère de von Mises. La méthode simplifiée revient à traiter tout effort comme un cisaillement le long du cordon, le cas le plus défavorable.</p></div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Acier</th><th>f<sub>u</sub> (t ≤ 40 mm)</th><th>β<sub>w</sub></th><th>f<sub>u</sub>/(β<sub>w</sub>·γ<sub>M2</sub>)</th><th>f<sub>vw,d</sub></th></tr>
+    <tr><td>S235</td><td>360 MPa</td><td>0,80</td><td>360 MPa</td><td>208 MPa</td></tr>
+    <tr><td>S275</td><td>430 MPa</td><td>0,85</td><td>405 MPa</td><td>234 MPa</td></tr>
+    <tr><td>S355</td><td>510 MPa</td><td>0,90</td><td>453 MPa</td><td>262 MPa</td></tr>
+  </table></div>
+  <p class="cap">f<sub>u</sub> selon l'EN 1993-1-1:2005 (tableau 3.1), β<sub>w</sub> selon l'EN 1993-1-8:2005 (tableau 4.1), γ<sub>M2</sub> = 1,25. En France, la NF EN 1993-1-1/NA:2013 (§ 3.2.1) distingue les bâtiments, pour lesquels on applique ici le tableau 3.1, des autres ouvrages, pour lesquels on vérifie les minima de la norme de produit. La NF EN 1993-1-8/NA:2007 (§ 2.2) confirme γ<sub>M2</sub> = 1,25.</p>
+
+  <div class="lab" id="m2">
+    <p class="lab-h">Manipulation 2 : la gorge nécessaire</p>
+    <p class="lab-sub">Choisis l'acier, l'angle de l'effort et la force par millimètre de cordon : les courbes donnent la gorge exigée par chaque méthode.<span class="predict">🔮 Prédis d'abord : pour quel angle les deux méthodes donnent-elles la même gorge ?</span></p>
+    <div class="btns" id="m2s">
+      <button class="btn on" data-s="S235" type="button">S235</button>
+      <button class="btn" data-s="S275" type="button">S275</button>
+      <button class="btn" data-s="S355" type="button">S355</button>
+    </div>
+    <div class="ctrl"><label for="m2t">Angle effort-cordon <b>θ</b></label><input type="range" id="m2t" min="0" max="90" step="5" value="90"><output id="m2to"></output></div>
+    <div class="ctrl"><label for="m2f">Force par mm de cordon <b>F<sub>w,Ed</sub></b></label><input type="range" id="m2f" min="200" max="2000" step="50" value="1000"><output id="m2fo"></output></div>
+    <svg id="m2svg" role="img" aria-label="Gorge nécessaire en fonction de l'angle de l'effort, méthodes directionnelle et simplifiée"></svg>
+    <div class="readout" id="m2r"></div>
+    <p class="status" id="m2msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Cordon frontal en S235, F<sub>w,Ed</sub> = 1 000 N/mm. Directionnelle : n = 1 000/a, σ⊥ = τ⊥ = n/√2, équivalente √2·n ≤ 360 MPa, d'où <span class="m">a ≥ 1 000 × √2/360 = 3,9 mm</span>, soit 4 mm ; la seconde condition, σ⊥ ≤ 259 MPa, est largement satisfaite. Simplifiée : <span class="m">a ≥ 1 000/208 = 4,8 mm</span>, soit 5 mm. En latéral, les deux donnent 4,8 mm.</p>
+
+  <p><b>La gorge à pleine résistance.</b> Deux cordons frontaux qui doivent transmettre la limite d'élasticité d'une tôle d'épaisseur t vérifient <span class="m">2·a·f<sub>u</sub>/(√2·β<sub>w</sub>·γ<sub>M2</sub>) ≥ f<sub>y</sub>·t</span>. La méthode directionnelle donne une gorge calculée proche de <b>0,46·t en S235</b> et de <b>0,55·t en S355</b>. Pour dimensionner, utiliser la formule sans arrondi intermédiaire et respecter le minimum de 3 mm. C'est l'origine de la règle d'atelier « gorge ≈ la moitié de l'épaisseur ».</p>
+
+  <div class="warn"><b>⚠️ Piège : prendre f<sub>u</sub> du métal d'apport.</b> Le critère utilise f<sub>u</sub> de la pièce la plus faible ; le métal d'apport doit seulement être au moins aussi résistant, et β<sub>w</sub> tient compte de cet écart.</div>
+  <div class="mnemo"><b>🧠 Le nombre 1,22.</b> À gorge égale, un cordon frontal porte √3/√2 ≈ 1,22 fois plus qu'un cordon latéral selon la méthode directionnelle ; la simplifiée les traite tous comme des latéraux.</div>
+  <div class="weld"><b>🔥 Au bureau d'études :</b> la méthode simplifiée dimensionne vite et sûrement ; la méthode directionnelle peut réduire la gorge calculée sur un cordon frontal. Le gain dépend de l’effort, de la longueur et des règles de gorge minimale.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : la seconde condition et l'édition 2024</summary>
+    <p>La condition σ⊥ ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub> protège le métal de base le long de la ligne de fusion quand l'effort ouvre surtout la gorge ; dans un cordon d'angle chargé en travers, σ⊥ = τ⊥ et la première condition l'emporte toujours ; la seconde gouverne quand la gorge travaille presque en traction pure, comme une pénétration partielle tirée en travers. La deuxième génération, l'EN 1993-1-8:2024, garde les deux méthodes (article 6.5.3), mais révise β<sub>w</sub> pour le S420 et le S460 et ajoute, pour les aciers à haute résistance, une vérification qui tient compte de la résistance du métal d'apport. Avant tout calcul, vérifie l'édition et l'annexe nationale imposées par le marché.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Directionnelle : équivalente ≤ f<sub>u</sub>/(β<sub>w</sub>γ<sub>M2</sub>) et σ⊥ ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub>.</li>
+      <li>Simplifiée : F<sub>w,Ed</sub> ≤ a·f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>), toute direction.</li>
+      <li>S235 : β<sub>w</sub> = 0,80 ; S355 : 0,90 ; γ<sub>M2</sub> = 1,25.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c3">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">3</div>
+    <div class="c-title"><h2>Bout à bout : pleine ou partielle pénétration</h2><p>La soudure qui vaut la tôle, et celle qu'on calcule comme un cordon d'angle</p></div>
+    <div class="c-img"><span class="ico">🧱</span><span><small>Image à retenir</small>Le mur plein ou à joint creux : à pleine pénétration, le joint vaut la tôle ; à pénétration partielle, seule la partie fondue travaille</span></div>
+  </div>
+
+  <p>Une soudure à <b>pleine pénétration</b> remplace la tôle sur toute son épaisseur. Si le métal fondu est au moins aussi résistant que la tôle, le joint vaut la tôle : il n'y a rien à calculer. Une <b>pénétration partielle</b> laisse au milieu un plan <span class="sig">non fondu</span> : seule la partie fondue travaille, et on la calcule comme un cordon d'angle très pénétré.</p>
+
+  <div class="def"><b>📖 Ce que dit l'EN 1993-1-8.</b> <b>Pleine pénétration</b> (4.7.1) : la résistance de calcul est celle de la plus faible des pièces assemblées, à condition que le métal d'apport donne, en traction du métal fondu, une limite d'élasticité et une résistance au moins égales à celles du métal de base. <b>Pénétration partielle</b> (4.7.2) : elle se calcule comme un cordon d'angle à pénétration profonde, avec pour gorge <span class="mat">a</span> la profondeur de pénétration qu'on obtient régulièrement, à démontrer par les essais de qualification. Une soudure bout à bout discontinue est à proscrire.</div>
+
+  <div class="fx"><div class="row big"><span>pleine : <span class="eps">N<sub>Rd</sub></span> = A·f<sub>y</sub>/γ<sub>M0</sub> de la pièce la plus faible</span><span>partielle : <span class="eps">F<sub>w,Rd</sub></span> = Σ <span class="mat">a</span>·f<sub>vw,d</sub> par mm</span></div><p class="cap">γ<sub>M0</sub> = 1,0 (EN 1993-1-1, valeur recommandée). La méthode directionnelle s'applique aussi à la pénétration partielle, en plaçant la gorge dans le plan de la partie fondue.</p></div>
+
+  <div class="lab" id="m3">
+    <p class="lab-h">Manipulation 3 : trois façons de souder une âme tendue</p>
+    <p class="lab-sub">Âme de 20 mm tirée perpendiculairement à la semelle : choisis la préparation, l'acier, et le talon ou la gorge ; les barres comparent la résistance et le métal déposé.<span class="predict">🔮 Prédis d'abord : quelle préparation dépose le moins de métal pour la pleine résistance ?</span></p>
+    <div class="btns" id="m3p">
+      <button class="btn on" data-p="K" type="button">K, pleine pénétration</button>
+      <button class="btn" data-p="Kp" type="button">K à talon, partielle</button>
+      <button class="btn" data-p="ang" type="button">Deux cordons d'angle</button>
+    </div>
+    <div class="btns" id="m3s">
+      <button class="btn on" data-s="S235" type="button">S235</button>
+      <button class="btn" data-s="S355" type="button">S355</button>
+    </div>
+    <div class="ctrl"><label for="m3x"><span id="m3xl">Talon</span> <b id="m3xs">c</b></label><input type="range" id="m3x" min="0" max="16" step="1" value="6"><output id="m3xo"></output></div>
+    <svg id="m3svg" role="img" aria-label="Coupe de l'assemblage en T et barres de résistance et de métal déposé"></svg>
+    <div class="readout" id="m3r"></div>
+    <p class="status" id="m3msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Âme de 20 mm en S235, tendue : <span class="m">f<sub>y</sub>·t = 235 × 20 = 4 700 N/mm</span>. En K à pleine pénétration, le joint vaut l'âme : 4 700 N/mm, sans calcul de la soudure. En K à talon de 6 mm, il reste deux gorges de 7 mm : <span class="m">2 × 7 × 208 = 2 910 N/mm</span>, 62 % de l'âme. Pour deux cordons d’angle, le calcul donne <span class="m">a = 4 700 × √2/(2 × 360) ≈ 9,23 mm</span>. En arrondissant à 9,5 mm, la section déposée vaut environ 2 × 9,5² ≈ 181 mm², contre 100 mm² pour les deux biseaux du K.</p>
+
+  <div class="warn"><b>⚠️ Piège : la racine tendue d'un seul côté.</b> Une soudure à pénétration partielle, ou un cordon d'angle, fait d'un seul côté et fléchi de façon à ouvrir sa racine : le plan non fondu agit comme une entaille. L'EN 1993-1-8 demande de l'éviter : souder des deux côtés ou changer de joint.</div>
+  <div class="mnemo"><b>🧠 Pleine, la tôle ; partielle, un cordon d'angle.</b> La pleine pénétration ne se calcule pas, elle se prouve (essais, END) ; la partielle se calcule avec la pénétration prouvée.</div>
+  <div class="weld"><b>🔥 La pleine pénétration se paie :</b> chanfreins, gougeage de la racine ou support, contrôle volumique. On la réserve aux joints très sollicités, en fatigue ou étanches ; ailleurs, des cordons d'angle ou une pénétration partielle bien calculée suffisent.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : épaisseurs différentes et cordons de renfort</summary>
+    <p>Entre deux tôles d'épaisseurs différentes, la pleine pénétration vaut la plus mince, à condition de délarder la plus épaisse en pente douce et d'aligner les fibres moyennes (cours 1 de la série, chapitre 5). Une pénétration partielle en T peut être renforcée par des cordons d'angle superposés, qui épaississent la gorge ; l'EN 1993-1-8 (4.7.3) précise à quelles conditions de gorge totale et de partie non soudée l'ensemble se calcule comme une pleine pénétration.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Pleine pénétration, apport assorti : résistance de la pièce la plus faible.</li>
+      <li>Partielle : cordon d'angle profond, gorge = pénétration démontrée.</li>
+      <li>Pas de racine tendue d'un seul côté ; pas de bout à bout discontinue.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c4">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">4</div>
+    <div class="c-title"><h2>Groupes de cordons : excentricité, flexion, torsion</h2><p>Réduire l'effort au centre du groupe, puis chercher le point le plus chargé</p></div>
+    <div class="c-img"><span class="ico">🔧</span><span><small>Image à retenir</small>La clé à molette : plus la main est loin de l'écrou, plus le couple est grand ; un effort excentré fait fléchir ou tourner tout le groupe de cordons</span></div>
+  </div>
+
+  <p>Quand l'effort ne passe pas par le centre des cordons, il ne les cisaille pas seulement : il les fait fléchir ou tourner, comme une clé à molette. On ramène donc l'effort au centre du groupe de gorges, où il devient une <span class="frc">force</span> et un <span class="frc">moment</span>. La force se répartit uniformément ; le moment charge surtout les points les plus éloignés. On vérifie le point le plus défavorable.</p>
+
+  <div class="def"><b>📖 La méthode.</b> ① Dessiner les gorges rabattues dans un plan et calculer le centre G du groupe, l'aire A<sub>w</sub> = Σ a·l, le moment quadratique I pour la flexion, ou le moment polaire I<sub>p</sub> = I<sub>y</sub> + I<sub>z</sub> pour la torsion (RDM, cours 8). ② Réduire l'effort en G : F et M = F·<span class="gam">e</span>, avec e l'<span class="gam">excentricité</span>. ③ Calculer les contraintes : cisaillement direct F/A<sub>w</sub> ; flexion n = M·z/I ; torsion τ = M·r/I<sub>p</sub>. ④ Au point le plus chargé, décomposer en σ⊥, τ⊥, τ∥ et appliquer le critère du chapitre 2.</div>
+
+  <div class="fx"><div class="row big"><span><span class="frc">M</span> = F·<span class="gam">e</span></span><span><span class="sig">n</span> = M·z/I</span><span><span class="tau">τ</span> = M·r/I<sub>p</sub></span></div><p class="cap">Console soudée par deux cordons verticaux de longueur L et de gorge a : I = 2·a·L³/12 ; cisaillement direct τ∥ = F/(2·a·L) ; flexion maximale n = 3·F·e/(a·L²), en haut et en bas des cordons, d'où σ⊥ = τ⊥ = n/√2.</p></div>
+
+  <div class="lab" id="m4">
+    <p class="lab-h">Manipulation 4 : la console</p>
+    <p class="lab-sub">Console en S235 soudée sur un poteau par deux cordons verticaux, sous 50 kN : règle l'excentricité, la longueur et la gorge des cordons.<span class="predict">🔮 Prédis d'abord : doubler L divise-t-il la flexion des cordons par 2 ou par 4 ?</span></p>
+    <div class="ctrl"><label for="m4e">Excentricité <b>e</b></label><input type="range" id="m4e" min="50" max="400" step="10" value="150"><output id="m4eo"></output></div>
+    <div class="ctrl"><label for="m4l">Longueur des cordons <b>L</b></label><input type="range" id="m4l" min="100" max="400" step="10" value="200"><output id="m4lo"></output></div>
+    <div class="ctrl"><label for="m4a">Gorge <b>a</b></label><input type="range" id="m4a" min="3" max="10" step="0.5" value="5"><output id="m4ao"></output></div>
+    <svg id="m4svg" role="img" aria-label="Console soudée sur un poteau, effort excentré et répartition des contraintes le long des cordons"></svg>
+    <div class="readout" id="m4r"></div>
+    <p class="status" id="m4msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Console de deux cordons de 250 mm, gorge 4 mm, sous F = 40 kN à e = 200 mm, en S235. Cisaillement direct : <span class="m">τ∥ = 40 000/(2 × 4 × 250) = 20 MPa</span>. Flexion : <span class="m">n = 3 × 40 000 × 200/(4 × 250²) = 96 MPa</span>, soit σ⊥ = τ⊥ = 67,9 MPa en haut des cordons. Contrainte équivalente : <span class="m">√(67,9² + 3 × (67,9² + 20²)) = 140 MPa</span> ≤ 360 MPa, taux de travail 0,39. La flexion pèse ici près de cinq fois le cisaillement direct.</p>
+
+  <p><b>Torsion.</b> Si l'effort agit dans le plan du groupe, par exemple sur un gousset soudé à clin, le moment fait tourner le groupe autour de G : τ = M·r/I<sub>p</sub>, perpendiculaire au rayon r. On l'ajoute vectoriellement au cisaillement direct au point le plus éloigné, puis on vérifie, souvent par la méthode simplifiée. <b>Répartition simplifiée</b> : quand les cordons sont ductiles, on peut confier chaque effort aux cordons les mieux placés : l'effort tranchant aux cordons parallèles à sa direction, le moment d'une poutre aux cordons des semelles, sous forme d'un couple M/h.</p>
+
+  <div class="warn"><b>⚠️ Piège : oublier le moment.</b> Ramener l'effort sur les cordons sans son excentricité donne ici une contrainte équivalente de √3 × 20 = 35 MPa, quatre fois moins que les 140 MPa réels.</div>
+  <div class="mnemo"><b>🧠 Réduire, répartir, cumuler.</b> Réduire l'effort au centre des gorges, répartir la force et le moment, cumuler au point le plus chargé.</div>
+  <div class="weld"><b>🔥 Poutre sur platine :</b> les cordons des semelles reprennent le moment comme un couple, ceux de l'âme l'effort tranchant. Allonger les cordons est la parade la plus efficace contre la flexion, car I croît comme L³.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le moment polaire d'un groupe en C</summary>
+    <p>Pour trois cordons en C (deux horizontaux de longueur b, un vertical de longueur h), on place G par les moments statiques, puis I<sub>p</sub> = I<sub>y</sub> + I<sub>z</sub> en sommant, pour chaque cordon, son moment propre et le terme de Huygens a·l·d² (RDM, cours 8). Le point le plus chargé est le coin le plus éloigné de G : on y compose le cisaillement direct F/A<sub>w</sub>, vertical, et la torsion M·r/I<sub>p</sub>, perpendiculaire à r. On néglige souvent le moment propre des cordons autour de leur axe, très faible pour une gorge de quelques millimètres.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>Réduire l'effort au centre des gorges : F et M = F·e.</li>
+      <li>Flexion n = M·z/I ; torsion τ = M·r/I<sub>p</sub> ; direct F/A<sub>w</sub>.</li>
+      <li>Vérifier le point le plus chargé avec le critère du chapitre 2.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="chap" id="c5">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">5</div>
+    <div class="c-title"><h2>Adaptation plastique et règles pratiques</h2><p>Pourquoi le calcul simple marche, et ce qu'il exige</p></div>
+    <div class="c-img"><span class="ico">🍯</span><span><small>Image à retenir</small>Le miel qui s'étale : les pointes de contrainte s'aplatissent quand le métal plastifie, et tous les cordons finissent par travailler ensemble</span></div>
+  </div>
+
+  <p>Le calcul suppose des contraintes uniformes sur la gorge, alors qu'en élasticité elles culminent aux extrémités des cordons, aux angles et aux racines. Ce qui sauve le calcul, c'est la <span class="gam">ductilité</span> : les pointes plastifient, cessent de monter, et la charge se reporte sur les parties moins chargées. À la ruine, toute la gorge travaille. Sans ductilité, la pointe casse avant que le reste ait servi.</p>
+
+  <div class="def"><b>📖 Adaptation plastique.</b> C'est la redistribution des contraintes après une plastification locale. Elle exige un métal de base et un métal fondu <b>ductiles</b> : l'EN 1993-1-1 recommande pour les aciers un rapport f<sub>u</sub>/f<sub>y</sub> ≥ 1,10 et un allongement à la rupture d'au moins 15 %. Les <b>contraintes résiduelles</b> peuvent se redistribuer sous charge statique. Dans un <b>assemblage à recouvrement</b>, les extrémités peuvent être bien plus chargées que le milieu. Si la longueur de recouvrement dans le sens de l’effort dépasse 150·a, l’EN 1993-1-8:2005 (§ 4.11) prévoit alors une réduction de résistance par β<sub>Lw</sub>. Elle ne s’applique pas si la distribution des contraintes suit celle du métal de base adjacent, par exemple pour une liaison continue âme-semelle de poutre.</div>
+
+  <div class="fx"><div class="row big"><span>élastique : <span class="tau">τ</span><sub>max</sub>/τ<sub>moy</sub> = (λL/2)·coth(λL/2)</span><span>ductile, à la ruine : τ<sub>moy</sub> = τ<sub>p</sub></span></div><p class="cap">Modèle de deux tôles reliées par deux cordons latéraux de longueur L (Volkersen) : λ mesure la souplesse des cordons par rapport aux tôles ; τ<sub>p</sub> : cisaillement de plastification du cordon. Plus λL est grand, plus la pointe élastique dépasse la moyenne.</p></div>
+
+  <div class="lab" id="m5">
+    <p class="lab-h">Manipulation 5 : le long cordon qui plastifie</p>
+    <p class="lab-sub">Choisis un métal ductile ou fragile et la longueur relative λL, puis monte la charge : la courbe suit le cisaillement le long du cordon.<span class="predict">🔮 Prédis d'abord : à λL = 4, quelle part de la charge ductile un métal fragile porte-t-il ?</span></p>
+    <div class="btns" id="m5d">
+      <button class="btn on" data-d="1" type="button">Métal ductile</button>
+      <button class="btn" data-d="0" type="button">Métal fragile</button>
+    </div>
+    <div class="btns" id="m5pl">
+      <button class="btn" data-a="start" type="button" aria-label="Revenir au début">⏮ Début</button>
+      <button class="btn" data-a="back" type="button" aria-label="Reculer d'un pas">◀ Pas</button>
+      <button class="btn play" data-a="play" type="button">▶ Charger</button>
+      <button class="btn" data-a="fwd" type="button" aria-label="Avancer d'un pas">Pas ▶</button>
+    </div>
+    <div class="ctrl"><label for="m5l">Longueur relative du cordon <b>λL</b></label><input type="range" id="m5l" min="1" max="8" step="0.5" value="4"><output id="m5lo"></output></div>
+    <svg id="m5svg" role="img" aria-label="Cisaillement le long d'un cordon latéral, en élasticité puis en plasticité"></svg>
+    <div class="readout" id="m5r"></div>
+    <p class="status" id="m5msg" aria-live="polite"></p>
+  </div>
+
+  <p><b>Exemple.</b> Pour λL = 4, la pointe élastique vaut <span class="m">2 × coth 2 = 2,07</span> fois la moyenne. Un métal fragile casse quand la pointe atteint τ<sub>p</sub>, soit à <span class="m">1/2,07 = 48 %</span> de la charge que porte un métal ductile, qui la mène jusqu'à τ<sub>moy</sub> = τ<sub>p</sub>. Avec une gorge de 5 mm, la réduction sur ce recouvrement ne commence qu'au-delà de 150 × 5 = 750 mm.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Règle (EN 1993-1-8:2005)</th><th>Pourquoi</th></tr>
+    <tr><td>Gorge a ≥ 3 mm</td><td>un cordon plus mince refroidit trop vite et se mesure mal</td></tr>
+    <tr><td>Longueur efficace ≥ max(30 mm ; 6·a), sinon le cordon ne compte pas</td><td>les cratères occupent un cordon trop court</td></tr>
+    <tr><td>Faces à souder entre 60° et 120° pour un cordon d'angle</td><td>hors de ces angles, la gorge n'est plus celle du calcul</td></tr>
+    <tr><td>Recouvrement long, au-delà de 150·a dans le sens de l’effort, résistance réduite (β<sub>Lw</sub>)</td><td>la redistribution plastique ne va pas jusqu'au milieu</td></tr>
+    <tr><td>Pas de racine tendue d'un seul côté</td><td>le plan non fondu agit comme une entaille</td></tr>
+  </table></div>
+
+  <div class="warn"><b>⚠️ Piège : compter sur une ductilité absente.</b> Zone affectée durcie, métal fondu fragile à froid, acier à haute limite d'élasticité mal soudé : la pointe casse avant de s'étaler. D'où les exigences de résilience et le mode opératoire qualifié.</div>
+  <div class="mnemo"><b>🧠 3, 30, 6·a, 150·a.</b> Gorge d'au moins 3 mm ; longueur efficace d’au moins 30 mm et 6·a. Au-delà de 150·a de recouvrement, vérifier la réduction.</div>
+  <div class="weld"><b>🔥 Les contraintes résiduelles</b>, proches de la limite d'élasticité dans un cordon brut, se redistribuent en partie quand le métal se plastifie sous charge statique. Elles comptent en revanche pour la fatigue, la rupture fragile et les déformations, que traite le cours 4.</div>
+
+  <details class="deep"><summary>🔍 Pour aller plus loin : le modèle du long cordon</summary>
+    <p>Dans un assemblage à clin, chaque tôle s'allonge en transmettant l'effort ; près des extrémités, l'écart d'allongement entre les deux tôles est le plus grand, et les cordons y sont le plus cisaillés. Le modèle de Volkersen traite les cordons comme un ressort de cisaillement réparti : le profil suit un cosinus hyperbolique, d'autant plus creusé que les cordons sont longs ou raides. Une répartition proportionnelle à la longueur des cordons n'est donc juste qu'après plastification ; c'est aussi pourquoi un cordon frontal en bout de recouvrement, qui reprend une part de l'effort, soulage les extrémités des cordons latéraux.</p>
+  </details>
+
+  <div class="retenir"><b>✅ À retenir</b>
+    <ul>
+      <li>La ductilité aplatit les pointes : à la ruine, toute la gorge travaille.</li>
+      <li>a ≥ 3 mm ; longueur efficace ≥ max(30 mm, 6·a). Si le recouvrement dépasse 150·a, vérifier β<sub>Lw</sub>.</li>
+      <li>Sans ductilité, pas de redistribution : le calcul uniforme devient faux.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="exos">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✎</div>
+    <div class="c-title"><h2>Exercices corrigés</h2><p>Deux exercices : souder un plat sur un gousset, puis vérifier une console</p></div>
+    <div class="c-img"><span class="ico">🏋️</span><span><small>Image à retenir</small>La salle de musculation : on ne progresse qu'en soulevant soi-même</span></div>
+  </div>
+
+  <p>Cherche chaque question sur papier avant d'ouvrir la correction : écris la formule littérale, puis les valeurs (efforts en N, longueurs en mm, contraintes en MPa). Le premier exercice se vérifie dans les manipulations 1 et 2 ; le second se rejoue dans la manipulation 4.</p>
+
+  <div class="exo">
+    <h4>Exercice 1 : souder un plat sur un gousset <span class="lvtag">★ application · chapitres 1, 2 et 5</span></h4>
+    <p>Un plat de 120 × 10 mm en S235 transmet N<sub>Ed</sub> = 200 kN à un gousset par recouvrement. Données : f<sub>u</sub> = 360 MPa, β<sub>w</sub> = 0,80, γ<sub>M2</sub> = 1,25, gorge a = 5 mm.</p>
+    <p class="q"><b>a)</b> Le plat lui-même tient-il ? (f<sub>y</sub> = 235 MPa, γ<sub>M0</sub> = 1,0)</p>
+    <p class="q"><b>b)</b> Avec deux cordons latéraux seuls, et la méthode simplifiée, quelle longueur de chaque cordon ?</p>
+    <p class="q"><b>c)</b> On ajoute un cordon frontal de longueur efficace 120 mm. Quelle est sa capacité avec la méthode directionnelle si l’on suppose une redistribution plastique suffisante ?</p>
+    <p class="q"><b>d)</b> Quelle longueur reste-t-il à donner aux deux cordons latéraux ? Respecte les règles pratiques.</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">N<sub>pl,Rd</sub> = 120 × 10 × 235/1,0 = 282 kN ≥ 200 kN</span> : le plat tient.</p>
+      <p><b>b)</b> <span class="m">f<sub>vw,d</sub> = 360/(√3 × 0,80 × 1,25) = 208 MPa</span> ; <span class="m">F<sub>w,Rd</sub> = 208 × 5 = 1 039 N/mm</span>. Longueur totale <span class="m">200 000/1 039 = 193 mm</span>, soit deux longueurs efficaces de 97 mm, arrondies à <b>2 × 100 mm</b> (au-dessus de 30 mm et 6·a = 30 mm, loin de 150·a = 750 mm).</p>
+      <p><b>c)</b> Cordon frontal : σ⊥ = τ⊥ = n/√2, équivalente √2·n ≤ 360 MPa, soit <span class="m">n ≤ 254,6 MPa</span> ; par millimètre : <span class="m">254,6 × 5 = 1 273 N/mm</span> ; sur 120 mm : <span class="m">153 kN</span>.</p>
+      <p><b>d)</b> Il reste <span class="m">200 − 153 = 47 kN</span>, soit <span class="m">47 300/1 039 = 46 mm</span> de cordon latéral au total, 23 mm chacun. C'est moins que la longueur minimale : on retient <b>2 × 30 mm</b> efficaces au moins, et en pratique un peu plus pour soulager les extrémités du cordon frontal.</p>
+    </div></details>
+  </div>
+
+  <div class="exo defi">
+    <h4>Exercice 2 : vérifier une console <span class="lvtag">★★ synthèse · chapitres 2, 4 et 5 · rejouable dans la manipulation 4</span></h4>
+    <p>Une console en S235 est soudée sur un poteau par deux cordons verticaux de longueur L = 200 mm et de gorge a = 5 mm. Elle porte F = 50 kN à e = 150 mm des cordons.</p>
+    <p class="q"><b>a)</b> Calcule le cisaillement direct τ∥ et la contrainte de flexion maximale n.</p>
+    <p class="q"><b>b)</b> Vérifie le point le plus chargé par la méthode directionnelle (deux conditions).</p>
+    <p class="q"><b>c)</b> Vérifie-le par la méthode simplifiée. Laquelle est la plus prudente ?</p>
+    <p class="q"><b>d)</b> Jusqu'à quelle excentricité la console tient-elle, selon la méthode directionnelle ?</p>
+    <p class="q"><b>e)</b> Pourquoi ce calcul exige-t-il un métal fondu ductile ?</p>
+    <details><summary>Voir la correction</summary><div class="sol">
+      <p><b>a)</b> <span class="m">τ∥ = 50 000/(2 × 5 × 200) = 25 MPa</span> ; <span class="m">n = 3 × 50 000 × 150/(5 × 200²) = 112,5 MPa</span>, en haut (traction) et en bas (compression) des cordons.</p>
+      <p><b>b)</b> <span class="m">σ⊥ = τ⊥ = 112,5/√2 = 79,5 MPa</span> ; équivalente <span class="m">√(79,5² + 3 × (79,5² + 25²)) = 165 MPa ≤ 360 MPa</span> (taux 0,46) ; <span class="m">σ⊥ = 79,5 ≤ 0,9 × 360/1,25 = 259 MPa</span>. Les deux conditions sont satisfaites.</p>
+      <p><b>c)</b> Résultante par unité de surface de gorge <span class="m">√(112,5² + 25²) = 115 MPa ≤ 208 MPa</span>, taux 0,55. La simplifiée est plus prudente : elle traite la part frontale comme un cisaillement latéral.</p>
+      <p><b>d)</b> L'équivalente vaut √(2·n² + 3·τ∥²) : elle atteint 360 MPa pour <span class="m">n = √((360² − 3 × 25²)/2) = 253 MPa</span>, soit <span class="m">e = n·a·L²/(3·F) = 253 × 5 × 200²/(3 × 50 000) = 337 mm</span>.</p>
+      <p><b>e)</b> La flexion est maximale aux extrémités des cordons, et le calcul suppose une gorge uniforme et une répartition linéaire : il faut que ces zones puissent plastifier un peu sans casser, pour que le reste du cordon prenne sa part.</p>
+    </div></details>
+  </div>
+</div>
+</section>
+
+<section class="chap" id="quiz-s">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">?</div>
+    <div class="c-title"><h2>Quiz : 12 questions éclair</h2><p>Chaque réponse est expliquée, même quand tu as juste</p></div>
+    <div class="c-img"><span class="ico">🎯</span><span><small>Image à retenir</small>La cible : vise 10 sur 12 avant le cours 4</span></div>
+  </div>
+  <div id="quiz"></div>
+  <div class="score" id="qzScore" aria-live="polite">Score : 0 / 12</div>
+  <div class="btns"><button class="btn" id="qzReset" type="button">↺ Recommencer le quiz</button></div>
+</div>
+</section>
+
+<section class="chap" id="fiche">
+<div class="wrap wide">
+  <div class="cartouche">
+    <div class="c-num">★</div>
+    <div class="c-title"><h2>Fiche mémoire du cours 3</h2><p>Neuf cases, neuf images : à photographier, puis à redessiner de tête</p></div>
+    <div class="c-img"><span class="ico">🧀</span><span><small>Image à retenir</small>Le triangle de fromage coupé par sa hauteur : tout effort se ramène à la gorge, s'y décompose en trois contraintes, et se compare à la résistance du métal de base</span></div>
+  </div>
+  <div class="fiche">
+    <div><div class="ic">🧀</div><h4>La section de gorge</h4><div class="f">A<sub>w</sub> = Σ <span class="mat">a</span>·<span class="mat">l</span><sub>eff</sub> · n = F/A<sub>w</sub></div><p>a : hauteur du triangle inscrit, au moins 3 mm ; cratères déduits ; σ∥ ignorée.</p></div>
+    <div><div class="ic">↗️</div><h4>Les trois flèches</h4><div class="f"><span class="sig">σ⊥</span> = <span class="tau">τ⊥</span> = n·sin θ/√2 · <span class="tau">τ∥</span> = n·cos θ</div><p>θ : angle effort-cordon ; frontal 90°, latéral 0°.</p></div>
+    <div><div class="ic">⚖️</div><h4>La balance directionnelle</h4><div class="f">√(σ⊥² + 3(τ⊥² + τ∥²)) ≤ f<sub>u</sub>/(β<sub>w</sub>γ<sub>M2</sub>)</div><p>Et σ⊥ ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub>. f<sub>u</sub> de la pièce la plus faible ; γ<sub>M2</sub> = 1,25.</p></div>
+    <div><div class="ic">📏</div><h4>La méthode simplifiée</h4><div class="f"><span class="eps">f<sub>vw,d</sub></span> = f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>)</div><p>F<sub>w,Ed</sub> ≤ f<sub>vw,d</sub>·a, toute direction. S235 : 208 MPa ; S355 : 262 MPa.</p></div>
+    <div><div class="ic">🔢</div><h4>Les valeurs</h4><div class="f">S235 : 360 · 0,80 · S275 : 430 · 0,85 · S355 : 510 · 0,90</div><p>f<sub>u</sub> (MPa, t ≤ 40 mm) et β<sub>w</sub>, EN 1993-1-1 et -1-8 de 2005. Frontal ÷ latéral ≈ 1,22.</p></div>
+    <div><div class="ic">💪</div><h4>La pleine résistance</h4><div class="f">a calculée ≈ 0,46·t (S235) ou 0,55·t (S355)</div><p>Deux cordons frontaux qui reprennent f<sub>y</sub>·t, méthode directionnelle.</p></div>
+    <div><div class="ic">🧱</div><h4>Bout à bout</h4><div class="f">pleine = la tôle · partielle = cordon profond</div><p>Apport assorti : pas de calcul. Partielle : gorge = pénétration démontrée. Pas de racine tendue d'un seul côté.</p></div>
+    <div><div class="ic">🔧</div><h4>La clé à molette</h4><div class="f"><span class="frc">M</span> = F·<span class="gam">e</span> · n = M·z/I · τ = M·r/I<sub>p</sub></div><p>Console à deux cordons : τ∥ = F/(2aL), n = 3Fe/(aL²). Vérifier le point le plus chargé.</p></div>
+    <div><div class="ic">🍯</div><h4>Le miel qui s'étale</h4><div class="f">3 mm · max(30 mm ; 6·a) · 150·a</div><p>La ductilité atténue les pointes. Au-delà de 150·a de recouvrement, vérifier β<sub>Lw</sub>.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="printFiche" type="button">🖨 Imprimer la fiche mémoire</button></div>
+  <div class="fun"><span class="fun-h">🧪 Fun fact : sept cents cordons cassés dans onze pays</span>Les règles de calcul des cordons d'angle de l'Eurocode 3 descendent d'une recommandation de l'Institut international de la soudure publiée en 1976 pour les soudures sous charge statique. Pendant la rédaction de l'Eurocode, les résultats de la série d'essais internationale de l'IIW, plus de 700 essais menés dans 11 pays, ont été réévalués : c'est de là que viennent les facteurs β<sub>w</sub> du <a href="#c2">chapitre 2</a>.</div>
+</div>
+</section>
+
+<section class="chap" id="gloss">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">A–Z</div>
+    <div class="c-title"><h2>Glossaire</h2><p>Les mots, symboles et sigles de ce cours</p></div>
+    <div class="c-img"><span class="ico">📖</span><span><small>Image à retenir</small>Le dictionnaire : un mot flou, un clic</span></div>
+  </div>
+  <dl class="gloss">
+    <dt>Adaptation plastique</dt><dd>Redistribution des contraintes après plastification locale, qui fait travailler toute la gorge à la ruine ; elle exige un métal ductile.</dd>
+    <dt>Assemblage long</dt><dd>Pour un joint à clin, comparer la longueur de recouvrement dans le sens de l’effort à 150·a pour déterminer si β<sub>Lw</sub> intervient.</dd>
+    <dt>β<sub>w</sub> (facteur de corrélation)</dt><dd>Facteur de l'EN 1993-1-8 qui relie la résistance d'un cordon à f<sub>u</sub> du métal de base : 0,80 pour le S235, 0,90 pour le S355 (édition 2005).</dd>
+    <dt>Cordon frontal, latéral, oblique</dt><dd>Cordon perpendiculaire, parallèle ou incliné par rapport à l'effort.</dd>
+    <dt>Excentricité (e)</dt><dd>Distance entre la ligne d'action de l'effort et le centre du groupe de cordons ; elle crée un moment M = F·e.</dd>
+    <dt>f<sub>u</sub>, f<sub>y</sub></dt><dd>Résistance à la traction et limite d'élasticité nominales de l'acier (EN 1993-1-1).</dd>
+    <dt>f<sub>vw,d</sub></dt><dd>Résistance de calcul au cisaillement d'un cordon, méthode simplifiée : f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>).</dd>
+    <dt>γ<sub>M0</sub>, γ<sub>M2</sub></dt><dd>Coefficients partiels de l'Eurocode 3 : 1,0 pour la résistance des sections, 1,25 pour les assemblages (valeurs recommandées).</dd>
+    <dt>Gorge (a)</dt><dd>Hauteur du plus grand triangle inscrit dans un cordon d'angle ; au moins 3 mm pour un cordon porteur.</dd>
+    <dt>Longueur efficace (l<sub>eff</sub>)</dt><dd>Longueur où la gorge est complète ; au moins max(30 mm ; 6·a).</dd>
+    <dt>Méthode directionnelle</dt><dd>Vérification de l'EN 1993-1-8 qui décompose l'effort en σ⊥, τ⊥, τ∥ sur la gorge.</dd>
+    <dt>Méthode simplifiée</dt><dd>Vérification de l'EN 1993-1-8 qui compare la force par unité de longueur à f<sub>vw,d</sub>·a, quelle que soit sa direction.</dd>
+    <dt>Moment polaire (I<sub>p</sub>)</dt><dd>Somme des moments quadratiques autour de deux axes perpendiculaires ; il mesure la résistance d'un groupe de cordons à la torsion.</dd>
+    <dt>Pénétration partielle</dt><dd>Soudure bout à bout qui ne fond pas toute l'épaisseur ; elle se calcule comme un cordon d'angle à pénétration profonde.</dd>
+    <dt>Pleine pénétration</dt><dd>Soudure bout à bout qui fond toute l'épaisseur ; avec un apport assorti, elle vaut la pièce la plus faible.</dd>
+    <dt>Section de gorge (A<sub>w</sub>)</dt><dd>Surface Σ a·l<sub>eff</sub> sur laquelle on calcule les contraintes d'un cordon.</dd>
+    <dt>σ⊥, τ⊥, τ∥, σ∥</dt><dd>Contrainte normale à la gorge, cisaillements perpendiculaire et parallèle à l'axe du cordon, contrainte normale parallèle à l'axe (ignorée).</dd>
+  </dl>
+</div>
+</section>
+
+<section class="chap" id="check">
+<div class="wrap">
+  <div class="cartouche">
+    <div class="c-num">✓</div>
+    <div class="c-title"><h2>Suis-je prêt pour la suite ?</h2><p>Dix points à cocher de tête</p></div>
+    <div class="c-img"><span class="ico">🚦</span><span><small>Image à retenir</small>Le feu passe au vert quand tout est coché</span></div>
+  </div>
+  <p>Coche seulement ce que tu sais faire <b>sans regarder</b>. Tes coches restent enregistrées dans ce navigateur.</p>
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-c="1"> <span>Je sais calculer la section de gorge d'un cordon et sa longueur efficace.</span></label>
+    <label><input type="checkbox" data-c="2"> <span>Je sais décomposer un effort frontal, latéral ou oblique en σ⊥, τ⊥ et τ∥ sur la gorge.</span></label>
+    <label><input type="checkbox" data-c="3"> <span>Je sais écrire les deux conditions de la méthode directionnelle de l'EN 1993-1-8.</span></label>
+    <label><input type="checkbox" data-c="4"> <span>Je sais appliquer la méthode simplifiée et dire pourquoi elle est plus prudente pour un cordon frontal.</span></label>
+    <label><input type="checkbox" data-c="5"> <span>Je connais βw et fu pour S235, S275 et S355, et γM2 = 1,25.</span></label>
+    <label><input type="checkbox" data-c="6"> <span>Je sais dimensionner la gorge de deux cordons d'angle qui reprennent la pleine résistance d'une tôle.</span></label>
+    <label><input type="checkbox" data-c="7"> <span>Je sais quand une soudure bout à bout se passe de calcul, et comment on calcule une pénétration partielle.</span></label>
+    <label><input type="checkbox" data-c="8"> <span>Je sais vérifier une console soudée sous un effort excentré : cisaillement, flexion, contrainte équivalente.</span></label>
+    <label><input type="checkbox" data-c="9"> <span>Je sais expliquer l'adaptation plastique et pourquoi elle exige un métal ductile.</span></label>
+    <label><input type="checkbox" data-c="10"> <span>Je connais les règles pratiques : gorge d'au moins 3 mm, longueur d'au moins 30 mm et 6·a, assemblages longs, pas de racine tendue.</span></label>
+  </div>
+  <p class="status" id="checkMsg"></p>
+
+  <div class="meta">Le <b>cours 4</b> sortira du cordon pour regarder la structure entière : ductilité et concentrations de contraintes, contraintes résiduelles, flambement et voilement, comportement au froid et au feu.</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Cours 3 sur 5 de la matière « Conception des assemblages soudés » (sujets 3.4 « Principe conception » et 3.3 « Base conception » du planning). Vérifications selon l'EN 1993-1-8:2005 et l'EN 1993-1-1:2005, valeurs recommandées, référentiel de l'IIW ; l'annexe nationale du projet et, pour la deuxième génération des Eurocodes, l'EN 1993-1-8:2024 peuvent modifier certaines valeurs. Pour les notations et les conventions, l'enseignement de ta formation fait foi.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v===undefined||v===null)continue;
+    if(typeof v==="string"&&v.indexOf("var(")>=0&&k!=="style")e.style.setProperty(k,v);else e.setAttribute(k,v);}}
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function tx(p,x,y,str,attrs){const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);t.textContent=str;return t;}
+function txs(p,x,y,parts,attrs){/* parts: [["σ",""],["max","sub"],[" = 3",""]] */
+  const t=el("text",Object.assign({x:x,y:y},attrs||{}),p);
+  parts.forEach(pt=>{const s=el("tspan",pt[1]==="sub"?{"font-size":"0.72em",dy:"3"}:(pt[2]?{dy:pt[2]}:{}),t);s.textContent=pt[0];
+    if(pt[1]==="sub"){const r=el("tspan",{dy:"-3"},t);r.textContent="\u200b";}});
+  return t;
+}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fitText(t,x0,x1,gap){/* garde un texte SVG entre x0 et x1 : il passe de l'autre côté de son repère (écart gap), sinon il glisse */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const a=t.getAttribute("text-anchor")||"start",x=+t.getAttribute("x");
+  if(gap&&a!=="middle"&&(b.x<x0||b.x+b.width>x1)){t.setAttribute("text-anchor",a==="end"?"start":"end");t.setAttribute("x",a==="end"?x+2*gap:x-2*gap);b=t.getBBox();}
+  const nx=+t.getAttribute("x");
+  if(b.x+b.width>x1)t.setAttribute("x",nx-(b.x+b.width-x1));else if(b.x<x0)t.setAttribute("x",nx+(x0-b.x));
+  return t;}
+function arrow(p,x1,y1,x2,y2,color,w,h){
+  w=w||2.4;h=h||10;
+  const g=el("g",{class:"arr"},p);g.style.color=color||"var(--ink)";
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<1)return g;
+  const ux=dx/L,uy=dy/L,hh=Math.min(h,L*0.6),bx=x2-ux*hh,by=y2-uy*hh,hw=hh*0.45+w*0.3;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,"stroke-width":w,"stroke-linecap":"round"},g);
+  el("polygon",{points:x2+","+y2+" "+(bx-uy*hw)+","+(by+ux*hw)+" "+(bx+uy*hw)+","+(by-ux*hw)},g);
+  return g;
+}
+function darrow(p,x,y1,y2,color,w){/* double flèche verticale */
+  const g=el("g",{},p);const m=(y1+y2)/2;
+  if(Math.abs(y2-y1)<4){el("line",{x1:x-5,y1:y1,x2:x+5,y2:y1,stroke:color,"stroke-width":2},g);return g;}
+  arrow(g,x,m,x,y1,color,w||2,8);arrow(g,x,m,x,y2,color,w||2,8);return g;
+}
+function nf(v,d){
+  if(d===undefined)d=1;
+  if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;
+  return v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−").replace(/[\u202f\u2009]/g,"\u00a0");
+}
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(v,d){
+  if(v===0)return "0";
+  if(!isFinite(v))return "∞";
+  let e=Math.floor(Math.log10(Math.abs(v)));
+  let m=v/Math.pow(10,e);
+  const dd=d===undefined?1:d;
+  if(Math.abs(Number(m.toFixed(dd)))>=10){m/=10;e+=1;}
+  return nf(m,dd)+" × 10"+String(e).split("").map(c=>SUP[c]).join("");
+}
+function bigN(v){/* nombre de cycles lisible */
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  if(v<10)return nf(v,v<1?2:0);
+  if(v<1e5)return nf(Math.round(v),0);
+  return sci(v,1);
+}
+function dur(s){
+  if(!isFinite(s))return "∞";
+  if(s<60)return nf(s,s<10?1:0)+" s";
+  if(s<3600)return nf(s/60,0)+" min";
+  if(s<86400)return nf(s/3600,1)+" h";
+  if(s<86400*365)return nf(s/86400,1)+" jours";
+  return nf(s/(86400*365),1)+" ans";
+}
+function svgW(svg){const r=svg.getBoundingClientRect();return Math.max(290,Math.round(r.width||(svg.parentNode&&svg.parentNode.clientWidth)||600));}
+function setVB(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);}
+const redraws=[];
+let rzT=null,lastWW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastWW)return;lastWW=window.innerWidth;clearTimeout(rzT);rzT=setTimeout(()=>redraws.forEach(f=>{try{f();}catch(e){console.error(e);}}),120);});
+
+function niceStep(range,n){const raw=range/(n||5),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function setOn(sel,btn){$$(sel+" .btn").forEach(b=>b.classList.toggle("on",b===btn));}
+function fmtmm(mm){return mm<0.1?nf(mm*1000,0)+" µm":mm<10?nf(mm,mm<1?2:1)+" mm":nf(mm,0)+" mm";}
+function axes(svg,x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep,ystep,xfmt,yfmt){
+  const X=v=>x0+(x1-x0)*(v-xmin)/(xmax-xmin),Y=v=>y1-(y1-y0)*(v-ymin)/(ymax-ymin);
+  for(let v=Math.ceil(ymin/ystep-1e-9)*ystep;v<=ymax+1e-9;v+=ystep){el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),class:"gridbg"},svg);tx(svg,x0-5,Y(v)+4,yfmt?yfmt(v):nf(v,ystep<1?1:0),{class:"lbl","text-anchor":"end"});}
+  for(let v=Math.ceil(xmin/xstep-1e-9)*xstep;v<=xmax+1e-9;v+=xstep){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,class:"tick"},svg);tx(svg,X(v),y1+17,xfmt?xfmt(v):nf(v,xstep<1?1:0),{class:"lbl","text-anchor":"middle"});}
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,class:"axis"},svg);el("line",{x1:x0,y1:y0-4,x2:x0,y2:y1,class:"axis"},svg);
+  tx(svg,x0+4,y0-10,ylab,{class:"lbl"});tx(svg,x1,y1+32,xlab,{class:"lbl","text-anchor":"end"});
+  return {X:X,Y:Y};
+}
+function animate(btn,label,dur,onStep,onEnd){/* lecteur pilotable : ▶ lecture ou ⏸ pause, qui reprend où elle s'est arrêtée ; les boutons voisins ⏮ début, ◀ pas et pas ▶ (data-a) la mènent à la main ; un pas avance jusqu'à la prochaine image différente (20 pas au plus) */
+  const box=btn.parentNode,lab=btn.closest(".lab")||box,N=20;let raf=null,run=false,t=0;
+  const go=v=>{t=Math.max(0,Math.min(1,v));onStep(t);};
+  const snap=()=>{let s="";lab.querySelectorAll("svg,.readout,.status").forEach(e=>{s+=e.innerHTML;});return s;};
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;btn.textContent=label;}
+  function step(d){stop();const s0=snap();let k=Math.round(t*N);for(let i=0;i<N;i++){k+=d;if(k<0||k>N)break;go(k/N);if(snap()!==s0)break;}}
+  btn.addEventListener("click",()=>{if(run){stop();return;}if(t>=0.999)t=0;
+    if(RM){step(1);if(t>=1&&onEnd)onEnd();return;}
+    run=true;btn.textContent="⏸ Pause";const s0=performance.now()-t*dur;
+    const f=now=>{if(!run)return;go((now-s0)/dur);if(t>=1){stop();if(onEnd)onEnd();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  const pb=a=>box.querySelector('[data-a="'+a+'"]');
+  if(pb("start"))pb("start").addEventListener("click",()=>{stop();go(0);});
+  if(pb("back"))pb("back").addEventListener("click",()=>step(-1));
+  if(pb("fwd"))pb("fwd").addEventListener("click",()=>step(1));
+  /* un réglage fait à la main : la prochaine lecture repart du début */
+  lab.addEventListener("input",()=>{if(!run)t=0;});
+  lab.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==btn&&!b.dataset.a&&!run)t=0;});
+  return {stop:stop,running:()=>run};
+}
+function player(id,o){/* lecteur pilotable : ⏮ début, ◀ pas, ▶ lecture ou ⏸ pause (reprend où elle s'est arrêtée), pas ▶ ; o.get() et o.set(t) avec t de 0 à 1, o.dur (ms), o.steps */
+  const box=$("#"+id),bp=box.querySelector('[data-a="play"]'),lab=bp.textContent,n=o.steps||20;let raf=null,run=false;
+  const cl=t=>Math.max(0,Math.min(1,t));
+  function stop(){run=false;if(raf)cancelAnimationFrame(raf);raf=null;bp.textContent=lab;}
+  function step(d){stop();o.set(cl(Math.round(o.get()*n+d)/n));}
+  bp.addEventListener("click",()=>{if(run){stop();return;}let t0=o.get();if(t0>=0.999)t0=0;
+    if(RM){o.set(cl(Math.round(t0*n+1)/n));return;}
+    run=true;bp.textContent="⏸ Pause";const s0=performance.now()-t0*o.dur;
+    const f=now=>{if(!run)return;const t=cl((now-s0)/o.dur);o.set(t);if(t>=1){stop();return;}raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);});
+  box.querySelector('[data-a="start"]').addEventListener("click",()=>{stop();o.set(0);});
+  box.querySelector('[data-a="back"]').addEventListener("click",()=>step(-1));
+  box.querySelector('[data-a="fwd"]').addEventListener("click",()=>step(1));
+  return {stop:stop};
+}
+
+
+function sig2(v){/* arrondi à deux chiffres significatifs */
+  if(v<=0)return 0;const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;}
+function halo(t,svg){/* liseré de fond, puis passage au premier plan */
+  t.setAttribute("paint-order","stroke");t.style.setProperty("stroke","var(--card)");t.setAttribute("stroke-width","4");t.setAttribute("stroke-linejoin","round");if(svg)svg.appendChild(t);return t;}
+function plate(t,svg){/* fond plein derrière une étiquette */
+  let b;try{b=t.getBBox();}catch(e){return t;}if(!b.width)return t;
+  const r=el("rect",{x:b.x-3,y:b.y-1,width:b.width+6,height:b.height+2,fill:"var(--card)",opacity:.92,rx:2});svg.appendChild(r);svg.appendChild(t);return t;}
+function le(n,f){return /^[aeiouyhéèâî]/i.test(n)?"l'"+n:(f?"la ":"le ")+n;}
+function du(n,f){return /^[aeiouyhéèâî]/i.test(n)?"de l'"+n:(f?"de la ":"du ")+n;}
+function fmtG(v){return nf(v,v<0.1?3:2)+" N/m";}
+function fmtPa(p){return p<1000?nf(p,0)+" Pa":p<1e5?nf(p/1000,1)+" kPa":nf(p/1e5,2)+" bar";}
+function fmtLen(m){/* m en mètres */
+  const mm=m*1000;if(mm<1)return nf(mm*1000,0)+" µm";if(mm<10)return nf(mm,1)+" mm";if(mm<1000)return nf(mm,0)+" mm";return nf(m,1)+" m";}
+function fmtT(s){if(!isFinite(s))return "∞";if(s<0.01)return nf(s*1000,1)+" ms";if(s<1)return nf(s,3)+" s";if(s<60)return nf(s,s<10?1:0)+" s";return nf(s/60,s<600?1:0)+" min";}
+
+function spread(items,gap,ymin,ymax){/* écarte verticalement des étiquettes {y} triées */
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;
+  if(items.length&&items[items.length-1].y>ymax){items[items.length-1].y=ymax;for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<gap)items[i].y=items[i+1].y-gap;}
+  if(items.length&&items[0].y<ymin){items[0].y=ymin;for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;}
+  return items;}
+function declutter(ts,ymin,ymax){/* décale verticalement les textes qui se chevauchent */
+  const box=t=>{try{return t.getBBox();}catch(e){return null;}};
+  for(let i=1;i<ts.length;i++){const ti=ts[i];if(!ti)continue;
+    for(let pass=0;pass<6;pass++){const bi=box(ti);if(!bi)break;let moved=false;
+      for(let j=0;j<i;j++){const bj=ts[j]&&box(ts[j]);if(!bj)continue;
+        const ix=Math.min(bi.x+bi.width,bj.x+bj.width)-Math.max(bi.x,bj.x),iy=Math.min(bi.y+bi.height,bj.y+bj.height)-Math.max(bi.y,bj.y);
+        if(ix>1&&iy>1){let dy=(bi.y+bi.height/2>=bj.y+bj.height/2)?(bj.y+bj.height-bi.y+1):-(bi.y+bi.height-bj.y+1);
+          if(bi.y+dy<ymin||bi.y+bi.height+dy>ymax)dy=dy>0?-(bi.y+bi.height-bj.y+1):(bj.y+bj.height-bi.y+1);
+          ti.setAttribute("y",+ti.getAttribute("y")+dy);moved=true;break;}}
+      if(!moved)break;}}
+  return ts;}
+const SUPD={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(e){return "10"+String(e).split("").map(c=>SUPD[c]||c).join("");}
+function fmtP(p){/* pression en Pa, lisible */
+  if(p>=1e5)return nf(p/1e5,1)+" bar";if(p>=1000)return nf(p/1000,p<1e4?1:0)+" kPa";if(p>=1)return nf(p,p<10?1:0)+" Pa";return sci(p,1)+" Pa";}
+
+
+
+function rng(seed){/* générateur pseudo-aléatoire reproductible */
+  let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+
+/* =========================================================
+   Outils communs de la série : formats, couleurs, grains, nuances, modèles
+   ========================================================= */
+const NB=String.fromCharCode(160);
+const nbsp=s=>s.replace(/(\d) (%|°C|mm|µm|nm|MPa|HV|s|ppm|h|J)(?=[\s.,;:)<·/]|$)/g,"$1"+NB+"$2");
+function fitSize(t,maxW,min){/* réduit la police d'un texte SVG trop large (style en ligne, prioritaire sur la feuille de style) */
+  let b;try{b=t.getBBox();}catch(e){return t;}let fs=parseFloat(getComputedStyle(t).fontSize)||13;
+  while(b.width>maxW&&fs>(min||9)){fs-=0.5;t.style.fontSize=fs+"px";b=t.getBBox();}return t;}
+const pts=P=>P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mixc=(c,p,b)=>"color-mix(in srgb,"+c+" "+p+"%,"+(b||"var(--card)")+")";
+const COL={liq:mixc("var(--sig)",24),gam:mixc("var(--gam)",24),alp:mixc("var(--eps)",15),mart:"color-mix(in srgb,var(--eps) 50%,var(--tau))",
+  bain:mixc("var(--gam)",52),fp:mixc("var(--eps)",13),film:mixc("var(--tau)",72)};
+function frame(svg,R){el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:"var(--ink)","stroke-width":1.2},svg);}
+function clipG(svg,id,R){const cp=el("clipPath",{id:id},el("defs",null,svg));el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0},cp);return el("g",{"clip-path":"url(#"+id+")"},svg);}
+function voronoi(seeds,x0,y0,x1,y1,rmax){/* cellules polygonales ; rmax : distance au-delà de laquelle un voisin est ignoré */
+  const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r2=rmax?rmax*rmax:Infinity;
+  return seeds.map((s,i)=>{let P=box.slice();
+    for(let j=0;j<seeds.length&&P.length;j++){if(i===j)continue;const q=seeds[j],dx=q[0]-s[0],dy=q[1]-s[1];if(dx*dx+dy*dy>r2)continue;
+      const mx=(s[0]+q[0])/2,my=(s[1]+q[1])/2,out=[];
+      for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],sa=(a[0]-mx)*dx+(a[1]-my)*dy,sb=(b[0]-mx)*dx+(b[1]-my)*dy;if(sa<=0)out.push(a);
+        if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+      P=out;}
+    return P;});
+}
+function seedsGrid(x0,y0,x1,y1,s,seed){const r=rng(seed),o=[];for(let y=y0+s/2;y<y1+s/2;y+=s*0.87)for(let x=x0+s/2+((Math.round((y-y0)/(s*0.87))%2)?s/2:0);x<x1+s/2;x+=s)o.push([x+(r()-0.5)*s*0.6,Math.min(y1-1,y+(r()-0.5)*s*0.5)]);return o;}
+function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond] ; passe à la ligne ; renvoie le bas de la légende */
+  let lx=x,ly=y;
+  items.forEach(q=>{const t=tx(svg,x,y+9.5,q[1],{class:"lbl"});let w=70;try{w=t.getBBox().width;}catch(e){}
+    if(lx>x&&lx+14+w>xmax){lx=x;ly+=16;}
+    t.setAttribute("x",lx+14);t.setAttribute("y",ly+9.5);
+    if(q[2]==="o")el("circle",{cx:lx+5,cy:ly+5,r:4.5,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    else el("rect",{x:lx,y:ly,width:10,height:10,fill:q[0],stroke:"var(--ink)","stroke-width":0.7},svg);
+    lx+=14+w+12;});
+  return ly+12;}
+const fr=s=>nbsp(s).replace(/ ([;:!?])/g,NB+"$1");
+const lbl=(svg,x,y,s,o)=>{const t=tx(svg,x,y,s,Object.assign({class:"lbl"},o||{}));t.style.fontSize=(o&&o.fs?o.fs:11)+"px";return t;};
+/* Atelier des joints : coupe.js
+   Géométrie des coupes de joints soudés, en millimètres, et leur tracé en SVG.
+   Repère : x horizontal, axe du joint en x = 0 ; y vers le haut ; face endroit en y = t, envers en y = 0.
+   Module UMD : window.Coupe dans le navigateur, require() sous Node (la géométrie se teste sans navigateur).
+   Le même code est recopié dans les manipulations des cours de la matière Conception (pages autonomes). */
+(function (racine, fabrique) {
+  if (typeof module === "object" && module.exports) module.exports = fabrique();
+  else racine.Coupe = fabrique();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const RAD = Math.PI / 180;
+  const SQ2 = Math.SQRT2;
+
+  /* ---------- outils ---------- */
+  function aire(P) {
+    let s = 0;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length];
+      s += a[0] * b[1] - b[0] * a[1];
+    }
+    return Math.abs(s) / 2;
+  }
+  const miroir = P => P.map(p => [-p[0], p[1]]);
+  const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- profil du bord d'une pièce ----------
+     Points du bord, de la face endroit (y = t) vers l'envers (y = 0), pour une pièce placée à droite
+     de l'axe ; x0 = demi-écartement. haut et bas : {type:"droit"|"biseau"|"J"|"biseau2", h, beta (°), R, hr, beta2}.
+     Le talon (méplat) occupe ce qui reste entre les deux. */
+  function profil(t, x0, haut, bas) {
+    const P = [];
+    const H = haut || { type: "droit" }, B = bas || { type: "droit" };
+    const hH = H.type === "droit" ? 0 : H.h, hB = B.type === "droit" ? 0 : B.h;
+    if (H.type === "droit") P.push([x0, t]);
+    else if (H.type === "biseau") {
+      const tb = Math.tan(H.beta * RAD);
+      P.push([x0 + hH * tb, t], [x0, t - hH]);
+    } else if (H.type === "biseau2") { /* V à double pente : biseau ouvert à la racine (beta, sur hr), flanc raide au-dessus (beta2) */
+      const hr = Math.min(H.hr, hH), x1 = x0 + hr * Math.tan(H.beta * RAD);
+      P.push([x1 + (hH - hr) * Math.tan(H.beta2 * RAD), t], [x1, t - hH + hr], [x0, t - hH]);
+    } else if (H.type === "J") { /* le rayon ne dépasse pas la profondeur de préparation */
+      const R = Math.min(H.R, hH), b = H.beta * RAD, yc = t - hH + R;
+      const xp = x0 + R * Math.cos(b), yp = yc - R * Math.sin(b);
+      P.push([xp + (t - yp) * Math.tan(b), t]);
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const f = -b - (Math.PI / 2 - b) * i / n;
+        P.push([x0 + R * Math.cos(f), yc + R * Math.sin(f)]);
+      }
+    }
+    if (B.type === "droit") P.push([x0, 0]);
+    else if (B.type === "biseau") P.push([x0, hB], [x0 + hB * Math.tan(B.beta * RAD), 0]);
+    else if (B.type === "J") {
+      const R = Math.min(B.R, hB), b = B.beta * RAD, yc = hB - R;
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const f = Math.PI / 2 - (Math.PI / 2 - b) * i / n;
+        P.push([x0 + R * Math.cos(f), yc + R * Math.sin(f)]);
+      }
+      const xp = x0 + R * Math.cos(b), yp = yc + R * Math.sin(b);
+      P.push([xp + yp * Math.tan(b), 0]);
+    }
+    return P;
+  }
+
+  /* ---------- préparations bout à bout ----------
+     type : I, V (Y si c > 0), V2 (V à double pente), X (h1, h2), U, UU (double U), demiV, K, J.
+     o : t, alpha (angle d'ouverture total, °), beta (angle d'un flanc, °), b (écartement), c (talon),
+         h1, h2 (profondeurs de préparation côté endroit et côté envers), R (rayon d'un U ou d'un J), hr, beta2. */
+  const DEFAUTS = {
+    I: { b: 2 }, V: { alpha: 60, b: 2, c: 2 }, V2: { alpha: 70, beta2: 12, hr: 8, b: 3, c: 2 },
+    X: { alpha: 60, b: 2, c: 2 }, U: { beta: 10, R: 6, b: 2, c: 3 }, UU: { beta: 10, R: 6, b: 2, c: 3 },
+    demiV: { beta: 45, b: 2, c: 2 }, K: { beta: 45, b: 2, c: 2 }, J: { beta: 15, R: 6, b: 2, c: 2 }
+  };
+  function options(type, o) {
+    const d = Object.assign({}, DEFAUTS[type] || {}, o || {});
+    d.t = d.t || 10; d.b = d.b === undefined ? 0 : d.b; d.c = borne(d.c || 0, 0, d.t);
+    return d;
+  }
+  function bords(type, o) {
+    const t = o.t, x0 = o.b / 2, ht = t - o.c;
+    const dr = { type: "droit" };
+    let D = [dr, dr], G = [dr, dr];
+    if (type === "V") { const s = { type: "biseau", h: ht, beta: o.alpha / 2 }; D = G = [s, dr]; }
+    else if (type === "V2") { const s = { type: "biseau2", h: ht, beta: o.alpha / 2, hr: o.hr, beta2: o.beta2 }; D = G = [s, dr]; }
+    else if (type === "X") {
+      const h1 = o.h1 !== undefined ? o.h1 : ht / 2, h2 = o.h2 !== undefined ? o.h2 : ht - h1;
+      const a1 = (o.alpha1 || o.alpha) / 2, a2 = (o.alpha2 || o.alpha) / 2;
+      D = G = [{ type: "biseau", h: h1, beta: a1 }, { type: "biseau", h: h2, beta: a2 }];
+    } else if (type === "U") { const s = { type: "J", h: ht, beta: o.beta, R: o.R }; D = G = [s, dr]; }
+    else if (type === "UU") {
+      const h1 = o.h1 !== undefined ? o.h1 : ht / 2, h2 = ht - h1;
+      D = G = [{ type: "J", h: h1, beta: o.beta, R: o.R }, { type: "J", h: h2, beta: o.beta, R: o.R }];
+    } else if (type === "demiV") D = [{ type: "biseau", h: ht, beta: o.beta }, dr];
+    else if (type === "K") {
+      const h1 = o.h1 !== undefined ? o.h1 : ht / 2, h2 = ht - h1;
+      D = [{ type: "biseau", h: h1, beta: o.beta }, { type: "biseau", h: h2, beta: o.beta }];
+    } else if (type === "J") D = [{ type: "J", h: ht, beta: o.beta, R: o.R }, dr];
+    return { droite: profil(t, x0, D[0], D[1]), gauche: profil(t, x0, G[0], G[1]) };
+  }
+  function chanfrein(type, opts) {
+    const o = options(type, opts);
+    const p = bords(type, o);
+    const pd = p.droite, pg = miroir(p.gauche);
+    const larg = Math.max(...pd.map(q => q[0]), ...p.gauche.map(q => q[0]));
+    const W = larg + Math.max(6, o.t * 0.9);
+    const plaqueD = pd.concat([[W, 0], [W, o.t]]);
+    const plaqueG = pg.concat([[-W, 0], [-W, o.t]]);
+    const vide = pd.concat(pg.slice().reverse());
+    return { type: type, o: o, t: o.t, W: W, plaques: [plaqueG, plaqueD], vide: vide, S: aire(vide),
+      largeurEndroit: [pg[0][0], pd[0][0]], largeurEnvers: [pg[pg.length - 1][0], pd[pd.length - 1][0]] };
+  }
+
+  /* Sections à déposer, formules fermées (hors surépaisseurs), pour vérifier le tracé. */
+  const formules = {
+    V: (t, alpha, b, c) => Math.pow(t - c, 2) * Math.tan(alpha / 2 * RAD) + b * t,
+    X: (t, alpha, b, c) => Math.pow(t - c, 2) * Math.tan(alpha / 2 * RAD) / 2 + b * t,
+    demiV: (t, beta, b, c) => Math.pow(t - c, 2) * Math.tan(beta * RAD) / 2 + b * t,
+    K: (t, beta, b, c) => Math.pow(t - c, 2) * Math.tan(beta * RAD) / 4 + b * t,
+    /* aire entre le plan du talon et un profil en J de profondeur h (une pièce) */
+    J1: (h, beta, R) => {
+      const b = beta * RAD, yp = R - R * Math.sin(b), dx = R * Math.cos(b);
+      return R * R * ((Math.PI / 2 - b) / 2 - Math.sin(2 * b) / 4) + dx * (h - yp) + Math.pow(h - yp, 2) * Math.tan(b) / 2;
+    },
+    U: (t, beta, R, b, c) => 2 * formules.J1(t - c, beta, R) + b * t
+  };
+
+  /* Cordon d'une préparation bout à bout : métal fondu, surépaisseur endroit, pénétration envers. */
+  function cordon(ch, o) {
+    o = o || {};
+    const t = ch.t, e = o.surep === undefined ? Math.min(3, 0.8 + 0.06 * (ch.largeurEndroit[1] - ch.largeurEndroit[0])) : o.surep;
+    const m = o.debord === undefined ? 1 : o.debord;
+    const cap = [], n = 18, xa = ch.largeurEndroit[0] - m, xb = ch.largeurEndroit[1] + m;
+    for (let i = 0; i <= n; i++) { const u = i / n, x = xa + (xb - xa) * u; cap.push([x, t + e * 4 * u * (1 - u)]); }
+    const res = { fondu: ch.vide, endroit: cap, envers: null };
+    if (o.envers !== false) {
+      const er = o.surepEnvers === undefined ? Math.min(1.5, 0.5 + 0.1 * ch.o.b) : o.surepEnvers;
+      const ya = ch.largeurEnvers[0] - m * 0.6, yb = ch.largeurEnvers[1] + m * 0.6, R = [];
+      for (let i = 0; i <= n; i++) { const u = i / n, x = ya + (yb - ya) * u; R.push([x, -er * 4 * u * (1 - u)]); }
+      res.envers = R;
+    }
+    return res;
+  }
+
+  /* ---------- soudure d'angle ----------
+     Repère local : racine (angle des pièces) à l'origine ; pièce 1 le long de +x (y = 0), pièce 2 le long de +y (x = 0).
+     z1, z2 : côtés ; s : bombé de la face (> 0 convexe, < 0 concave), mesuré au milieu, perpendiculairement à la corde ;
+     p : pénétration au-delà de la racine, selon la bissectrice. */
+  function faceAngle(z1, z2, s, n) {
+    n = n || 40;
+    const L = Math.hypot(z1, z2), nx = z2 / L, ny = z1 / L;
+    const cx = z1 / 2 + 2 * s * nx, cy = z2 / 2 + 2 * s * ny;
+    const P = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+      P.push([a * z1 + b * cx, a * 0 + b * cy + c * z2]);
+    }
+    return P;
+  }
+  function cordonAngle(o) {
+    const z1 = o.z1, z2 = o.z2 === undefined ? o.z1 : o.z2, s = o.s || 0, p = o.p || 0;
+    const face = faceAngle(z1, z2, s);
+    const fondu = [[0, 0]].concat(face);
+    /* Pénétration : un lobe de rayon r = p·√2 autour de la racine. Il fond la pièce 1 sous la racine
+       et le plan de contact sur une largeur r, côté pièce 2. */
+    let pen = null;
+    const r = p * SQ2;
+    if (p > 0) {
+      const w1 = Math.max(r, Math.min(z1 * 0.7, r + 1)), w2 = Math.min(z2 * 0.7, 0.5 * r + 1), n = 16;
+      pen = [[w1, 0]];
+      for (let i = 0; i <= n; i++) { const f = -Math.PI * i / n; pen.push([r * Math.cos(f), r * Math.sin(f)]); }
+      pen.push([-0.6 * r, 0.3 * r], [0, 0.45 * r], [0, w2]);
+    }
+    return { fondu: fondu, penetration: pen, face: face, fondContact: r };
+  }
+  /* Gorges selon l'ISO 17659 : réelle (hauteur du plus grand triangle isocèle inscrit), efficace (avec la pénétration),
+     totale (du fond de la pénétration au point le plus haut de la surépaisseur), côté du triangle inscrit. */
+  function gorges(o) {
+    const z1 = o.z1, z2 = o.z2 === undefined ? o.z1 : o.z2, p = o.p || 0;
+    const face = faceAngle(z1, z2, o.s || 0, 200);
+    let L = Math.min(z1, z2), haut = 0;
+    face.forEach(q => { L = Math.min(L, q[0] + q[1]); haut = Math.max(haut, (q[0] + q[1]) / SQ2); });
+    const a = L / SQ2;
+    return { cote: L, a: a, aEff: a + p, totale: haut + p, z1: z1, z2: z2 };
+  }
+  const zDeA = a => a * SQ2;
+  const aDeZ = z => z / SQ2;
+
+  /* ---------- assemblages complets (scènes) ----------
+     Une scène : plaques (polygones hachurés), cordons (métal fondu), manques (segments non fondus), axes. */
+  function translater(P, dx, dy, sx) { sx = sx || 1; return P.map(q => [sx * q[0] + dx, q[1] + dy]); }
+
+  function sceneBout(type, o) {
+    const ch = chanfrein(type, o);
+    const c = cordon(ch, o);
+    const sc = { plaques: ch.plaques, cordons: [c.fondu, c.endroit], manques: [], ch: ch,
+      boite: [-ch.W, -3, ch.W, ch.t + 4] };
+    if (c.envers && o && o.penetre !== false) sc.cordons.push(c.envers);
+    if (o && o.penetre === false) { /* racine non fondue : le talon et l'écartement restent ouverts */
+      const yr = Math.max(o.manque || ch.o.c || 1.5, 1.2);
+      sc.cordons[0] = coupeSous(ch.vide, yr);
+      sc.manques.push([[0, 0], [0, yr]]);
+    }
+    return sc;
+  }
+  /* garde la partie d'un polygone située au-dessus de y = yc (Sutherland-Hodgman, demi-plan) */
+  function coupeSous(P, yc) {
+    const out = [];
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], ia = a[1] >= yc, ib = b[1] >= yc;
+      if (ia) out.push(a);
+      if (ia !== ib) { const u = (yc - a[1]) / (b[1] - a[1]); out.push([a[0] + u * (b[0] - a[0]), yc]); }
+    }
+    return out;
+  }
+  /* coupe à hauteur y deux cordons bout à bout faits de chaque côté, sur bords droits, qui se rejoignent ou non */
+  function sceneBoutDeuxCotes(o) {
+    const t = o.t, b = o.b === undefined ? t / 2 : o.b, pe = o.pEndroit, pv = o.pEnvers, W = Math.max(14, t * 1.6);
+    const plaques = [[[-b / 2, 0], [-W, 0], [-W, t], [-b / 2, t]], [[b / 2, t], [W, t], [W, 0], [b / 2, 0]]];
+    const lob = (y0, prof, sens) => {
+      const n = 18, w = b / 2 + Math.max(1, 0.35 * prof), P = [];
+      for (let i = 0; i <= n; i++) { const f = Math.PI * i / n; P.push([-w * Math.cos(f), y0 - sens * prof * Math.sin(f)]); }
+      return P;
+    };
+    const cap = (y, h, sens) => {
+      const n = 16, w = b / 2 + 1.2, P = [];
+      for (let i = 0; i <= n; i++) { const u = i / n; P.push([-w + 2 * w * u, y + sens * h * 4 * u * (1 - u)]); }
+      return P;
+    };
+    const cordons = [lob(t, pe, 1), cap(t, 1.2, 1), lob(0, pv, -1), cap(0, 1, -1)];
+    const manques = pe + pv < t ? [[[0, pv], [0, t - pe]]] : [];
+    return { plaques: plaques, cordons: cordons, manques: manques, boite: [-W, -3, W, t + 3] };
+  }
+  /* Assemblage en T. o : t1 (âme), t2 (semelle), H (hauteur d'âme dessinée), L (demi-largeur de semelle),
+     mode : "angle" (cordons d'angle : gauche et droite = {z, s, p} ou null), "demiV" ou "K" (âme chanfreinée, pleine pénétration). */
+  function sceneTe(o) {
+    const t1 = o.t1, t2 = o.t2, H = o.H || t1 * 2.2, L = o.L || Math.max(t1 * 2.4, 22);
+    const semelle = [[-L, 0], [L, 0], [L, t2], [-L, t2]];
+    const sc = { plaques: [semelle], cordons: [], manques: [], boite: [-L, -2, L, t2 + H] };
+    if (o.mode === "angle") {
+      sc.plaques.push([[-t1 / 2, t2], [t1 / 2, t2], [t1 / 2, t2 + H], [-t1 / 2, t2 + H]]);
+      let fondG = 0, fondD = 0;
+      [["droite", 1], ["gauche", -1]].forEach(([cote, sx]) => {
+        const k = o[cote];
+        if (!k) return;
+        const c = cordonAngle({ z1: k.z, z2: k.z, s: k.s, p: k.p });
+        sc.cordons.push(translater(c.fondu, sx * t1 / 2, t2, sx));
+        if (c.penetration) sc.cordons.push(translater(c.penetration, sx * t1 / 2, t2, sx));
+        if (cote === "droite") fondD = c.fondContact; else fondG = c.fondContact;
+      });
+      const xa = -t1 / 2 + fondG, xb = t1 / 2 - fondD;
+      if (xb > xa + 0.05) sc.manques.push([[xa, t2], [xb, t2]]);
+    } else {
+      /* Âme chanfreinée : la profondeur du biseau se compte dans l'épaisseur de l'âme (horizontale) ;
+         sa hauteur vaut profondeur × tan β. */
+      const c = o.c === undefined ? 2 : o.c, beta = o.beta || 45, b = o.b === undefined ? 2 : o.b;
+      const tb = Math.tan(beta * RAD), yb = t2 + b, m = 1.4;
+      if (o.mode === "K") {
+        const hk = (t1 - c) / 2 * tb;
+        sc.plaques.push([[-c / 2, yb], [c / 2, yb], [t1 / 2, yb + hk], [t1 / 2, t2 + H], [-t1 / 2, t2 + H], [-t1 / 2, yb + hk]]);
+        sc.cordons.push([[-t1 / 2 - m, t2], [t1 / 2 + m, t2], [t1 / 2 + m * 0.7, yb + hk + 0.4], [t1 / 2, yb + hk + m * 0.6],
+          [t1 / 2, yb + hk], [c / 2, yb], [-c / 2, yb], [-t1 / 2, yb + hk], [-t1 / 2, yb + hk + m * 0.6], [-t1 / 2 - m * 0.7, yb + hk + 0.4]]);
+      } else { /* demi-V : biseau côté droit, talon c côté gauche ; reprise par un cordon d'angle à gauche */
+        const xa = -t1 / 2 + c, hb = (t1 - c) * tb;
+        sc.plaques.push([[-t1 / 2, yb], [xa, yb], [t1 / 2, yb + hb], [t1 / 2, t2 + H], [-t1 / 2, t2 + H]]);
+        sc.cordons.push([[-t1 / 2, t2], [t1 / 2 + m, t2], [t1 / 2 + m * 0.7, yb + hb + 0.4], [t1 / 2, yb + hb + m * 0.6],
+          [t1 / 2, yb + hb], [xa, yb], [-t1 / 2, yb]]);
+        const r = cordonAngle({ z1: Math.max(3, t1 * 0.3), s: 0.3 });
+        sc.cordons.push(translater(r.fondu, -t1 / 2, t2, -1));
+      }
+      sc.boite = [-L, -2, L, Math.max(t2 + H, t2 + b + t1 * tb + 2)];
+    }
+    return sc;
+  }
+  /* Assemblage à recouvrement : tôle basse (t), tôle haute (t) décalée ; cordons d'angle en bout de chaque tôle. */
+  function sceneRecouvrement(o) {
+    const t = o.t, R = o.recouvrement || 3 * t, L = R + 2.2 * t;
+    const bas = [[-L, 0], [R / 2, 0], [R / 2, t], [-L, t]];
+    const sc = { plaques: [bas], cordons: [], manques: [], boite: [-L, -2, L, 2 * t + 3] };
+    const z = o.z || t * 0.8, f = cordonAngle({ z1: z, s: 0.3 }).fondu;
+    /* à droite, le bout de la tôle basse sous la tôle haute : axes +x et −y ; à gauche, le bout de la tôle haute sur la basse : axes −x et +y */
+    if (o.droite !== false) sc.cordons.push(f.map(q => [R / 2 + q[0], t - q[1]]));
+    if (o.gauche) sc.cordons.push(f.map(q => [-R / 2 - q[0], t + q[1]]));
+    if (o.bouchon) { /* lumière dans la tôle haute, remplie de métal fondu qui pénètre la tôle basse */
+      const w = Math.max(t, 6), pen = 0.3 * t, d = 0.6;
+      sc.plaques.push([[-R / 2, t], [-w / 2, t], [-w / 2, 2 * t], [-R / 2, 2 * t]], [[w / 2, t], [L, t], [L, 2 * t], [w / 2, 2 * t]]);
+      sc.cordons.push([[-w / 2, t - pen], [w / 2, t - pen], [w / 2, 2 * t], [w / 2 + d, 2 * t + d], [-w / 2 - d, 2 * t + d], [-w / 2, 2 * t]]);
+      sc.manques.push([[-R / 2, t], [-w / 2, t]], [[w / 2, t], [R / 2, t]]);
+    } else {
+      sc.plaques.push([[-R / 2, t], [L, t], [L, 2 * t], [-R / 2, 2 * t]]);
+      sc.manques.push([[-R / 2, t], [R / 2, t]]);
+    }
+    return sc;
+  }
+
+  /* ---------- tracé SVG (navigateur) ----------
+     cadre : {x, y, w, h} en pixels ; boite : [xmin, ymin, xmax, ymax] en mm. Renvoie {P, k} : P(x, y) donne les pixels. */
+  let compteur = 0;
+  function noeud(tag, attrs, parent) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (v === undefined || v === null) continue;
+      if (typeof v === "string" && v.indexOf("var(") >= 0) e.style.setProperty(k, v); else e.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function hachures(svg) {
+    if (svg.__hach) return svg.__hach;
+    const id = "hach" + (++compteur);
+    let defs = svg.querySelector("defs");
+    if (!defs) defs = noeud("defs", {}, svg);
+    const pat = noeud("pattern", { id: id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    noeud("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: "var(--muted)", "stroke-width": 1 }, pat);
+    svg.__hach = id;
+    return id;
+  }
+  function transformation(cadre, boite) {
+    const k = Math.min(cadre.w / (boite[2] - boite[0]), cadre.h / (boite[3] - boite[1]));
+    const ox = cadre.x + (cadre.w - k * (boite[2] - boite[0])) / 2, oy = cadre.y + (cadre.h - k * (boite[3] - boite[1])) / 2;
+    const P = (x, y) => [ox + k * (x - boite[0]), oy + k * (boite[3] - y)];
+    return { P: P, k: k };
+  }
+  const chemin = (P, T) => P.map((q, i) => (i ? "L" : "M") + T.P(q[0], q[1]).map(v => v.toFixed(1)).join(",")).join("") + "Z";
+  function tracer(svg, scene, cadre, opts) {
+    opts = opts || {};
+    const T = transformation(cadre, opts.boite || scene.boite);
+    const g = noeud("g", { class: "coupe" }, svg);
+    if (svg.__hach && !svg.querySelector("#" + svg.__hach)) svg.__hach = null;
+    const h = hachures(svg);
+    scene.plaques.forEach(P => noeud("path", { d: chemin(P, T), fill: "url(#" + h + ")", stroke: "var(--ink)", "stroke-width": 1.3, "stroke-linejoin": "round" }, g));
+    const cw = opts.couleurCordon || "var(--weld)";
+    scene.cordons.forEach(P => noeud("path", { d: chemin(P, T), fill: "color-mix(in srgb," + cw + " 42%,var(--card))", stroke: cw, "stroke-width": 1.1, "stroke-linejoin": "round" }, g));
+    (scene.manques || []).forEach(S => {
+      const a = T.P(S[0][0], S[0][1]), b = T.P(S[1][0], S[1][1]);
+      noeud("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "var(--sig)", "stroke-width": 3.2, "stroke-linecap": "round" }, g);
+    });
+    return T;
+  }
+
+  return { RAD: RAD, aire: aire, profil: profil, chanfrein: chanfrein, formules: formules, cordon: cordon,
+    faceAngle: faceAngle, cordonAngle: cordonAngle, gorges: gorges, zDeA: zDeA, aDeZ: aDeZ,
+    sceneBout: sceneBout, sceneBoutDeuxCotes: sceneBoutDeuxCotes, sceneTe: sceneTe, sceneRecouvrement: sceneRecouvrement,
+    coupeSous: coupeSous, transformation: transformation, chemin: chemin, tracer: tracer, DEFAUTS: DEFAUTS };
+});
+/* Atelier des joints : symbole.js
+   Symboles de soudage selon l'ISO 2553:2019, systèmes A et B : géométrie (primitives), tracé SVG et lecture en français.
+   Repère : pixels SVG (y vers le bas) ; origine à la jonction de la ligne repère et du trait de référence, qui part vers la droite.
+   Module UMD : window.Symbole dans le navigateur, require() sous Node (primitives et lecture testables sans navigateur).
+   Le même code est recopié dans les manipulations des cours de la matière Conception (pages autonomes).
+
+   Une soudure se décrit par un objet :
+   { systeme: "A" | "B", pointilles: "dessous" | "dessus" (système A),
+     fleche: côté ligne repère, oppose: côté opposé, interface: soudure à l'interface (points, molette par résistance),
+     toutAutour, chantier, alterne, entre: ["A", "B"], brisee, queue: { infos: [...], fermee: "A1" },
+     forcerPointilles : trace le trait discontinu même sans symbole (aperçu vide d'un exercice),
+     L: longueur du trait, h: hauteur des symboles, dirFleche: [dx, dy] }
+   Un côté : { sym, a, z, z2, s, h, d, c, b, alpha, n, l, e, forme: "plat" | "convexe" | "concave",
+     envers: "reprise" | "surep" | "support" | "M" | "MR" | "insert" } */
+(function (racine, fabrique) {
+  if (typeof module === "object" && module.exports) module.exports = fabrique();
+  else racine.Symbole = fabrique();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const NOMS = {
+    I: "soudure bout à bout à bords droits", V: "soudure bout à bout en V", Y: "soudure bout à bout en Y",
+    demiV: "soudure bout à bout en demi-V", demiY: "soudure bout à bout en demi-Y", U: "soudure bout à bout en U",
+    J: "soudure bout à bout en J (demi-U)", Vf: "soudure bout à bout en V à flancs droits", demiVf: "soudure bout à bout en demi-V à flancs droits",
+    evV: "soudure en V à bords évasés", evDemiV: "soudure en demi-V à bord évasé", angle: "soudure d'angle",
+    bouchon: "soudure en bouchon", pointF: "soudure par points par fusion", moletteF: "soudure à la molette par fusion",
+    goujon: "soudure de goujons", recharge: "soudure de rechargement", chant: "soudure sur chant", releves: "soudure bout à bout à bords relevés",
+    pointR: "soudure par points par résistance", moletteR: "soudure à la molette par résistance", qualite: "soudure bout à bout définie par son niveau de qualité"
+  };
+  const BOUT = ["I", "V", "Y", "demiV", "demiY", "U", "J", "Vf", "demiVf", "evV", "evDemiV", "releves", "qualite"];
+  const INTERFACE = ["pointR", "moletteR"];
+  const COMBINES = { "V+V": "soudure bout à bout en X (double V)", "demiV+demiV": "soudure bout à bout en K", "U+U": "soudure bout à bout en double U",
+    "J+J": "soudure bout à bout en double J", "Y+Y": "soudure bout à bout en double Y", "I+I": "soudure bout à bout à bords droits des deux côtés" };
+
+  /* ---------- géométrie d'un symbole élémentaire ----------
+     Coordonnées locales (u horizontal, v perpendiculaire au trait, positif vers l'extérieur du trait). */
+  function arcPts(cx, cy, r, t0, t1, n) {
+    const P = []; n = n || 10;
+    for (let i = 0; i <= n; i++) { const t = (t0 + (t1 - t0) * i / n) * Math.PI / 180; P.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+    return P;
+  }
+  function elementaire(sym, h) {
+    const L = [], P = [], C = [], F = []; /* lignes ouvertes, polygones fermés, cercles, formes pleines */
+    const q = 0.3 * h;
+    switch (sym) {
+      case "I": L.push([[-3, 0], [-3, h]], [[3, 0], [3, h]]); break;
+      case "V": L.push([[-0.75 * h, h], [0, 0], [0.75 * h, h]]); break;
+      case "Y": L.push([[0, 0], [0, 0.4 * h]], [[-0.6 * h, h], [0, 0.4 * h], [0.6 * h, h]]); break;
+      case "demiV": L.push([[-q, h], [-q, 0], [0.5 * h, h]]); break;
+      case "demiY": L.push([[-q, 0], [-q, h]], [[-q, 0.4 * h], [0.45 * h, h]]); break;
+      case "U": { const r = 0.42 * h, cy = 0.32 * h + r;
+        L.push([[0, 0], [0, 0.32 * h]], [[-r, h]].concat(arcPts(0, cy, r, 180, 360, 12)).concat([[r, h]])); break; }
+      case "J": { const r = 0.5 * h, cy = 0.32 * h + r;
+        L.push([[-q, 0], [-q, h]], arcPts(-q, cy, r, 270, 360, 8).concat([[-q + r, h]])); break; }
+      case "Vf": L.push([[-0.12 * h, 0], [-0.3 * h, h]], [[0.12 * h, 0], [0.3 * h, h]]); break;
+      case "demiVf": L.push([[-q, 0], [-q, h]], [[-0.05 * h, 0], [0.12 * h, h]]); break;
+      case "evV": { const r = 0.85 * h; L.push(arcPts(-r, 0, r, 0, 90, 10), arcPts(r, 0, r, 180, 90, 10)); break; }
+      case "evDemiV": { const r = 0.85 * h; L.push([[-q, 0], [-q, h]], arcPts(-q + r, 0, r, 180, 90, 10)); break; }
+      case "angle": P.push([[-0.4 * h, 0], [-0.4 * h, h], [0.6 * h, 0]]); break;
+      case "bouchon": L.push([[-0.6 * h, 0], [-0.6 * h, 0.75 * h], [0.6 * h, 0.75 * h], [0.6 * h, 0]]); break;
+      case "pointF": C.push([0, 0.45 * h, 0.45 * h]); break;
+      case "moletteF": C.push([0, 0.45 * h, 0.45 * h]); L.push([[-0.75 * h, 0.27 * h], [0.75 * h, 0.27 * h]], [[-0.75 * h, 0.63 * h], [0.75 * h, 0.63 * h]]); break;
+      case "goujon": { const r = 0.45 * h, k = r * 0.7071; C.push([0, r, r]); L.push([[-k, r - k], [k, r + k]], [[-k, r + k], [k, r - k]]); break; }
+      case "recharge": L.push(arcPts(-0.35 * h, 0, 0.35 * h, 180, 0, 10), arcPts(0.35 * h, 0, 0.35 * h, 180, 0, 10)); break;
+      case "chant": L.push([[-0.6 * h, 0], [-0.6 * h, 0.75 * h], [0.6 * h, 0.75 * h], [0.6 * h, 0]], [[0, 0], [0, 0.75 * h]]); break;
+      case "releves": { const w = 0.8 * h, P1 = [], P2 = [];
+        for (let i = 0; i <= 10; i++) { const t = i / 10, x = -w + w * 0.9 * (1 - Math.pow(1 - t, 2)), y = h * 0.9 * t * t; P1.push([x, y]); P2.push([-x, y]); }
+        L.push([[0, 0], [0, h]], P1, P2); break; }
+      case "qualite": P.push([[-0.5 * h, 0], [0.5 * h, 0], [0.5 * h, h], [-0.5 * h, h]]); L.push([[-0.5 * h, 0], [0.5 * h, h]], [[0.5 * h, 0], [-0.5 * h, h]]); break;
+      default: break;
+    }
+    return { L, P, C, F };
+  }
+  /* demi-largeur et hauteur utiles d'un symbole (pour placer cotes et symboles supplémentaires) */
+  function emprise(sym, h) {
+    const W = { I: 0.45, V: 0.8, Y: 0.65, demiV: 0.55, demiY: 0.5, U: 0.5, J: 0.55, Vf: 0.35, demiVf: 0.35, evV: 0.9, evDemiV: 0.6,
+      angle: 0.62, bouchon: 0.62, pointF: 0.5, moletteF: 0.78, goujon: 0.5, recharge: 0.72, chant: 0.62, releves: 0.85, qualite: 0.55, pointR: 0.5, moletteR: 0.78 };
+    return { w: (W[sym] || 0.6) * h, h: ["bouchon", "chant"].indexOf(sym) >= 0 ? 0.75 * h : ["pointF", "goujon", "moletteF"].indexOf(sym) >= 0 ? 0.9 * h : h };
+  }
+
+  /* ---------- textes des cotes ---------- */
+  const nb = v => String(v).replace(".", ",");
+  function coteGauche(c) {
+    const p = [];
+    if (c.h !== undefined) p.push("h" + nb(c.h));
+    if (c.s !== undefined) p.push("s" + nb(c.s));
+    if (c.a !== undefined) p.push("a" + nb(c.a));
+    if (c.z !== undefined) p.push("z" + nb(c.z) + (c.z2 !== undefined ? " z" + nb(c.z2) : ""));
+    if (c.d !== undefined) p.push("d" + nb(c.d));
+    if (c.c !== undefined) p.push("c" + nb(c.c));
+    return p.join(" ");
+  }
+  function coteDroite(c, alterne) {
+    if (c.n !== undefined && c.l !== undefined) return { avant: nb(c.n) + " × " + nb(c.l), apres: c.e !== undefined ? "(" + nb(c.e) + ")" : "" };
+    if (c.n !== undefined) return { avant: nb(c.n), apres: c.e !== undefined ? "(" + nb(c.e) + ")" : "" };
+    if (c.l !== undefined) return { avant: nb(c.l), apres: "" };
+    return { avant: "", apres: "" };
+  }
+  const largeurTexte = (t, fs) => t.length * fs * 0.56;
+
+  /* ---------- primitives du symbole complet ---------- */
+  function memeCote(a, b) {
+    if (!a || !b) return false;
+    const k = ["sym", "a", "z", "z2", "s", "h", "d", "c", "b", "alpha", "n", "l", "e", "forme", "envers"];
+    const miroir = { V: "V", I: "I", U: "U", Y: "Y", demiV: "demiV", J: "J", angle: "angle", qualite: "qualite" };
+    return miroir[a.sym] !== undefined && k.every(x => a[x] === b[x]);
+  }
+  function primitives(spec) {
+    const sp = Object.assign({ systeme: "A", pointilles: "dessous", L: 130, h: 15, fs: 12.5, dirFleche: [-34, 30] }, spec || {});
+    const h = sp.h, fs = sp.fs, out = { lignes: [], polys: [], cercles: [], pleins: [], textes: [], pointilles: null, fleche: null };
+    const symetrique = memeCote(sp.fleche, sp.oppose);
+    const iface = sp.interface && INTERFACE.indexOf(sp.interface.sym) >= 0;
+    const dA = 4.5 * (sp.pointilles === "dessus" ? -1 : 1);
+    const avecPointilles = sp.systeme === "A" && (sp.forcerPointilles || (!symetrique && !iface && (sp.fleche || sp.oppose)));
+    const x0 = sp.L * 0.42;
+    /* trait de référence, ligne d'identification, ligne repère */
+    out.lignes.push({ p: [[0, 0], [sp.L, 0]], r: "trait" });
+    if (avecPointilles) out.pointilles = { p: [[0, dA], [sp.L, dA]], r: "identification" };
+    const fx = sp.dirFleche[0], fy = sp.dirFleche[1];
+    const pts = sp.brisee ? [[0, 0], [fx * 0.55, fy * 0.55], [fx * 0.55 - 10, fy]] : [[0, 0], [fx, fy]];
+    out.lignes.push({ p: pts, r: "repere" });
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], Lf = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / Lf, uy = (b[1] - a[1]) / Lf;
+    out.fleche = [b, [b[0] - 9 * ux - 3.5 * uy, b[1] - 9 * uy + 3.5 * ux], [b[0] - 9 * ux + 3.5 * uy, b[1] - 9 * uy - 3.5 * ux]];
+    /* base et sens de chaque côté */
+    function placement(cote) {
+      if (sp.systeme === "B") return cote === "fleche" ? { yb: 0, s: 1 } : { yb: 0, s: -1 };
+      if (symetrique || !avecPointilles) return cote === "fleche" ? { yb: 0, s: -1 } : { yb: 0, s: 1 };
+      const haut = dA > 0;
+      if (cote === "fleche") return { yb: 0, s: haut ? -1 : 1 };
+      return { yb: dA, s: haut ? 1 : -1 };
+    }
+    function dessiner(c, yb, s, centre) {
+      const g = elementaire(c.sym, h), T = (q) => [x0 + q[0], yb + s * q[1]];
+      g.L.forEach(l => out.lignes.push({ p: l.map(T), r: "symbole" }));
+      g.P.forEach(l => out.polys.push({ p: l.map(T), r: "symbole" }));
+      g.C.forEach(k => out.cercles.push({ c: T([k[0], k[1]]), r: k[2], role: "symbole" }));
+      const E = emprise(c.sym, h);
+      /* symbole supplémentaire de forme */
+      if (c.forme) {
+        let base, nrm;
+        if (c.sym === "angle") { base = [[-0.4 * h, h], [0.6 * h, 0]]; nrm = [0.7071, 0.7071]; }
+        else { base = [[-0.7 * h, E.h], [0.7 * h, E.h]]; nrm = [0, 1]; }
+        const o = 4, A = [base[0][0] + o * nrm[0], base[0][1] + o * nrm[1]], B = [base[1][0] + o * nrm[0], base[1][1] + o * nrm[1]];
+        const sg = c.forme === "convexe" ? 1 : c.forme === "concave" ? -1 : 0, Q = [];
+        for (let i = 0; i <= 12; i++) { const t = i / 12, k = sg * 4 * t * (1 - t) * 4; Q.push([A[0] + (B[0] - A[0]) * t + k * nrm[0], A[1] + (B[1] - A[1]) * t + k * nrm[1]]); }
+        out.lignes.push({ p: Q.map(T), r: "forme" });
+      }
+      /* symboles supplémentaires côté envers : ils désignent l'autre côté de l'assemblage, donc la place du côté opposé */
+      if (c.envers) {
+        const po = placement(centre === "fleche" ? "oppose" : "fleche"), Tm = (q) => [x0 + q[0], po.yb + po.s * q[1]], r = 0.42 * h;
+        if (c.envers === "reprise" || c.envers === "surep") {
+          const arc = arcPts(0, 0, r, 0, 180, 12);
+          if (c.envers === "surep") out.pleins.push({ p: arc.map(Tm), r: "envers" }); else out.lignes.push({ p: arc.map(Tm), r: "envers" });
+        } else if (c.envers === "insert") out.polys.push({ p: [[-0.25 * h, 0], [0.25 * h, 0], [0.25 * h, 0.5 * h], [-0.25 * h, 0.5 * h]].map(Tm), r: "envers" });
+        else {
+          out.polys.push({ p: [[-0.7 * h, 0], [0.7 * h, 0], [0.7 * h, 0.62 * h], [-0.7 * h, 0.62 * h]].map(Tm), r: "envers" });
+          if (c.envers === "M" || c.envers === "MR") out.textes.push({ x: x0, y: po.yb + po.s * 0.31 * h + 4, t: c.envers, ancre: "middle", taille: fs * 0.82, r: "envers" });
+        }
+      }
+      /* cotes : section à gauche, longueur à droite, angle à l'extérieur, écartement dans le symbole */
+      const yt = yb + s * (E.h / 2) + 4.2;
+      const g1 = coteGauche(c);
+      if (g1) out.textes.push({ x: x0 - E.w - 4, y: yt, t: g1, ancre: "end", taille: fs, r: "gauche" });
+      const d1 = coteDroite(c);
+      let xd = x0 + E.w + 4;
+      if (d1.avant) { out.textes.push({ x: xd, y: yt, t: d1.avant, ancre: "start", taille: fs, r: "droite" }); xd += largeurTexte(d1.avant, fs) + 3; }
+      if (sp.alterne && centre === "fleche") out.zX = xd + 5;
+      if (sp.alterne) xd += 14;
+      if (d1.apres) out.textes.push({ x: xd, y: yt, t: d1.apres, ancre: "start", taille: fs, r: "droite" });
+      if (c.alpha !== undefined) out.textes.push({ x: x0, y: yb + s * (E.h + (c.forme ? 9 : 4)) + (s < 0 ? -1 : 10), t: nb(c.alpha) + "°", ancre: "middle", taille: fs * 0.9, r: "angle" });
+      if (c.b !== undefined) out.textes.push({ x: x0, y: yb + s * (E.h * 0.62) + 4, t: nb(c.b), ancre: "middle", taille: fs * 0.72, r: "b" });
+    }
+    if (sp.fleche) { const p = placement("fleche"); dessiner(sp.fleche, p.yb, p.s, "fleche"); }
+    if (sp.oppose) { const p = placement("oppose"); dessiner(sp.oppose, p.yb, p.s, "oppose"); }
+    if (sp.interface) {
+      const c = sp.interface, r = 0.45 * h;
+      out.cercles.push({ c: [x0, 0], r, role: "symbole" });
+      if (c.sym === "moletteR") out.lignes.push({ p: [[x0 - 0.75 * h, -0.18 * h], [x0 + 0.75 * h, -0.18 * h]], r: "symbole" }, { p: [[x0 - 0.75 * h, 0.18 * h], [x0 + 0.75 * h, 0.18 * h]], r: "symbole" });
+      const g1 = coteGauche(c), d1 = coteDroite(c);
+      if (g1) out.textes.push({ x: x0 - 0.8 * h - 4, y: -4, t: g1, ancre: "end", taille: fs, r: "gauche" });
+      if (d1.avant || d1.apres) out.textes.push({ x: x0 + 0.8 * h + 4, y: -4, t: (d1.avant + " " + d1.apres).trim(), ancre: "start", taille: fs, r: "droite" });
+    }
+    if (sp.alterne) { const xz = out.zX || x0 + 2 * h; out.lignes.push({ p: [[xz - 5, -0.8 * h], [xz + 5, -0.8 * h], [xz - 5, 0.8 * h + (avecPointilles ? dA : 0)], [xz + 5, 0.8 * h + (avecPointilles ? dA : 0)]], r: "alterne" }); }
+    /* le trait s'allonge pour que les cotes de droite ne débordent pas sur la fourche */
+    const finTextes = Math.max(0, ...out.textes.filter(t => t.r === "droite").map(t => t.x + largeurTexte(t.t, t.taille || fs)));
+    if (finTextes + 8 > sp.L) {
+      sp.L = finTextes + 8;
+      out.lignes[0].p[1][0] = sp.L;
+      if (out.pointilles) out.pointilles.p[1][0] = sp.L;
+    }
+    if (sp.toutAutour) out.cercles.push({ c: [0, 0], r: 5, role: "toutAutour" });
+    if (sp.chantier) { out.lignes.push({ p: [[0, 0], [0, -20]], r: "chantier" }); out.pleins.push({ p: [[0, -20], [11, -16.5], [0, -13]], r: "chantier" }); }
+    if (sp.entre) out.textes.push({ x: sp.L - 6, y: -5, t: sp.entre[0] + " ↔ " + sp.entre[1], ancre: "end", taille: fs, r: "entre" });
+    if (sp.queue) {
+      const L = sp.L;
+      out.lignes.push({ p: [[L + 9, -7], [L, 0], [L + 9, 7]], r: "fourche" });
+      const t = sp.queue.fermee ? sp.queue.fermee : (sp.queue.infos || []).join(" / ");
+      if (t) {
+        out.textes.push({ x: L + 13, y: 4.3, t, ancre: "start", taille: fs * 0.92, r: "queue" });
+        if (sp.queue.fermee) { const w = largeurTexte(t, fs * 0.92) + 8; out.polys.push({ p: [[L + 9, -8.5], [L + 9 + w, -8.5], [L + 9 + w, 8.5], [L + 9, 8.5]], r: "fourche" }); }
+      }
+    }
+    out.symetrique = symetrique; out.avecPointilles = !!avecPointilles; out.x0 = x0; out.L = sp.L; out.dA = dA;
+    out.boite = boite(out, fs);
+    return out;
+  }
+  function boite(o, fs) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    o.lignes.concat(o.polys, o.pleins, o.pointilles ? [o.pointilles] : []).forEach(l => l.p.forEach(q => add(q[0], q[1])));
+    o.cercles.forEach(c => { add(c.c[0] - c.r, c.c[1] - c.r); add(c.c[0] + c.r, c.c[1] + c.r); });
+    if (o.fleche) o.fleche.forEach(q => add(q[0], q[1]));
+    o.textes.forEach(t => { const w = largeurTexte(t.t, t.taille || fs), xa = t.ancre === "end" ? t.x - w : t.ancre === "middle" ? t.x - w / 2 : t.x; add(xa, t.y - 10); add(xa + w, t.y + 3); });
+    return [x0, y0, x1, y1];
+  }
+
+  /* ---------- tracé ---------- */
+  const STY = { trait: "stroke:var(--mat);stroke-width:1.6", repere: "stroke:var(--mat);stroke-width:1.4", symbole: "stroke:var(--ink);stroke-width:1.6",
+    forme: "stroke:var(--ink);stroke-width:1.4", envers: "stroke:var(--ink);stroke-width:1.4", alterne: "stroke:var(--ink);stroke-width:1.4",
+    chantier: "stroke:var(--ink);stroke-width:1.4", fourche: "stroke:var(--mat);stroke-width:1.4" };
+  const f1 = v => (Math.round(v * 10) / 10).toString();
+  const chemin = (P, T, ferme) => P.map((q, i) => (i ? "L" : "M") + f1(T(q)[0]) + "," + f1(T(q)[1])).join("") + (ferme ? "Z" : "");
+  function enChaine(o, opts) {
+    opts = opts || {};
+    const k = opts.k || 1, dx = opts.dx || 0, dy = opts.dy || 0, T = q => [dx + k * q[0], dy + k * q[1]];
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    let s = "";
+    if (o.pointilles) s += `<path d="${chemin(o.pointilles.p, T)}" style="fill:none;stroke:var(--mat);stroke-width:1.4;stroke-dasharray:6 3"/>`;
+    o.lignes.forEach(l => { s += `<path d="${chemin(l.p, T)}" style="fill:none;${STY[l.r] || STY.symbole};stroke-linejoin:round;stroke-linecap:round"/>`; });
+    o.polys.forEach(l => { s += `<path d="${chemin(l.p, T, true)}" style="fill:none;${STY[l.r] || STY.symbole};stroke-linejoin:round"/>`; });
+    o.pleins.forEach(l => { s += `<path d="${chemin(l.p, T, true)}" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>`; });
+    o.cercles.forEach(c => { const p = T(c.c); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(c.r * k)}" style="fill:none;${c.role === "toutAutour" ? STY.repere : STY.symbole}"/>`; });
+    if (o.fleche) s += `<path d="${chemin(o.fleche, T, true)}" style="fill:var(--mat);stroke:var(--mat);stroke-width:1"/>`;
+    o.textes.forEach(t => { const p = T([t.x, t.y]); s += `<text x="${f1(p[0])}" y="${f1(p[1])}" style="font-size:${f1((t.taille || 12.5) * k)}px;fill:var(--ink);text-anchor:${t.ancre};font-family:var(--font-math)">${esc(t.t)}</text>`; });
+    return s;
+  }
+  /* trace dans un SVG du navigateur, à l'échelle k, origine (dx, dy) ; renvoie le groupe créé */
+  function tracer(svg, spec, opts) {
+    const o = primitives(spec), g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "symbole");
+    const doc = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + enChaine(o, opts) + "</svg>", "image/svg+xml");
+    Array.from(doc.documentElement.childNodes).forEach(n => g.appendChild(document.importNode(n, true)));
+    svg.appendChild(g);
+    return { g, o };
+  }
+  /* place un symbole dans un cadre {x, y, w, h} en pixels, centré, sans dépasser l'échelle kmax */
+  function ajuster(spec, cadre, kmax) {
+    const o = primitives(spec), b = o.boite, k = Math.min(kmax || 1.6, cadre.w / (b[2] - b[0] + 8), cadre.h / (b[3] - b[1] + 8));
+    return { k, dx: cadre.x + (cadre.w - k * (b[2] - b[0])) / 2 - k * b[0], dy: cadre.y + (cadre.h - k * (b[3] - b[1])) / 2 - k * b[1] };
+  }
+
+  /* ---------- lecture en français ---------- */
+  function lireCote(c) {
+    const t = [];
+    if (c.a !== undefined) t.push("gorge a = " + nb(c.a) + " mm");
+    if (c.z !== undefined) t.push(c.z2 !== undefined ? "côtés " + nb(c.z) + " et " + nb(c.z2) + " mm" : "côté z = " + nb(c.z) + " mm");
+    if (c.s !== undefined) t.push((c.sym === "angle" ? "pénétration profonde s = " : "pénétration s = ") + nb(c.s) + " mm");
+    if (c.h !== undefined) t.push("préparation sur h = " + nb(c.h) + " mm");
+    if (c.d !== undefined) t.push("diamètre d = " + nb(c.d) + " mm");
+    if (c.c !== undefined) t.push("largeur c = " + nb(c.c) + " mm");
+    if (c.alpha !== undefined) t.push("ouverture " + nb(c.alpha) + "°");
+    if (c.b !== undefined) t.push("écartement b = " + nb(c.b) + " mm");
+    if (c.n !== undefined && c.l !== undefined) t.push(nb(c.n) + " cordons de " + nb(c.l) + " mm" + (c.e !== undefined ? ", espacés de " + nb(c.e) + " mm" : ""));
+    else if (c.n !== undefined) t.push(nb(c.n) + " soudures" + (c.e !== undefined ? " à " + nb(c.e) + " mm d'entraxe" : ""));
+    else if (c.l !== undefined) t.push("sur " + nb(c.l) + " mm");
+    if (c.forme) t.push({ plat: "finition plate", convexe: "convexe", concave: "concave" }[c.forme]);
+    if (c.envers) t.push({ reprise: "reprise à l'envers", surep: "surépaisseur spécifiée à la racine", support: "support envers", M: "support envers subsistant (M)", MR: "support envers temporaire (MR)", insert: "insert consommable" }[c.envers]);
+    if (BOUT.indexOf(c.sym) >= 0 && c.s === undefined) t.push("pleine pénétration");
+    if (c.n === undefined && c.l === undefined) t.push("continue sur toute la longueur");
+    return t;
+  }
+  function decrire(spec) {
+    const sp = spec || {}, phr = [];
+    const nom = c => NOMS[c.sym] || c.sym;
+    if (sp.fleche && sp.oppose) {
+      const comb = COMBINES[sp.fleche.sym + "+" + sp.oppose.sym];
+      phr.push((comb ? comb.charAt(0).toUpperCase() + comb.slice(1) + " : " : "Soudure des deux côtés : ") + "côté flèche, " + nom(sp.fleche) + " (" + lireCote(sp.fleche).join(", ") + ") ; côté opposé, " + nom(sp.oppose) + " (" + lireCote(sp.oppose).join(", ") + ")");
+    } else if (sp.fleche) phr.push(nom(sp.fleche).charAt(0).toUpperCase() + nom(sp.fleche).slice(1) + ", côté flèche : " + lireCote(sp.fleche).join(", "));
+    else if (sp.oppose) phr.push(nom(sp.oppose).charAt(0).toUpperCase() + nom(sp.oppose).slice(1) + ", côté opposé à la flèche : " + lireCote(sp.oppose).join(", "));
+    if (sp.interface) phr.push(nom(sp.interface).charAt(0).toUpperCase() + nom(sp.interface).slice(1) + ", à l'interface des tôles : " + lireCote(sp.interface).join(", "));
+    if (sp.alterne) phr.push("cordons alternés d'un côté à l'autre");
+    if (sp.toutAutour) phr.push("tout autour");
+    if (sp.chantier) phr.push("faite sur chantier");
+    if (sp.entre) phr.push("du point " + sp.entre[0] + " au point " + sp.entre[1]);
+    if (sp.brisee) phr.push("la pièce à préparer est celle que désigne la ligne repère brisée");
+    if (sp.queue) phr.push(sp.queue.fermee ? "selon le document de référence " + sp.queue.fermee + " (DMOS, par exemple)" : "fourche : " + (sp.queue.infos || []).join(" / "));
+    return phr.join(" ; ") + ".";
+  }
+
+  return { NOMS, BOUT, INTERFACE, COMBINES, elementaire, emprise, primitives, enChaine, tracer, ajuster, decrire, lireCote, coteGauche, coteDroite };
+});
+/* =========================================================
+   Modèles du cours Conception 3 (calcul des soudures, EN 1993-1-8:2005) — fonctions pures
+   ========================================================= */
+const ACIER={/* EN 1993-1-1:2005, tableau 3.1 (t ≤ 40 mm) ; EN 1993-1-8:2005, tableau 4.1 */
+  S235:{fy:235,fu:360,bw:0.80},S275:{fy:275,fu:430,bw:0.85},S355:{fy:355,fu:510,bw:0.90}};
+const GM2=1.25,GM0=1.0;
+const fwd=st=>ACIER[st].fu/(ACIER[st].bw*GM2);                 /* fu/(βw·γM2) : borne de la contrainte équivalente */
+const fvwd=st=>fwd(st)/Math.sqrt(3);                           /* méthode simplifiée, MPa */
+const sPerpMax=st=>0.9*ACIER[st].fu/GM2;                       /* σ⊥ ≤ 0,9·fu/γM2 */
+function gorge(n,theta){/* n = F/(a·l) en MPa ; theta : angle entre l'effort et l'axe du cordon (°), effort dans le plan transverse à 45° */
+  const t=theta*Math.PI/180,nt=n*Math.sin(t),nl=n*Math.cos(t);
+  const sp=nt/Math.SQRT2,tp=nt/Math.SQRT2,tl=nl;
+  return {sp:sp,tp:tp,tl:tl,eq:Math.sqrt(sp*sp+3*(tp*tp+tl*tl))};}
+function verifie(n,theta,st){/* taux de travail : méthode directionnelle (2 critères) et simplifiée */
+  const g=gorge(n,theta);
+  return {g:g,dir:Math.max(g.eq/fwd(st),g.sp/sPerpMax(st)),eq:g.eq/fwd(st),perp:g.sp/sPerpMax(st),simp:n/fvwd(st)};}
+function aReq(Fl,theta,st,meth){/* gorge nécessaire (mm) pour une force par unité de longueur Fl (N/mm) */
+  if(meth==="simp")return Fl/fvwd(st);
+  const t=theta*Math.PI/180;
+  return Math.max(Fl*Math.sqrt(3-Math.sin(t)*Math.sin(t))/fwd(st),Fl*Math.sin(t)/Math.SQRT2/sPerpMax(st));}
+/* âme d'un T tendue perpendiculairement à la semelle : résistance par mm de longueur (N/mm) */
+const NplMm=(st,t)=>ACIER[st].fy*t/GM0;
+const KpleineMm=(st,t)=>NplMm(st,t);                           /* pleine pénétration : comme la pièce la plus faible */
+const KpartielleMm=(st,t,c)=>2*((t-c)/2)*fvwd(st);             /* deux cordons à pénétration partielle, gorge = (t − c)/2, méthode simplifiée */
+const AnglesMm=(st,a)=>2*a*fwd(st)/Math.SQRT2;                 /* deux cordons d'angle frontaux, méthode directionnelle */
+const aPleineRes=(st,t)=>NplMm(st,t)*Math.SQRT2/(2*fwd(st));   /* gorge de deux cordons frontaux qui reprennent fy·t */
+/* console soudée sur un poteau par deux cordons verticaux de longueur L et de gorge a, effort F à l'excentricité e */
+function console2(F,e,L,a,st){
+  const v=F/(2*a*L),n=3*F*e/(a*L*L),sp=n/Math.SQRT2,tp=sp,tl=v,eq=Math.sqrt(sp*sp+3*(tp*tp+tl*tl));
+  return {v:v,n:n,sp:sp,eq:eq,dir:Math.max(eq/fwd(st),sp/sPerpMax(st)),simp:Math.sqrt(n*n+v*v)/fvwd(st)};}
+function eMax(F,L,a,st){/* excentricité qui sature la méthode directionnelle */
+  const f=fwd(st),v=F/(2*a*L),n2=(f*f-3*v*v)/2;return n2>0?Math.sqrt(n2)*a*L*L/(3*F):0;}
+/* adaptation plastique : cisaillement le long de deux cordons latéraux d'un assemblage à clin (modèle de Volkersen) */
+function profilElast(lam,x){/* x de 0 à 1 ; renvoie τ/τmoyen en élasticité */
+  const h=lam/2;return h*Math.cosh(lam*(x-0.5))/Math.sinh(h);}
+function profilPlast(lam,m,N){/* m = τmoyen/τp ; renvoie {k, tau[]} avec tau en fraction de τp, plafonné à 1 */
+  N=N||80;const f=[];for(let i=0;i<=N;i++)f.push(profilElast(lam,i/N));
+  const mean=k=>{let s=0;for(let i=0;i<=N;i++){const v=Math.min(1,k*f[i]);s+=(i===0||i===N)?v/2:v;}return s/N;};
+  if(m>=1)return {k:Infinity,tau:f.map(()=>1)};
+  let lo=0,hi=1;while(mean(hi)<m)hi*=2;
+  for(let it=0;it<60;it++){const mid=(lo+hi)/2;if(mean(mid)<m)lo=mid;else hi=mid;}
+  const k=(lo+hi)/2;return {k:k,tau:f.map(v=>Math.min(1,k*v))};}
+const pointe=lam=>profilElast(lam,0);                           /* τmax/τmoyen en élasticité */
+
+/* =========================================================
+   Aides du cours : flèches de contrainte, symbole « sortant »
+   ========================================================= */
+const MPa=v=>nf(v,v<1000&&Math.abs(v-Math.round(v))>0.05?1:0)+NB+"MPa";
+function fleche(svg,x,y,ux,uy,len,col,w){/* flèche de longueur len (px) partant de (x, y) selon (ux, uy) */
+  if(len<2)return null;return arrow(svg,x,y,x+ux*len,y+uy*len,col,w||2.2,Math.min(10,len*0.6));}
+function sortant(svg,x,y,r,col){/* ⊙ : vecteur qui sort du plan, rayon r */
+  el("circle",{cx:x,cy:y,r:r,fill:"var(--card)",stroke:col,"stroke-width":1.8},svg);
+  el("circle",{cx:x,cy:y,r:Math.max(1.6,r*0.3),fill:col},svg);}
+
+/* =========================================================
+   M1 : l'effort ramené sur la gorge (décomposition)
+   ========================================================= */
+(function(){
+  const svg=$("#m1svg");if(!svg)return;
+  const sT=$("#m1t"),sA=$("#m1a"),ro=$("#m1r"),msg=$("#m1msg"),FL=600;
+  function draw(){
+    const W=svgW(svg),n=W<560,th=+sT.value,a=+sA.value,nn=FL/a,g=gorge(nn,th),eq=g.eq;clear(svg);
+    $("#m1to").textContent=nf(th,0)+"°";$("#m1ao").textContent=nf(a,1)+NB+"mm";
+    /* vue de face : âme debout sur la semelle, cordon le long du pied */
+    const wA=n?W-20:W*0.44,xA=10,yA=24,hA=n?120:150;
+    lbl(svg,xA,yA-8,"vue de face : l'effort tire l'âme",{fs:11});
+    el("rect",{x:xA+wA*0.08,y:yA+10,width:wA*0.84,height:hA-34,fill:mixc("var(--ink)",10),stroke:"var(--ink)","stroke-width":1.1},svg);
+    el("rect",{x:xA,y:yA+hA-24,width:wA,height:14,fill:mixc("var(--ink)",18),stroke:"var(--ink)","stroke-width":1.1},svg);
+    el("line",{x1:xA+wA*0.08,y1:yA+hA-25,x2:xA+wA*0.92,y2:yA+hA-25,stroke:"var(--weld)","stroke-width":5},svg);
+    lbl(svg,xA+wA*0.92,yA+hA+4,"cordon (axe →)",{fs:10.5,"text-anchor":"end",fill:"var(--weld)"});
+    const cx=xA+wA/2,cy=yA+hA*0.6,L=Math.min(wA*0.3,hA*0.45),t=th*Math.PI/180,fx=Math.cos(t),fy=-Math.sin(t);
+    fleche(svg,cx,cy,fx,fy,L,"var(--frc)",3);
+    const tf=lbl(svg,cx+fx*L+(fx>0.3?6:8),cy+fy*L+(fx>0.3?-4:10),"F",{fs:13,fill:"var(--frc)"});tf.style.fontWeight="700";
+    if(th>2&&th<88){el("line",{x1:cx+fx*L,y1:cy+fy*L,x2:cx,y2:cy+fy*L,stroke:"var(--sig)","stroke-dasharray":"4 3","stroke-width":1.3},svg);
+      el("line",{x1:cx+fx*L,y1:cy+fy*L,x2:cx+fx*L,y2:cy,stroke:"var(--tau)","stroke-dasharray":"4 3","stroke-width":1.3},svg);}
+    const ta=tx(svg,cx-26,cy+16,"θ = "+nf(th,0)+"°",{class:"lbl"});ta.style.fontSize="11.5px";
+    /* coupe : T et cordon d'angle droit, gorge à 45° */
+    const x2=n?10:W*0.5,y2=n?yA+hA+30:yA,w2=n?W-20:W*0.5-10,h2=n?200:hA+20;
+    lbl(svg,x2,y2-8,"coupe : la gorge et ses trois contraintes",{fs:11});
+    const z=a*Math.SQRT2,sc=Coupe.sceneTe({t1:10,t2:10,H:24,L:26,mode:"angle",droite:{z:z,s:0},gauche:{z:z,s:0}});
+    sc.manques=[];const T=Coupe.tracer(svg,sc,{x:x2,y:y2,w:w2,h:h2});
+    const r0=T.P(5,10),r1=T.P(5+a/Math.SQRT2,10+a/Math.SQRT2),k=T.k,mx=(r0[0]+r1[0])/2,my=(r0[1]+r1[1])/2;
+    el("line",{x1:r0[0],y1:r0[1],x2:r1[0],y2:r1[1],stroke:"var(--ink)","stroke-width":1.6,"stroke-dasharray":"5 3"},svg);
+    const ga=lbl(svg,r1[0]+4,r1[1]-2,"a",{fs:12,fill:"var(--mat)"});ga.style.fontWeight="700";
+    const sMax=Math.max(1,FL/3/Math.SQRT2),Ls=v=>Math.min(1,v/sMax)*Math.min(70,w2*0.28);
+    const u=1/Math.SQRT2;
+    fleche(svg,mx,my,-u,-u,Ls(g.sp),"var(--sig)",2.6);
+    fleche(svg,mx,my,u,-u,Ls(g.tp),"var(--tau)",2.6);
+    if(g.tl>0.5)sortant(svg,mx+16,my+16,4+8*Math.min(1,g.tl/(FL/3)),"var(--tau)");
+    const items=[["var(--sig)","σ⊥ ouvre"],["var(--tau)","τ⊥ en travers"],["var(--tau)","τ∥ le long (⊙)","o"]];
+    const lg=legend(svg,x2,y2+h2+6,items,x2+w2);
+    setVB(svg,W,Math.max(lg+4,n?0:yA+hA+16));
+    ro.innerHTML=nbsp("<span>n = "+MPa(nn)+"</span><span>σ⊥ = τ⊥ = "+MPa(g.sp)+"</span><span>τ∥ = "+MPa(g.tl)+"</span><span>équivalente "+MPa(eq)+"</span>");
+    const kind=th>=85?"frontal":th<=5?"latéral":"oblique";
+    let st="Cordon "+kind+", a = "+nf(a,1)+" mm : n = 600/a = "+MPa(nn)+". ";
+    st+=th>=85?"Toute la force traverse le cordon en travers : σ⊥ = τ⊥ = n/√2.":th<=5?"Toute la force file le long du cordon : τ∥ = n.":"La part transversale (sin θ) donne σ⊥ et τ⊥, la part longitudinale (cos θ) donne τ∥.";
+    st+=" Contrainte équivalente √(3 − sin²θ)·n = "+MPa(eq)+".";
+    msg.innerHTML=fr(st)+"<br><b>À retenir :</b> frontal σ⊥ = τ⊥ = n/√2 ; latéral τ∥ = n ; le latéral est le plus sévère.";
+  }
+  $$("#m1e .btn").forEach(b=>b.addEventListener("click",()=>{sT.value=b.dataset.t;setOn("#m1e",b);draw();}));
+  sT.addEventListener("input",()=>{$$("#m1e .btn").forEach(b=>b.classList.toggle("on",b.dataset.t===sT.value));draw();});
+  sA.addEventListener("input",draw);
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M2 : la gorge nécessaire (directionnelle et simplifiée)
+   ========================================================= */
+(function(){
+  const svg=$("#m2svg");if(!svg)return;
+  const sT=$("#m2t"),sF=$("#m2f"),ro=$("#m2r"),msg=$("#m2msg");let st="S235";
+  function draw(){
+    const W=svgW(svg),n=W<560,th=+sT.value,Fl=+sF.value;clear(svg);
+    $("#m2to").textContent=nf(th,0)+"°";$("#m2fo").textContent=nf(Fl,0)+NB+"N/mm";
+    const aCalcS=aReq(Fl,th,st,"simp"),aCalcD=aReq(Fl,th,st,"dir");
+    const aS=Math.max(3,aCalcS),aD=Math.max(3,aCalcD),ymax=Math.max(4,Math.ceil(aReq(2000,0,"S235","simp")*1.1));
+    const x0=n?38:48,x1=W-14,y0=26,y1=n?190:210;
+    const ax=axes(svg,x0,x1,y0,y1,0,90,0,ymax,"angle θ entre l'effort et le cordon (°)","gorge nécessaire (mm)",15,ymax>8?2:1);
+    const P=[],Q=[];for(let t=0;t<=90;t+=2){P.push([ax.X(t),ax.Y(Math.max(3,aReq(Fl,t,st,"dir")))]);Q.push([ax.X(t),ax.Y(aS)]);}
+    el("polyline",{points:pts(Q),fill:"none",stroke:"var(--eps)","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    el("polyline",{points:pts(P),fill:"none",stroke:"var(--eps)","stroke-width":2.8},svg);
+    el("line",{x1:ax.X(th),y1:y0,x2:ax.X(th),y2:y1,stroke:"var(--mat)","stroke-width":1.4,"stroke-dasharray":"3 3"},svg);
+    el("circle",{cx:ax.X(th),cy:ax.Y(aD),r:5,fill:"var(--eps)"},svg);
+    el("circle",{cx:ax.X(th),cy:ax.Y(aS),r:5,fill:"var(--card)",stroke:"var(--eps)","stroke-width":2},svg);
+    const lg=legend(svg,x0,y1+40,[["var(--eps)","directionnelle","o"],[mixc("var(--eps)",40),"simplifiée","o"]],x1);
+    setVB(svg,W,lg+4);
+    const r=(1-aD/aS)*100;
+    ro.innerHTML=nbsp("<span>a directionnelle ≈ "+nf(aD,2)+" mm</span><span>a simplifiée ≈ "+nf(aS,2)+" mm</span><span>écart "+nf(r,0)+" %</span>");
+    let s=st+", "+nf(Fl,0)+" N/mm, θ = "+nf(th,0)+"°. Le calcul de résistance donne "+nf(aCalcD,2)+" et "+nf(aCalcS,2)+" mm.";
+    if(aCalcD<3)s+=aCalcS<3?" Le minimum de 3 mm gouverne les deux méthodes.":" Le minimum de 3 mm gouverne la directionnelle.";
+    s+=" Au demi-millimètre supérieur, on retient "+nf(Math.ceil(aD*2)/2,1)+" et "+nf(Math.ceil(aS*2)/2,1)+" mm.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> appliquer le minimum de 3 mm avant d’arrondir. En latéral, les deux méthodes coïncident.";
+  }
+  $$("#m2s .btn").forEach(b=>b.addEventListener("click",()=>{st=b.dataset.s;setOn("#m2s",b);draw();}));
+  [sT,sF].forEach(e=>e.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M3 : trois façons de souder une âme tendue (T de 20 mm)
+   ========================================================= */
+(function(){
+  const svg=$("#m3svg");if(!svg)return;
+  const sX=$("#m3x"),ro=$("#m3r"),msg=$("#m3msg"),T1=20;let p="K",st="S235";
+  function setMode(){const c=sX.closest(".ctrl");c.style.display=p==="K"?"none":"";
+    if(p==="Kp"){$("#m3xl").textContent="Talon";$("#m3xs").textContent="c";sX.min=0;sX.max=16;sX.step=1;sX.value=6;}
+    if(p==="ang"){$("#m3xl").textContent="Gorge des cordons";$("#m3xs").textContent="a";sX.min=3;sX.max=14;sX.step=0.5;sX.value=8;}}
+  function draw(){
+    const W=svgW(svg),n=W<560,x=+sX.value,Np=NplMm(st,T1);clear(svg);
+    $("#m3xo").textContent=nf(x,x%1?1:0)+NB+"mm";
+    let sc,R,lab;
+    if(p==="K"){sc=Coupe.sceneTe({t1:T1,t2:16,H:30,L:34,mode:"K",c:2,b:2,beta:45});R=KpleineMm(st,T1);lab="pleine pénétration : vaut l'âme";}
+    else if(p==="Kp"){sc=Coupe.sceneTe({t1:T1,t2:16,H:30,L:34,mode:"K",c:x,b:0,beta:45});if(x>0.2)sc.manques.push([[-x/2,16],[x/2,16]]);
+      R=KpartielleMm(st,T1,x);lab="deux gorges de "+nf((T1-x)/2,1)+" mm";}
+    else{const z=x*Math.SQRT2;sc=Coupe.sceneTe({t1:T1,t2:16,H:30,L:34,mode:"angle",droite:{z:z,s:0.3},gauche:{z:z,s:0.3}});R=AnglesMm(st,x);lab="deux cordons a = "+nf(x,1)+" mm";}
+    const metal=sc.cordons.reduce((s,P)=>s+Coupe.aire(P),0);
+    const wC=n?W-20:W*0.46,hC=n?170:200;
+    const Tc=Coupe.tracer(svg,sc,{x:10,y:46,w:wC,h:hC});
+    const top=Tc.P(0,46);fleche(svg,top[0],top[1]-2,0,-1,20,"var(--frc)",3);
+    lbl(svg,top[0]+8,top[1]-8,"âme tendue",{fs:11,fill:"var(--frc)"});
+    lbl(svg,10,16,lab,{fs:11});
+    /* barres */
+    const bx0=n?14:W*0.52,bx1=W-14,by=n?46+hC+30:70,bw=bx1-bx0,ratio=Math.min(R,Np)/Np;
+    const bar=(y,f,col,txt,val)=>{el("rect",{x:bx0,y:y,width:bw,height:16,fill:mixc("var(--ink)",6),stroke:"var(--line)"},svg);
+      el("rect",{x:bx0,y:y,width:Math.max(1,bw*clamp(f,0,1)),height:16,fill:col},svg);
+      lbl(svg,bx0,y-6,txt,{fs:11});const tv=lbl(svg,bx1,y-6,val,{fs:11,"text-anchor":"end"});tv.style.fontWeight="700";};
+    bar(by,ratio,"var(--eps)","résistance du joint / résistance de l'âme",nf(ratio*100,0)+" %");
+    bar(by+52,metal/220,"var(--weld)","métal déposé par mm de longueur",nf(metal,0)+" mm²");
+    el("line",{x1:bx0+bw,y1:by-2,x2:bx0+bw,y2:by+18,stroke:"var(--ink)","stroke-width":2},svg);
+    setVB(svg,W,Math.max(46+hC+8,by+52+28));
+    ro.innerHTML=nbsp("<span>âme : "+nf(Np,0)+" N/mm</span><span>joint : "+nf(Math.min(R,Np),0)+" N/mm</span><span>métal ≈ "+nf(metal,0)+" mm²</span>");
+    let s=st+", âme de 20 mm : f<sub>y</sub>·t = "+nf(Np,0)+" N/mm. ";
+    if(p==="K")s+="K à pleine pénétration, apport assorti : le joint vaut l'âme, sans calcul de la soudure ; il demande un chanfrein, un gougeage et un contrôle volumique.";
+    else if(p==="Kp")s+="K à talon de "+nf(x,0)+" mm : gorges de "+nf((T1-x)/2,1)+" mm calculées comme des cordons profonds (méthode simplifiée) : "+nf(R,0)+" N/mm, soit "+nf(R/Np*100,0)+" % de l'âme. Le talon non fondu est tracé en rouge.";
+    else s+="Deux cordons d'angle frontaux de "+nf(x,1)+" mm (méthode directionnelle) : "+nf(R,0)+" N/mm, soit "+nf(R/Np*100,0)+" % de l'âme ; la pleine résistance demande a ≥ "+nf(aPleineRes(st,T1),1)+" mm.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> pleine pénétration = la tôle ; partielle et cordons d'angle se calculent sur leur gorge.";
+  }
+  $$("#m3p .btn").forEach(b=>b.addEventListener("click",()=>{p=b.dataset.p;setOn("#m3p",b);setMode();draw();}));
+  $$("#m3s .btn").forEach(b=>b.addEventListener("click",()=>{st=b.dataset.s;setOn("#m3s",b);draw();}));
+  sX.addEventListener("input",draw);
+  setMode();redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M4 : la console (flexion d'un groupe de deux cordons)
+   ========================================================= */
+(function(){
+  const svg=$("#m4svg");if(!svg)return;
+  const sE=$("#m4e"),sL=$("#m4l"),sA=$("#m4a"),ro=$("#m4r"),msg=$("#m4msg"),F=50000,ST="S235";
+  function draw(){
+    const W=svgW(svg),n=W<560,e=+sE.value,L=+sL.value,a=+sA.value,c=console2(F,e,L,a,ST);clear(svg);
+    $("#m4eo").textContent=nf(e,0)+NB+"mm";$("#m4lo").textContent=nf(L,0)+NB+"mm";$("#m4ao").textContent=nf(a,1)+NB+"mm";
+    const wD=n?W-24:W*0.56,k=Math.min((wD-40)/460,(n?200:230)/420),xF=14,yT=30,Hm=400*k,yc=yT+Hm/2;
+    /* poteau */
+    el("rect",{x:xF,y:yT-10,width:16,height:Hm+20,fill:mixc("var(--ink)",22),stroke:"var(--ink)","stroke-width":1.1},svg);
+    const xw=xF+16,hp=L*k,yp=yc-hp/2,lp=(e+40)*k;
+    el("rect",{x:xw,y:yp,width:lp,height:hp,fill:mixc("var(--ink)",10),stroke:"var(--ink)","stroke-width":1.2},svg);
+    el("line",{x1:xw,y1:yp,x2:xw,y2:yp+hp,stroke:"var(--weld)","stroke-width":6},svg);
+    const xe=xw+e*k;fleche(svg,xe,yp-30,0,1,28,"var(--frc)",3);
+    lbl(svg,xe+6,yp-18,"F = 50 kN",{fs:11.5,fill:"var(--frc)"});
+    el("line",{x1:xw,y1:yp+hp+12,x2:xe,y2:yp+hp+12,stroke:"var(--gam)","stroke-width":1.5},svg);
+    [xw,xe].forEach(x=>el("line",{x1:x,y1:yp+hp+7,x2:x,y2:yp+hp+17,stroke:"var(--gam)","stroke-width":1.5},svg));
+    const te=lbl(svg,(xw+xe)/2,yp+hp+28,"e = "+nf(e,0)+" mm",{fs:11,"text-anchor":"middle",fill:"var(--gam)"});
+    lbl(svg,xw+4,yp+14,"L = "+nf(L,0),{fs:10.5});
+    /* contraintes le long du cordon */
+    const xd=n?xF+40:xF+wD+30,wdia=n?W-xd-20:W-xd-16,yd0=n?yT+Hm+60:yT;
+    const yA=n?yd0:yp,yB=n?yd0+hp:yp+hp,ym=(yA+yB)/2,smax=Math.max(150,c.n,c.v)*1.05,K=(wdia/2-6)/smax,x0d=xd+wdia/2;
+    lbl(svg,xd,yA-12,"le long des cordons",{fs:11});
+    el("line",{x1:x0d,y1:yA,x2:x0d,y2:yB,stroke:"var(--weld)","stroke-width":3},svg);
+    el("polygon",{points:pts([[x0d,ym],[x0d+c.n*K,yA],[x0d,yA]]),fill:mixc("var(--sig)",30),stroke:"var(--sig)","stroke-width":1.3},svg);
+    el("polygon",{points:pts([[x0d,ym],[x0d-c.n*K,yB],[x0d,yB]]),fill:mixc("var(--sig)",18),stroke:"var(--sig)","stroke-width":1.3},svg);
+    el("rect",{x:x0d-c.v*K,y:yA,width:c.v*K,height:yB-yA,fill:"none",stroke:"var(--tau)","stroke-width":1.6,"stroke-dasharray":"4 3"},svg);
+    const t1=lbl(svg,x0d+c.n*K+4,yA+10,"n = "+nf(c.n,0),{fs:11,fill:"var(--sig)"});fitText(t1,xd,W-4,4);
+    const t2=lbl(svg,x0d-4,yB-6,"τ∥ = "+nf(c.v,0),{fs:11,"text-anchor":"end",fill:"var(--tau)"});fitText(t2,xd,W-4,4);
+    fitSize(lbl(svg,x0d,yB+14,"traction en haut, compression en bas",{fs:10,"text-anchor":"middle"}),wdia,7);
+    setVB(svg,W,Math.max(yp+hp+36,yB+24));
+    ro.innerHTML=nbsp("<span>τ∥ = "+MPa(c.v)+"</span><span>n max = "+MPa(c.n)+"</span><span>équivalente "+MPa(c.eq)+"</span><span>taux "+nf(c.dir,2)+" | "+nf(c.simp,2)+"</span>");
+    const ok=c.dir<=1;
+    let s="Cisaillement direct "+MPa(c.v)+", flexion "+MPa(c.n)+" en haut des cordons : σ⊥ = τ⊥ = "+MPa(c.sp)+", équivalente "+MPa(c.eq)+" pour 360 MPa admissibles. ";
+    s+=(ok?"La console tient":"La console ne tient pas")+" (taux "+nf(c.dir,2)+" en directionnelle, "+nf(c.simp,2)+" en simplifiée) ; avec ces cordons, l'excentricité maximale est de "+nf(eMax(F,L,a,ST),0)+" mm.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> la flexion croît comme e et décroît comme L² : allonger les cordons est la meilleure parade.";
+  }
+  [sE,sL,sA].forEach(x=>x.addEventListener("input",draw));
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   M5 : le long cordon qui plastifie (adaptation plastique)
+   ========================================================= */
+(function(){
+  const svg=$("#m5svg");if(!svg)return;
+  const sL=$("#m5l"),ro=$("#m5r"),msg=$("#m5msg");let duct=true,tau=0;
+  function draw(){
+    const W=svgW(svg),n=W<560,lam=+sL.value,pk=pointe(lam),mfr=1/pk;clear(svg);
+    $("#m5lo").textContent=nf(lam,1);
+    const casse=!duct&&tau>=mfr-1e-9,m=duct?tau:Math.min(tau,mfr);
+    const x0=n?40:50,x1=W-14,y0=26,y1=n?190:210,ymax=1.3;
+    const ax=axes(svg,x0,x1,y0,y1,0,1,0,ymax,"position le long du cordon (x/L)","τ / τp",0.25,0.25,v=>nf(v,2),v=>nf(v,2));
+    el("line",{x1:x0,y1:ax.Y(1),x2:x1,y2:ax.Y(1),stroke:"var(--sig)","stroke-width":1.4,"stroke-dasharray":"6 4"},svg);
+    const tl=lbl(svg,x1-4,ax.Y(1)-5,"plastification τp",{fs:10.5,"text-anchor":"end",fill:"var(--sig)"});halo(tl,svg);
+    const N=80,E=[],C=[];let plast=0;
+    const prof=duct?profilPlast(lam,m,N):{tau:Array.from({length:N+1},(_,i)=>m*profilElast(lam,i/N))};
+    for(let i=0;i<=N;i++){const x=i/N,ve=m*profilElast(lam,x);E.push([ax.X(x),ax.Y(Math.min(ymax,ve))]);const v=prof.tau[i];C.push([ax.X(x),ax.Y(Math.min(ymax,v))]);if(v>=0.999)plast++;}
+    if(m>0.001)el("polyline",{points:pts(E),fill:"none",stroke:mixc("var(--eps)",45),"stroke-width":1.6,"stroke-dasharray":"5 4"},svg);
+    el("polygon",{points:pts([[ax.X(0),ax.Y(0)]].concat(C,[[ax.X(1),ax.Y(0)]])),fill:mixc("var(--eps)",casse?8:22),stroke:casse?"var(--sig)":"var(--eps)","stroke-width":2.4},svg);
+    el("line",{x1:x0,y1:ax.Y(m),x2:x1,y2:ax.Y(m),stroke:"var(--gam)","stroke-width":1.4,"stroke-dasharray":"2 3"},svg);
+    const tm=lbl(svg,x0+6,ax.Y(m)-5,"moyenne",{fs:10.5,fill:"var(--gam)"});halo(tm,svg);
+    if(casse){const sx=tx(svg,(x0+x1)/2,y0+18,"RUPTURE",{"text-anchor":"middle"});sx.style.fontSize="15px";sx.style.fontWeight="700";sx.style.fill="var(--sig)";halo(sx,svg);}
+    const lg=legend(svg,x0,y1+40,[["var(--eps)","profil réel","o"],[mixc("var(--eps)",45),"profil élastique","o"]],x1);
+    setVB(svg,W,lg+4);
+    const etat=casse?"rompu":duct&&m>=0.999?"ruine ductile":plast>0?"en plasticité":"élastique";
+    ro.innerHTML=nbsp("<span>charge "+nf(m*100,0)+" %</span><span>pointe × "+nf(pk,2)+"</span><span>plastifié "+nf(plast/(N+1)*100,0)+" %</span><span>"+etat+"</span>");
+    let s=(duct?"Métal ductile":"Métal fragile")+", λL = "+nf(lam,1)+" : en élasticité, la pointe vaut "+nf(pk,2)+" fois la moyenne. ";
+    if(!duct)s+=casse?"La pointe a atteint τp aux extrémités : le cordon casse à "+nf(mfr*100,0)+" % de la charge qu'il porterait s'il était ductile.":"Charge à "+nf(m*100,0)+" % : la pointe monte vers τp sans pouvoir s'étaler.";
+    else s+=m>=0.999?"Toute la gorge est plastifiée : la charge atteint τp en moyenne, la ruine que suppose le calcul uniforme.":plast?"Les extrémités plastifient et plafonnent à τp ; le milieu du cordon prend le surplus.":"Tout est encore élastique.";
+    msg.innerHTML=fr(s)+"<br><b>À retenir :</b> la ductilité aplatit les pointes ; sans elle, un cordon long casse bien avant la charge calculée.";
+  }
+  $$("#m5d .btn").forEach(b=>b.addEventListener("click",()=>{duct=b.dataset.d==="1";setOn("#m5d",b);draw();}));
+  sL.addEventListener("input",draw);
+  player("m5pl",{get:()=>tau,set:v=>{tau=v;draw();},dur:6000,steps:20});
+  redraws.push(draw);draw();
+})();
+
+/* =========================================================
+   Quiz, check-list, sommaire, thème
+   ========================================================= */
+(function(){
+  const box=$("#quiz");if(!box)return;
+  const Q=[
+    {q:"Deux cordons latéraux de 100 mm, de gorge 4 mm, transmettent 80 kN. Le cisaillement τ∥ sur la gorge vaut :",o:["50 MPa","71 MPa","100 MPa","141 MPa"],c:2,e:"A<sub>w</sub> = 2 × 4 × 100 = 800 mm² ; τ∥ = 80 000/800 = <b>100 MPa</b>."},
+    {q:"Un cordon frontal reçoit un effort n par unité de surface de gorge. Sur la gorge inclinée à 45° :",o:["σ⊥ = τ⊥ = n/√2","σ⊥ = n, τ⊥ = 0","τ∥ = n","σ⊥ = τ⊥ = n/2"],c:0,e:"La part transversale se partage entre <b>σ⊥ et τ⊥, chacune n/√2</b>, parce que la gorge est à 45°."},
+    {q:"Laquelle des contraintes suivantes n'entre pas dans la vérification d'un cordon d'angle ?",o:["σ⊥","τ⊥","τ∥","σ∥"],c:3,e:"<b>σ∥</b>, normale parallèle à l'axe du cordon, suit la tôle et ne menace pas la gorge : l'EN 1993-1-8 l'ignore."},
+    {q:"La méthode directionnelle de l'EN 1993-1-8 vérifie :",o:["√(σ⊥² + τ⊥² + τ∥²) ≤ f<sub>y</sub>/γ<sub>M0</sub>","σ⊥ + τ⊥ + τ∥ ≤ f<sub>u</sub>","τ∥ ≤ f<sub>y</sub>/√3","√(σ⊥² + 3(τ⊥² + τ∥²)) ≤ f<sub>u</sub>/(β<sub>w</sub>·γ<sub>M2</sub>) et σ⊥ ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub>"],c:3,e:"Deux conditions : la contrainte équivalente de type von Mises, et <b>σ⊥ ≤ 0,9·f<sub>u</sub>/γ<sub>M2</sub></b>."},
+    {q:"Pour un S235 (f<sub>u</sub> = 360 MPa, β<sub>w</sub> = 0,80, γ<sub>M2</sub> = 1,25), la résistance f<sub>vw,d</sub> de la méthode simplifiée vaut environ :",o:["180 MPa","208 MPa","254 MPa","360 MPa"],c:1,e:"f<sub>vw,d</sub> = 360/(√3 × 0,80 × 1,25) = <b>208 MPa</b> ; 360 MPa est la borne de la contrainte équivalente."},
+    {q:"À gorge et longueur égales, selon la méthode directionnelle, un cordon frontal porte, par rapport à un cordon latéral :",o:["environ 1,22 fois plus","autant","√2 fois moins","√3 fois plus"],c:0,e:"Frontal : équivalente √2·n ; latéral : √3·n. Le rapport vaut <b>√3/√2 ≈ 1,22</b>. La méthode simplifiée ne fait pas cette différence."},
+    {q:"Le f<sub>u</sub> à prendre dans le critère d'un cordon d'angle est celui :",o:["de la pièce la plus faible assemblée","du métal d'apport","de la pièce la plus épaisse","de la zone affectée thermiquement"],c:0,e:"<b>La pièce la plus faible</b>. Le métal d'apport doit être au moins aussi résistant ; β<sub>w</sub> tient compte de cet écart."},
+    {q:"Deux cordons d'angle frontaux en S235 doivent reprendre la pleine résistance d'une tôle de 20 mm. Quelle gorge retenir au demi-millimètre supérieur par la méthode directionnelle ?",o:["6 mm","9,5 mm","14 mm","20 mm"],c:1,e:"La gorge calculée vaut 235 × 20 × √2/(2 × 360) ≈ 9,23 mm. On arrondit à <b>9,5 mm</b>."},
+    {q:"Une soudure bout à bout à pleine pénétration, avec un métal d'apport assorti :",o:["se calcule comme deux cordons d'angle","vaut 80 % de la tôle","se calcule avec f<sub>vw,d</sub>","a la résistance de la plus faible des pièces assemblées, sans calcul de la soudure"],c:3,e:"EN 1993-1-8, 4.7.1 : <b>résistance de la pièce la plus faible</b>, si l'apport est au moins aussi résistant que le métal de base."},
+    {q:"Une soudure bout à bout à pénétration partielle se calcule :",o:["comme une pleine pénétration","en ignorant la soudure","comme un cordon d'angle à pénétration profonde, de gorge égale à la pénétration démontrée","avec la section de la tôle entière"],c:2,e:"EN 1993-1-8, 4.7.2 : <b>cordon d'angle à pénétration profonde</b>, gorge = profondeur de pénétration qu'on obtient régulièrement."},
+    {q:"Console à deux cordons verticaux de longueur L sous un effort excentré : si L double, la contrainte de flexion maximale :",o:["est divisée par 2","est divisée par 4","ne change pas","est divisée par 8"],c:1,e:"n = 3·F·e/(a·L²) : doubler L divise la flexion par <b>4</b> (et le cisaillement direct par 2)."},
+    {q:"Avec une gorge de 5 mm, quelle est la longueur efficace minimale d'un cordon porteur ?",o:["15 mm","20 mm","30 mm","50 mm"],c:2,e:"max(30 mm ; 6·a) = max(30 ; 30) = <b>30 mm</b>. Plus court, le cordon ne compte pas dans le calcul."}
+  ];
+  let score=0,done=0;const sc=$("#qzScore");
+  function upd(){let t="Score : "+score+" / "+Q.length;if(done===Q.length)t+=score>=10?"  ·  🎉 prêt pour le cours 4":score>=7?"  ·  relis les explications":"  ·  refais un tour des chapitres";sc.textContent=t;}
+  function render(){box.innerHTML="";score=0;done=0;
+    Q.forEach((it,n)=>{const d=document.createElement("div");d.className="qz";
+      d.innerHTML='<p class="qz-q"><b>'+(n+1)+".</b> "+it.q+'</p><div class="qz-o"></div><div class="qz-e" hidden></div>';
+      const o=d.querySelector(".qz-o"),ex=d.querySelector(".qz-e");let answered=false;
+      it.o.forEach((txt,i)=>{const b=document.createElement("button");b.type="button";b.className="qz-b";b.innerHTML=String.fromCharCode(65+i)+". "+txt;
+        b.addEventListener("click",()=>{if(answered)return;answered=true;done++;const ok=i===it.c;if(ok)score++;b.classList.add(ok?"ok":"ko");o.children[it.c].classList.add("ok");ex.hidden=false;ex.innerHTML=(ok?"✅ <b>Bien joué.</b> ":"❌ <b>Pas tout à fait.</b> ")+it.e;upd();});
+        o.appendChild(b);});
+      box.appendChild(d);});
+    upd();}
+  $("#qzReset").addEventListener("click",render);render();
+})();
+(function(){
+  const boxes=$$("#checklist input[type=checkbox]"),msg=$("#checkMsg"),KEY="conception-cours3-check";
+  if(!boxes.length)return;
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){saved=[];}
+  boxes.forEach(b=>{b.checked=saved.indexOf(b.dataset.c)>=0;});
+  function upd(){const on=boxes.filter(b=>b.checked).map(b=>b.dataset.c);try{localStorage.setItem(KEY,JSON.stringify(on));}catch(e){}
+    msg.innerHTML=on.length===boxes.length?"🎉 <b>Tout est coché : tu es prêt pour le cours 4 !</b>":on.length+" / "+boxes.length+" : reviens sur les points non cochés (les manipulations sont faites pour ça).";}
+  boxes.forEach(b=>b.addEventListener("change",upd));upd();
+})();
+(function(){/* impression de la fiche mémoire seule */
+  const b=$("#printFiche");if(!b)return;
+  b.addEventListener("click",()=>{document.body.classList.add("print-fiche");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-fiche"));
+})();
+(function(){
+  const links=$$(".toc a"),tin=$(".toc-in");
+  if(!links.length||!("IntersectionObserver" in window))return;
+  const map={};links.forEach(a=>{map[a.getAttribute("href").slice(1)]=a;});
+  const obs=new IntersectionObserver(ents=>{ents.forEach(en=>{if(!en.isIntersecting)return;const a=map[en.target.id];if(!a)return;
+    links.forEach(l=>l.classList.toggle("on",l===a));
+    if(tin){const tgt=a.offsetLeft-tin.clientWidth/2+a.offsetWidth/2;try{tin.scrollTo({left:tgt,behavior:RM?"auto":"smooth"});}catch(e){tin.scrollLeft=tgt;}}});},{rootMargin:"-45% 0px -50% 0px"});
+  Object.keys(map).forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});
+})();
+(function(){
+  const b=$("#themeBtn");if(!b)return;const KEY="conception-theme",root=document.documentElement;
+  const lab={auto:"◐ Thème : automatique",light:"☀️ Thème : clair",dark:"🌙 Thème : sombre"};
+  let t="auto";try{t=localStorage.getItem(KEY)||"auto";}catch(e){}
+  function apply(){if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);b.textContent=lab[t];}
+  b.addEventListener("click",()=>{t=t==="auto"?"light":t==="light"?"dark":"auto";try{localStorage.setItem(KEY,t);}catch(e){}apply();});
+  apply();
+})();
+
+})();
+</script>
+</body>
+</html>
