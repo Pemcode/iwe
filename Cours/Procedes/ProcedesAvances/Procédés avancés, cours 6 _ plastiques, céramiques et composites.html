@@ -630,9 +630,9 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
     <p class="lab-h">Manipulation 5 : choisir un assemblage de composite</p>
     <p class="lab-sub">Choisis la matrice et l'exigence principale : le mode d'assemblage conseillé et ses limites s'affichent.<span class="predict">🔮 Prédis d'abord : peut-on souder deux pièces de carbone-époxyde ?</span></p>
     <div class="btns" id="m5a">
-      <button class="btn on" data-a="tp" type="button">Matrice thermoplastique</button>
-      <button class="btn" data-a="td" type="button">Matrice thermodurcissable</button>
-      <button class="btn" data-a="mm" type="button">Matrice métallique</button>
+      <button class="btn on" data-mx="tp" type="button">Matrice thermoplastique</button>
+      <button class="btn" data-mx="td" type="button">Matrice thermodurcissable</button>
+      <button class="btn" data-mx="mm" type="button">Matrice métallique</button>
     </div>
     <div class="btns" id="m5b">
       <button class="btn on" data-b="cadence" type="button">Grande cadence</button>
@@ -1179,7 +1179,9 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     setVB(svg,W,n?by+88:Math.max(y+70,by+88));
     ro.innerHTML=fr("<span>Δα = "+nf(r.da,1)+"·10⁻⁶ K⁻¹</span><span>ΔT = "+nf(r.dT,0)+" K</span><span>E_eff ≈ "+nf(r.Ee,0)+" GPa</span><span>σ ≈ <b>"+nf(r.s,0)+" MPa</b></span>");
     let s;
-    if(r.plast)s="Le "+r.M.n+" se dilate beaucoup plus que la céramique, mais il est mou : il plastifie et plafonne la contrainte vers "+nf(r.s,0)+" MPa. C'est pourquoi le cuivre recuit sert de couche d'accommodation (substrats cuivre-céramique).";
+    const Mn=(/^[aeiouéè]/i.test(r.M.n)?"L'":"Le ")+r.M.n;
+    if(r.plast&&r.limite)s=Mn+" se dilate beaucoup plus que la céramique, mais il plastifie et plafonne la contrainte vers "+nf(r.s,0)+" MPa, sous la résistance de la céramique. C'est pourquoi le cuivre recuit sert de couche d'accommodation (substrats cuivre-céramique).";
+    else if(r.plast)s=Mn+" plastifie bien, mais seulement vers "+nf(r.s,0)+" MPa, au-dessus de la résistance de la céramique ("+nf(r.C.Rf,0)+" MPa) : elle se fissure au refroidissement, près de l'interface. Il faut un métal plus souple ou de dilatation voisine.";
     else if(!r.limite)s="La contrainte (≈ "+nf(r.s,0)+" MPa) dépasse la résistance de la céramique : elle se fissure au refroidissement, près de l'interface. Choisir un métal de dilatation voisine, une couche ductile ou une brasure plus basse.";
     else if(!r.ok)s="Contrainte élevée, entre la moitié et la totalité de la résistance : l'assemblage peut tenir, mais casser au premier choc ou cyclage thermique. Marge insuffisante.";
     else s="Dilatations voisines : la contrainte reste modérée (≈ "+nf(r.s,0)+" MPa). C'est le principe des alliages fer-nickel-cobalt et du molybdène face aux céramiques.";
@@ -1223,7 +1225,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     ro.innerHTML=fr("<span>matrice : <b>"+{tp:"thermoplastique",td:"thermodurcissable",mm:"métallique"}[a]+"</b></span><span>mode : "+{soude:"soudage",colle:"collage",fixe:"fixation",solide:"état solide"}[c[0]]+"</span>");
     msg.innerHTML=fr(c[1])+"<br><b>À retenir :</b> les fibres portent, la matrice décide.";
   }
-  $$("#m5a .btn").forEach(x=>x.addEventListener("click",()=>{a=x.dataset.a;setOn("#m5a",x);draw();}));
+  $$("#m5a .btn").forEach(x=>x.addEventListener("click",()=>{a=x.dataset.mx;setOn("#m5a",x);draw();}));
   $$("#m5b .btn").forEach(x=>x.addEventListener("click",()=>{b=x.dataset.b;setOn("#m5b",x);draw();}));
   redraws.push(draw);draw();
 })();

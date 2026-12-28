@@ -1039,9 +1039,9 @@ function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond
   };
   const GAZ=[[-42,"propane"],[-104,"éthylène"],[-162,"GNL"],[-196,"N₂"],[-253,"H₂"],[-269,"He"]];
   let k="s355";
-  function curve(m){let d="",out=false;
-    for(let T=40;T>=-270;T--){let v=Q*m.re(T);if(m.cc&&(1.8*T+491<20||v>2000)){v=2000;out=true;}
-      d+=(d?"L":"M")+T+","+v+" ";if(out)break;}
+function curve(m){let d="";
+for(let T=40;T>=(m.cc?-200:-270);T--){const v=Q*m.re(T);
+d+=(d?"L":"M")+T+","+v+" ";}
     return d;}
   function draw(){
     const W=svgW(svg),n=W<560,T=+sT.value,m=M[k];clear(svg);
@@ -1049,31 +1049,32 @@ function legend(svg,x,y,items,xmax){/* items : [couleur, texte, "o" pour un rond
     const x0=n?46:58,x1=W-12,y0=40,y1=n?236:250;
     const A=axes(svg,x0,x1,y0,y1,-270,40,0,2000,"T (°C)","contrainte (MPa)",n?100:50,500);
     const path=(d,attrs)=>{const s=d.trim().split(" ").map((p,i)=>{const q=p.slice(1).split(",");return p[0]+A.X(+q[0]).toFixed(1)+" "+A.Y(+q[1]).toFixed(1);}).join(" ");return el("path",Object.assign({d:s,fill:"none"},attrs),svg);};
-    /* gaz liquéfiés */
+    if(m.cc)el("rect",{x:A.X(-200),y:y0,width:A.X(TT)-A.X(-200),height:y1-y0,fill:"var(--tau)",opacity:.08},svg);
+    /* température courante */
+    el("line",{x1:A.X(T),y1:y0-4,x2:A.X(T),y2:y1,stroke:"var(--sig)","stroke-width":2},svg);
+/* gaz liquéfiés */
     GAZ.forEach((g,i)=>{const x=A.X(g[0]);el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:"var(--line)","stroke-width":1,"stroke-dasharray":"3 3"},svg);
       const t=tx(svg,x,y0+12+(i%2)*14,g[1],{class:"lbl","text-anchor":"middle"});t.style.fontSize="11px";halo(t,svg);fitText(t,x0+2,x1);});
     /* les autres métaux, en pâle */
     Object.keys(M).forEach(q=>{if(q!==k)path(curve(M[q]),{stroke:mixc("var(--muted)",45),"stroke-width":1.4});});
     if(m.cc){
-      el("rect",{x:x0,y:y0,width:A.X(TT)-x0,height:y1-y0,fill:mixc("var(--tau)",9)},svg);
       el("line",{x1:x0,y1:A.Y(SC),x2:x1,y2:A.Y(SC),stroke:"var(--tau)","stroke-width":2.4},svg);
-      {const t=tx(svg,x1-4,A.Y(SC)+16,"σc = 710 MPa : mur du clivage",{class:"lbl","text-anchor":"end",fill:"var(--tau)"});halo(t,svg);fitSize(t,x1-x0-10,9);}
+{const t=tx(svg,x0+6,A.Y(SC)+18,n?"σc = 710 MPa":"σc = 710 MPa : mur du clivage",{class:"lbl",fill:"var(--tau)"});halo(t,svg);fitSize(t,x1-x0-10,9);}
       el("line",{x1:A.X(TT),y1:y0,x2:A.X(TT),y2:y1,stroke:"var(--tau)","stroke-width":1.4,"stroke-dasharray":"5 3"},svg);
-      {const t=tx(svg,A.X(TT)+5,y1-48,"Tt ≈ −31 °C",{class:"lbl",fill:"var(--tau)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1,5);}
-      {const t=tx(svg,(x0+A.X(TT))/2,y1-12,"fragile : il clive",{class:"lbl","text-anchor":"middle",fill:"var(--tau)"});halo(t,svg);}
+      {const t=tx(svg,A.X(TT)+5,y1-29,"Tt ≈ −31 °C",{class:"lbl",fill:"var(--tau)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1,5);}
+      {const t=tx(svg,(A.X(-200)+A.X(TT))/2,y1-12,n?"fragile":"fragile : il clive",{class:"lbl","text-anchor":"middle",fill:"var(--tau)"});halo(t,svg);}
       {const t=tx(svg,(A.X(TT)+x1)/2,y1-12,"ductile",{class:"lbl","text-anchor":"middle"});halo(t,svg);fitText(t,A.X(TT)+2,x1);}
     }else{const t=tx(svg,(x0+x1)/2,A.Y(1500),"cfc : pas de mur de clivage",{class:"lbl","text-anchor":"middle",fill:"var(--gam)","font-weight":"700"});halo(t,svg);fitSize(t,x1-x0-10,9);}
     path(curve(m),{stroke:"var(--eps)","stroke-width":2.8});
     {const v=m.cc?Q*m.re(-150):Q*m.re(-230),xl=m.cc?-150:-230,t=tx(svg,A.X(xl)+6,A.Y(Math.min(1900,v))-8,"q·Re "+m.n,{class:"lbl",fill:"var(--eps)","font-weight":"700"});halo(t,svg);fitText(t,x0,x1);}
-    /* température courante */
-    el("line",{x1:A.X(T),y1:y0-4,x2:A.X(T),y2:y1,stroke:"var(--sig)","stroke-width":2},svg);
-    const inR=!m.cc||T>=-200,re=m.re(T),qre=Q*re;
+    const inR=!m.cc||T>=-200,re=inR?m.re(T):null,qre=inR?Q*re:null;
     if(inR)el("circle",{cx:A.X(T),cy:A.Y(Math.min(2000,qre)),r:5.5,fill:"var(--sig)",stroke:"var(--card)","stroke-width":1.6},svg);
     setVB(svg,W,y1+38);
     const frag=m.cc&&T<=TT;
-    ro.innerHTML=nbsp("<span>Re ≈ <b class='eps'>"+(inR?nf(re,0)+" MPa":"&gt; 1 100 MPa")+"</b></span><span>q·Re ≈ "+(inR?nf(qre,0)+" MPa":"&gt; 2 000 MPa")+"</span><span>σc : "+(m.cc?"<b class='tau'>710 MPa</b>":"aucun (cfc)")+"</span><span>"+(frag?"<b class='tau'>clivage, fragile</b>":"<b class='gam'>glissement, ductile</b>")+"</span>");
+ro.innerHTML=inR?nbsp("<span>Re ≈ <b class='eps'>"+nf(re,0)+" MPa</b></span><span>q·Re ≈ "+nf(qre,0)+" MPa</span><span>σc : "+(m.cc?"<b class='tau'>710 MPa</b>":"aucun (cfc)")+"</span><span>"+(frag?"<b class='tau'>clivage, fragile</b>":"<b class='gam'>glissement, ductile</b>")+"</span>"):"<span>Re et q·Re <b>hors domaine</b></span>";
     let s;
-    if(m.cc&&!frag)s="Au-dessus de Tt ≈ −31 °C, le seuil de glissement au fond de l'entaille reste sous le mur du clivage : l'acier se déforme avant de casser, cassure ductile.";
+    if(!inR)s="La courbe du S355 est limitée ici à −200 °C. À "+nf(T,0)+" °C, le modèle ne permet pas de chiffrer la contrainte. Compare avec le 304L et le 5083.";
+else if(m.cc&&!frag)s="Au-dessus de Tt ≈ −31 °C, le seuil de glissement au fond de l'entaille reste sous le mur du clivage : l'acier se déforme avant de casser, cassure ductile.";
     else if(m.cc)s="Sous Tt ≈ −31 °C, q·Re dépasse σc : la ferrite clive avant de glisser. À "+nf(T,0)+" °C, rupture fragile. Pour le propane (−42 °C), il faut déjà un acier à grain fin ; pour le GNL, du nickel ou un métal cfc.";
     else if(k==="ss")s="Le 304L durcit au froid (Rp0,2 ≈ "+nf(re,0)+" MPa dans le modèle), mais aucun mur de clivage ne l'arrête : il reste ductile jusqu'à l'hélium liquide. Sa soudure, avec sa ferrite δ, est une autre histoire (chapitre 5).";
     else s="L'aluminium 5083 gagne même un peu de résistance au froid ; cfc, il ne clive pas : sphères de méthaniers, réservoirs d'hydrogène liquide.";

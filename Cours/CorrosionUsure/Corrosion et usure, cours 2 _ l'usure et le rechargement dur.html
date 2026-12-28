@@ -386,9 +386,9 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
     <p class="lab-h">Manipulation 1 : la surface face à l'abrasif</p>
     <p class="lab-sub">Choisis l'abrasif et la surface : le rapport des duretés et l'usure relative s'affichent.<span class="predict">🔮 Prédis d'abord : un acier trempé à 650 HV résiste-t-il au sable siliceux ?</span></p>
     <div class="btns" id="m1a">
-      <button class="btn" data-a="calc" type="button">Calcaire</button>
-      <button class="btn on" data-a="quartz" type="button">Sable siliceux</button>
-      <button class="btn" data-a="alu" type="button">Corindon</button>
+      <button class="btn" data-ab="calc" type="button">Calcaire</button>
+      <button class="btn on" data-ab="quartz" type="button">Sable siliceux</button>
+      <button class="btn" data-ab="alu" type="button">Corindon</button>
     </div>
     <div class="btns" id="m1s">
       <button class="btn" data-s="acier" type="button">Acier de construction</button>
@@ -562,11 +562,11 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
       <button class="btn" data-f="P" type="button">P poudre</button>
     </div>
     <div class="btns" id="m4a">
-      <button class="btn" data-a="Fe1" type="button">Fe1</button>
-      <button class="btn" data-a="Fe9" type="button">Fe9</button>
-      <button class="btn on" data-a="Fe15" type="button">Fe15</button>
-      <button class="btn" data-a="Co2" type="button">Co2</button>
-      <button class="btn" data-a="Fe20" type="button">Fe20</button>
+      <button class="btn" data-al="Fe1" type="button">Fe1</button>
+      <button class="btn" data-al="Fe9" type="button">Fe9</button>
+      <button class="btn on" data-al="Fe15" type="button">Fe15</button>
+      <button class="btn" data-al="Co2" type="button">Co2</button>
+      <button class="btn" data-al="Fe20" type="button">Fe20</button>
     </div>
     <div class="ctrl"><label for="m4h">Dureté hors dilution <b class="eps">H</b></label><input type="range" id="m4h" min="0" max="100" step="1" value="60"><output id="m4ho"></output></div>
     <svg id="m4svg" role="img" aria-label="Désignation EN 14700 composée en cinq cases, avec les aptitudes de l'alliage choisi"></svg>
@@ -619,10 +619,10 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
     <p class="lab-h">Manipulation 5 : le plan chocs-abrasion</p>
     <p class="lab-sub">Règle l'intensité des chocs et de l'abrasion, et dis si la pièce travaille à chaud : la famille conseillée s'allume.<span class="predict">🔮 Prédis d'abord : quelle famille pour les marteaux d'un broyeur à pierres, qui frappent fort ?</span></p>
     <div class="btns" id="m5b">
-      <button class="btn" data-c="9" data-a="4" data-t="0" type="button">Marteau de broyeur</button>
-      <button class="btn on" data-c="3" data-a="8" data-t="0" type="button">Godet de pelle</button>
-      <button class="btn" data-c="5" data-a="5" data-t="1" type="button">Cylindre de laminoir à chaud</button>
-      <button class="btn" data-c="1" data-a="10" data-t="0" type="button">Soc dans le sable</button>
+      <button class="btn" data-c="9" data-ia="4" data-t="0" type="button">Marteau de broyeur</button>
+      <button class="btn on" data-c="3" data-ia="8" data-t="0" type="button">Godet de pelle</button>
+      <button class="btn" data-c="5" data-ia="5" data-t="1" type="button">Cylindre de laminoir à chaud</button>
+      <button class="btn" data-c="1" data-ia="10" data-t="0" type="button">Soc dans le sable</button>
     </div>
     <div class="ctrl"><label for="m5c">Chocs <b class="frc">I<sub>c</sub></b></label><input type="range" id="m5c" min="0" max="10" step="0.5" value="3"><output id="m5co"></output></div>
     <div class="ctrl"><label for="m5a">Abrasion <b class="sig">I<sub>a</sub></b></label><input type="range" id="m5a" min="0" max="10" step="0.5" value="8"><output id="m5ao"></output></div>
@@ -1048,7 +1048,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     if(s==="wc")m+=" Mais un dépôt de carbures de tungstène est fragile : à réserver à l'abrasion sans chocs.";
     msg.innerHTML=fr(m)+"<br><b>À retenir :</b> plus dur que l'abrasif ; contre le quartz, il faut des carbures.";
   }
-  $$("#m1a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.a;setOn("#m1a",b);draw();}));
+  $$("#m1a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.ab;setOn("#m1a",b);draw();}));
   $$("#m1s .btn").forEach(b=>b.addEventListener("click",()=>{s=b.dataset.s;setOn("#m1s",b);draw();}));
   redraws.push(draw);draw();
 })();
@@ -1148,7 +1148,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     msg.innerHTML=fr(m)+"<br><b>À retenir :</b> forme et symbole d'alliage obligatoires ; composition, dureté et gaz facultatifs.";
   }
   $$("#m4f .btn").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;setOn("#m4f",b);draw();}));
-  $$("#m4a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.a;setOn("#m4a",b);const A=ALLIAGE[a];sH.value=A.HB?Math.round((A.H-150)/3):Math.round((A.H-40)/0.3);draw();}));
+  $$("#m4a .btn").forEach(b=>b.addEventListener("click",()=>{a=b.dataset.al;setOn("#m4a",b);const A=ALLIAGE[a];sH.value=A.HB?Math.round((A.H-150)/3):Math.round((A.H-40)/0.3);draw();}));
   sH.addEventListener("input",draw);
   redraws.push(draw);draw();
 })();
@@ -1162,7 +1162,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
   function draw(){
     const W=svgW(svg),n=W<560,c=+sC.value,a=+sA.value,chaud=+sT.value===1,best=choisir(c,a,chaud);clear(svg);
     $("#m5co").textContent=nf(c,1);$("#m5ao").textContent=nf(a,1);$("#m5to").textContent=chaud?"oui":"non";
-    setOn("#m5b",$$("#m5b .btn").find(b=>+b.dataset.c===c&&+b.dataset.a===a&&+b.dataset.t===+sT.value)||null);
+    setOn("#m5b",$$("#m5b .btn").find(b=>+b.dataset.c===c&&+b.dataset.ia===a&&+b.dataset.t===+sT.value)||null);
     const x0=n?44:56,x1=W-16,y0=32,y1=n?260:290;
     const A=axes(svg,x0,x1,y0,y1,0,10,0,10,"intensité des chocs","intensité de l'abrasion",2,2);
     FAM.forEach(f=>{const on=f===best,dim=chaud&&!f.chaud;el("circle",{cx:A.X(f.ch),cy:A.Y(f.ab),r:on?9:6,fill:on?"var(--gam)":dim?mixc("var(--muted)",20):mixc("var(--eps)",45),stroke:on?"var(--ink)":"var(--card)","stroke-width":on?2:1},svg);
@@ -1180,7 +1180,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
       "alliages de cobalt ou de nickel":"Chaleur, frottement métal sur métal et corrosion : un alliage de cobalt ou de nickel, qui garde sa dureté à plusieurs centaines de degrés."};
     msg.innerHTML=fr(M[best.n])+"<br><b>À retenir :</b> ça cogne, manganèse ; ça racle, chrome ou tungstène ; ça chauffe, cobalt, nickel, outils.";
   }
-  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{sC.value=b.dataset.c;sA.value=b.dataset.a;sT.value=b.dataset.t;draw();}));
+  $$("#m5b .btn").forEach(b=>b.addEventListener("click",()=>{sC.value=b.dataset.c;sA.value=b.dataset.ia;sT.value=b.dataset.t;draw();}));
   [sC,sA,sT].forEach(x=>x.addEventListener("input",draw));
   redraws.push(draw);draw();
 })();

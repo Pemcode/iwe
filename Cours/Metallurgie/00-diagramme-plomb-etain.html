@@ -117,6 +117,8 @@ canvas.micro{display:block;width:170px;height:170px;flex:0 0 auto}
 footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-size:.85rem}
 @media (prefers-reduced-motion: reduce){.reg,[data-layer],.bar4>div{transition:none}}
 @media (min-width:640px){canvas.micro{width:200px;height:200px}.fig{margin:1.2rem 0;padding:16px}}
+.charge-vide .presets~*:not(.inp,#calc2){display:none!important}
+.charge-vide .presets::after{content:"Indique une masse positive en partie 2 ou choisis un exemple.";color:var(--bad)}
 </style>
 </head>
 <body data-level="both">
@@ -182,9 +184,9 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
     <p><b>Une phase</b> est une portion de matière homogène (même structure, même composition), séparée du reste par une frontière nette. Le liquide est une phase. Des cristaux de plomb contenant un peu d’étain en sont une autre. Un domaine est <b>monophasé</b> s’il ne contient qu’une phase, <b>biphasé</b> s’il en contient deux.</p>
     <p>Les trois phases du système Pb–Sn :</p>
     <ul>
-      <li><span class="ph ph-L">L</span> le liquide : à chaud, plomb et étain se mélangent en toutes proportions, comme l’eau et l’alcool.</li>
+      <li><span class="ph ph-L">L</span> le liquide : au-dessus du liquidus, le plomb et l’étain se mélangent en toutes proportions. On parle de miscibilité totale à l’état liquide.</li>
       <li><span class="ph ph-a">α</span> une solution solide riche en plomb : des cristaux de plomb où quelques atomes d’étain ont pris la place d’atomes de plomb.</li>
-      <li><span class="ph ph-b">β</span> une solution solide riche en étain : des cristaux d’étain avec un peu de plomb dissous.</li>
+      <li><span class="ph ph-b">β</span> une solution solide riche en étain : des cristaux d’étain avec un peu de plomb dissous. À l’état solide, la miscibilité est limitée.</li>
     </ul>
 
   <p class="predict">🔮 Prédis d'abord : combien de domaines monophasés compte le diagramme plomb-étain ?</p>
@@ -233,7 +235,7 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
   <details class="deep"><summary>🔍 Pour aller plus loin : les règles de lecture, l'eutectique et les solvus</summary>
     <h3>Les règles de lecture qui ne trompent jamais</h3>
     <ul>
-      <li><b>Règle des domaines adjacents.</b> Quand on franchit une ligne, le nombre de phases change d’exactement une unité : L → L+α → α. Deux domaines monophasés ne se touchent jamais le long d’une ligne, seulement en un point (comme E, ou les points de fusion).</li>
+      <li><b>Frontières.</b> En traversant un liquidus ou un solidus ordinaire, une phase apparaît ou disparaît. À l’horizontale eutectique, regarde les phases elles-mêmes. Par exemple, L + α devient α + β en traversant le palier du côté riche en plomb.</li>
       <li><b>Conode.</b> Dans un domaine biphasé, une horizontale (isotherme) va d’une frontière à l’autre et touche à chaque bout le domaine monophasé de l’une des deux phases. C’est pour cela que le biphasé est toujours « encadré » horizontalement par ses deux constituants. On s’en servira pour lire les compositions.</li>
       <li><b>Horizontale invariante à 183&nbsp;°C.</b> C’est la seule ligne où trois phases coexistent. Ses trois points remarquables donnent les compositions des trois phases à l’équilibre : α à 18,3&nbsp;%, L à 61,9&nbsp;% (point E), β à 97,8&nbsp;%. La réaction eutectique s’écrit, au refroidissement :<br><b>L (61,9&nbsp;% Sn) → α (18,3&nbsp;% Sn) + β (97,8&nbsp;% Sn)</b>.</li>
     </ul>
@@ -282,8 +284,8 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
     <p class="figt">Calculateur : change les masses, la verticale suit</p>
     <div class="btns presets"></div>
     <div class="inp">
-      <label for="mSnR">m Sn (g)</label><input type="range" id="mSnR" min="0" max="400" step="1" value="53"><input type="number" id="mSnN" min="0" max="2000" step="0.1" value="53" inputmode="decimal">
-      <label for="mPbR">m Pb (g)</label><input type="range" id="mPbR" min="0" max="400" step="1" value="298"><input type="number" id="mPbN" min="0" max="2000" step="0.1" value="298" inputmode="decimal">
+      <label for="mSnR">m Sn (g)</label><input type="range" id="mSnR" min="0" max="400" step="0.1" value="53"><input type="number" id="mSnN" min="0" max="2000" step="0.1" value="53" inputmode="decimal">
+      <label for="mPbR">m Pb (g)</label><input type="range" id="mPbR" min="0" max="400" step="0.1" value="298"><input type="number" id="mPbN" min="0" max="2000" step="0.1" value="298" inputmode="decimal">
     </div>
     <div class="eq" id="calc2"></div>
     <svg id="d2" viewBox="0 0 400 300" role="img" aria-label="Position de l’alliage sur le diagramme"></svg>
@@ -307,12 +309,12 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
     <div class="tw"><table>
       <thead><tr><th>Composition (%m Sn)</th><th>Famille</th><th>Ce qui se passe au refroidissement</th></tr></thead>
       <tbody>
-        <tr><td>0 à ≈ 1,7</td><td>α « pur »</td><td>L → L+α → α, et reste α jusqu’à l’ambiante.</td></tr>
-        <tr style="background:var(--cAs)"><td><b>≈ 1,7 à 18,3</b></td><td><b>à solvus (ton alliage)</b></td><td>L → L+α → α → α+β : précipitation de β à l’état solide. Pas de palier.</td></tr>
-        <tr><td>18,3 à 61,9</td><td>hypoeutectique</td><td>L → L+α → palier à 183&nbsp;°C → α primaire + eutectique.</td></tr>
+        <tr><td>0 &lt; C₀ ≲ 1,7</td><td>solution α</td><td>L → L+α → α, et reste α jusqu’à l’ambiante.</td></tr>
+        <tr style="background:var(--cAs)"><td><b>1,7 ≲ C₀ ≤ 18,3</b></td><td><b>à solvus (ton alliage)</b></td><td>L → L+α → α → α+β. À 18,3 %, la solidification finit juste à 183 °C, sans palier.</td></tr>
+        <tr><td>18,3 &lt; C₀ &lt; 61,9</td><td>hypoeutectique</td><td>L → L+α → palier à 183&nbsp;°C → α primaire + eutectique.</td></tr>
         <tr><td>61,9</td><td>eutectique</td><td>L → palier unique à 183&nbsp;°C → 100&nbsp;% eutectique lamellaire.</td></tr>
-        <tr><td>61,9 à 97,8</td><td>hypereutectique</td><td>L → L+β → palier à 183&nbsp;°C → β primaire + eutectique.</td></tr>
-        <tr><td>97,8 à 100</td><td>côté β</td><td>L → L+β → β (puis précipitation de α sous le solvus, sauf très près de 100&nbsp;%).</td></tr>
+        <tr><td>61,9 &lt; C₀ &lt; 97,8</td><td>hypereutectique</td><td>L → L+β → palier à 183&nbsp;°C → β primaire + eutectique.</td></tr>
+        <tr><td>97,8 ≤ C₀ &lt; 100</td><td>côté β</td><td>L → L+β → β (puis précipitation de α sous le solvus, sauf très près de 100&nbsp;%).</td></tr>
       </tbody>
     </table></div>
 
@@ -412,7 +414,7 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
   <div class="retenir"><b>✅ À retenir</b>
     <ul>
       <li>Pente forte : un monophasé ; cassure puis pente douce : biphasé avec liquide ; palier : eutectique ou métal pur.</li>
-      <li>Règle des phases : v = C + 1 − φ ; trois phases, v = 0, palier obligatoire.</li>
+      <li>À pression fixée, v = C + 1 − φ. Le palier eutectique dure tant qu’il reste du liquide à transformer.</li>
       <li>À 15,1 % Sn, aucun palier : l'alliage est solide avant 183 °C.</li>
     </ul>
   </div>
@@ -559,12 +561,12 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--ink2);font-
       <li>Placer le % atomique sur un axe massique : ici 23,7 au lieu de 15,1, ce qui invente un palier eutectique.</li>
       <li>Lire la composition des phases sur la verticale de l’alliage : les compositions se lisent aux extrémités de l’horizontale.</li>
       <li>Prendre le segment du même côté que la phase : c’est toujours le segment <b>opposé</b>.</li>
-      <li>Dessiner un palier alors que la verticale ne coupe pas l’horizontale eutectique.</li>
+      <li>Dessiner un palier eutectique aux extrémités de l’horizontale. Il faut du liquide résiduel à 183 °C. Dans le cours fer–carbone, compare avec le péritectique, où un liquide et un solide donnent un autre solide.</li>
       <li>Oublier le solvus et affirmer que l’alliage reste α jusqu’à 20&nbsp;°C.</li>
     </ul>
 
 
-    <p>L’alliage le plus adapté à la brasure tendre est l’alliage <b>eutectique</b>, à 61,9&nbsp;% Sn (commercialisé en « 63/37 »). Deux raisons se lisent sur le diagramme : c’est l’alliage qui fond à la <b>température la plus basse</b> (183&nbsp;°C, ce qui ménage les pièces), et il fond et se solidifie <b>d’un coup</b>, sur un palier, sans zone pâteuse. Le joint se fige net, sans risque de bouger pendant la solidification. Essaie le bouton « Eutectique » dans l’animation de la partie 3.</p>
+    <p>En brasure tendre Pb–Sn, le modèle situe l’<b>eutectique</b> à 61,9&nbsp;% Sn. La désignation commerciale « 63/37 » indique une composition nominale voisine. À l’eutectique, tout le liquide se solidifie à 183&nbsp;°C, sans intervalle pâteux. Il faut maintenir le joint immobile pendant le palier. Essaie le bouton « Eutectique » dans la partie 3.</p>
 
 
   <details class="deep"><summary>🔍 Pour aller plus loin : la zone pâteuse et le sans-plomb</summary>
@@ -617,7 +619,7 @@ const CsolB = T => 97.8 + (T - 183) * 2.2 / 49;
 const Tliq = c => (c <= CE ? TliqA(c) : TliqB(c));
 const TsvA = c => 183 * Math.sqrt(clamp((c - 1.5) / 16.8, 0, 1));
 const TsvB = c => 183 * Math.sqrt(clamp((99.7 - c) / 1.9, 0, 1));
-const isPure = c => c < 0.05 || c > 99.95;
+const isPure = c => c === 0 || c === 100;
 
 function state(c, T) {
   if (T >= Tliq(c)) return { r: 'L', ph: [{ p: 'L', c: c, f: 1 }] };
@@ -644,7 +646,8 @@ function eutFrac(c) {
 }
 function transitions(c) {
   if (isPure(c)) return [{ T: c < 50 ? TPB : TSN, k: 'fus', lab: 'palier' }];
-  if (Math.abs(c - CE) < 0.3) return [{ T: TE, k: 'eut', lab: 'palier 183' }];
+  if (c === CAm || c === CBm) return [{ T: Tliq(c), k: 'liq', lab: 'liquidus' }, { T: TE, k: 'sol', lab: 'solidus' }];
+  if (c === CE) return [{ T: TE, k: 'eut', lab: 'palier 183' }];
   const out = [{ T: Tliq(c), k: 'liq', lab: 'liquidus' }];
   if (c < CAm) {
     out.push({ T: TsolA(c), k: 'sol', lab: 'solidus' });
@@ -667,7 +670,7 @@ function simulate(c) {
   const fMinor = T => { const s = state(c, T); if (s.r === 'α+β') return s.ph.find(p => p.p === minor).f; return 0; };
   const fLiq = T => { const s = state(c, T); const L = s.ph.find(p => p.p === 'L'); return L ? L.f : 0; };
   const fm0 = eut ? fMinor(TE - 1e-6) : 0;
-  const fE = pure ? 1 : (eut ? fLiq(TE + 1e-6) : 0);
+  const fE = pure ? 1 : eutFrac(c);
   const Hof = T => {
     if (plateau) { if (T > Tp) return T + LAT * (pure ? 1 : fLiq(T)); return T - LP * (fMinor(T) - fm0); }
     return T + LAT * fLiq(T) - LP * fMinor(T);
@@ -906,7 +909,11 @@ function buildDiagram(svg, opt) {
 /* ---------- état global de l’alliage ---------- */
 const ALLOY = { mSn: 53, mPb: 298 };
 const mTot = () => ALLOY.mSn + ALLOY.mPb;
-const C0 = () => (mTot() > 0 ? 100 * ALLOY.mSn / mTot() : 0);
+const C0 = () => {
+  const c = mTot() > 0 ? 100 * ALLOY.mSn / mTot() : 0;
+  // Éliminer le bruit d’arrondi des masses décimales aux compositions remarquables.
+  return [CAm, CE, CBm, 100].find(x => Math.abs(c - x) < 1e-10) ?? c;
+};
 const X0 = () => { const a = ALLOY.mSn / 118.7, b = ALLOY.mPb / 207.2; return (a + b) > 0 ? 100 * a / (a + b) : 0; };
 const listeners = [];
 const PRESETS = [
@@ -917,6 +924,14 @@ const PRESETS = [
 ];
 function setAlloy(sn, pb, from) {
   ALLOY.mSn = Math.max(0, +sn || 0); ALLOY.mPb = Math.max(0, +pb || 0);
+  for (const id of ['#d2', '#d3', '#d4']) $(id).closest('.fig').classList.toggle('charge-vide', !mTot());
+  if (!mTot()) {
+    play3 = false;
+    $('#calc2').textContent = 'Composition indéfinie à masse totale nulle.';
+    $('#type2').textContent = '';
+    refreshPresets();
+    return;
+  }
   listeners.forEach(f => f(from));
 }
 function refreshPresets() {
@@ -1043,7 +1058,6 @@ function sync2(from) {
     $('#mSnN').value = r1(ALLOY.mSn); $('#mPbN').value = r1(ALLOY.mPb);
   }
   const m = mTot();
-  if (m <= 0) { $('#calc2').innerHTML = 'Mets au moins une masse non nulle.'; return; }
   const nS = ALLOY.mSn / 118.7, nP = ALLOY.mPb / 207.2;
   $('#calc2').innerHTML =
     `m<sub>totale</sub> = ${fmt(ALLOY.mSn)} + ${fmt(ALLOY.mPb)} = ${fmt(m)}${NB}g<br>` +
@@ -1052,29 +1066,30 @@ function sync2(from) {
   const X = d2.X, Y = d2.Y;
   v2.setAttribute('x1', X(c)); v2.setAttribute('x2', X(c)); v2.setAttribute('y1', Y(TMAX)); v2.setAttribute('y2', Y(0));
   const right = c < 60;
-  v2l.setAttribute('x', X(c) + (right ? 6 : -6)); v2l.setAttribute('y', Y(338));
+  v2l.setAttribute('x', X(c) + (right ? 6 : -6)); v2l.setAttribute('y', 15);
   v2l.setAttribute('text-anchor', right ? 'start' : 'end');
   v2l.textContent = `alliage : ${fmt(c)} % Sn`;
   const showGhost = Math.abs(x - c) > 1.2 && m > 0;
   gh2.style.opacity = gh2l.style.opacity = showGhost ? 1 : 0;
   gh2.setAttribute('x1', X(x)); gh2.setAttribute('x2', X(x)); gh2.setAttribute('y1', Y(TMAX)); gh2.setAttribute('y2', Y(0));
-  const gr = x < 70;
+  const gr = x < 50;
   gh2l.setAttribute('x', X(x) + (gr ? 5 : -5)); gh2l.setAttribute('y', Y(25)); gh2l.setAttribute('text-anchor', gr ? 'start' : 'end');
-  gh2l.textContent = `✗ ${fmt(x)} : le % atomique ici serait faux`;
+  gh2l.textContent = `✗ ${fmt(x)} % at. (axe massique)`;
   tr2.innerHTML = '';
   transitions(c).forEach(t => {
     el('circle', { cx: X(c), cy: Y(t.T), r: 4, style: 'fill:var(--paper);stroke:var(--ink);stroke-width:2' }, tr2);
-    const tl = tx(tr2, X(c) + (right ? 7 : -7), Y(t.T) + 4, `≈ ${fmt(t.T, 0)} °C`, 'font-size:10px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px', { 'text-anchor': right ? 'start' : 'end' });
   });
   let fam;
   if (isPure(c)) fam = 'Métal pur : il fond et se solidifie à température constante.';
   else if (c <= CsvA(20)) fam = 'Famille « α pur » : l’alliage reste une solution solide α jusqu’à l’ambiante, sans jamais former de β.';
   else if (c < CAm) fam = `Famille « à solvus » : la verticale coupe le liquidus (≈ ${fmt(Tliq(c), 0)} °C), le solidus (≈ ${fmt(TsolA(c), 0)} °C) puis le solvus (≈ ${fmt(TsvA(c), 0)} °C). Elle passe à gauche de 18,3 % : pas de palier eutectique.`;
-  else if (Math.abs(c - CE) < 0.3) fam = 'Alliage eutectique : un seul palier à 183 °C, structure 100 % lamellaire.';
+  else if (c === CAm || c === CBm) fam = 'Fin de solidification à 183 °C, sans palier eutectique. À cette limite, il ne reste plus de liquide à transformer.';
+  else if (c === CE) fam = 'Alliage eutectique : un seul palier à 183 °C, structure 100 % lamellaire.';
   else if (c < CE) fam = `Alliage hypoeutectique : liquidus vers ${fmt(Tliq(c), 0)} °C, puis palier eutectique à 183 °C.`;
   else if (c <= CBm) fam = `Alliage hypereutectique : liquidus vers ${fmt(Tliq(c), 0)} °C, puis palier eutectique à 183 °C.`;
   else fam = 'Côté β : solidification en β, puis éventuelle précipitation de α sous le solvus.';
-  $('#type2').innerHTML = `<b>Où tombe la verticale ?</b> ${fam}`;
+  const points = transitions(c).map(t => t.lab + ' ≈ ' + fmt(t.T, 1) + ' °C').join(' · ');
+  $('#type2').innerHTML = `<b>Où tombe la verticale ?</b> ${fam}<br><b>Points blancs</b> · ${points}`;
 }
 [['#mSnR', '#mSnN', 'mSn'], ['#mPbR', '#mPbN', 'mPb']].forEach(([r, n, k]) => {
   $(r).addEventListener('input', e => { $(n).value = e.target.value; const v = +e.target.value; setAlloy(k === 'mSn' ? v : ALLOY.mSn, k === 'mPb' ? v : ALLOY.mPb, 'input'); });
@@ -1113,10 +1128,13 @@ function setup3() {
   vl3.setAttribute('x1', X3(c)); vl3.setAttribute('x2', X3(c)); vl3.setAttribute('y1', Y3(TMAX)); vl3.setAttribute('y2', Y3(0));
   trail3.setAttribute('x1', X3(c)); trail3.setAttribute('x2', X3(c)); trail3.setAttribute('y1', Y3(TMAX));
   guides3.innerHTML = ''; trs3 = [];
+  let lastLabel = 0;
   transitions(c).forEach(t => {
+    const labelY = Math.max(lastLabel + 12, Y3(t.T) - 3);
+    lastLabel = labelY;
     const gg = el('g', { style: 'opacity:0;transition:opacity .3s' }, guides3);
     el('line', { x1: X3(c), x2: cx1, y1: Y3(t.T), y2: Y3(t.T), style: 'stroke:var(--ink2);stroke-width:1;stroke-dasharray:4 3' }, gg);
-    tx(gg, cx1 - 3, Y3(t.T) - 3, `${fmt(t.T, 0)} °C ${t.k === 'eut' || t.k === 'fus' ? 'palier' : t.lab}`, 'font-size:8.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px', { 'text-anchor': 'end' });
+    tx(gg, cx1 - 3, labelY, `${fmt(t.T, Number.isInteger(t.T) ? 0 : 1)} °C ${t.k === 'eut' || t.k === 'fus' ? 'palier' : t.lab}`, 'font-size:8.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px', { 'text-anchor': 'end' });
     trs3.push({ T: t.T, g: gg });
   });
   p3 = 0; key3 = ''; draw3();
@@ -1141,6 +1159,7 @@ function msg3(c, k, T) {
     case 'eut': return 'Palier eutectique à 183 °C : le liquide restant, à 61,9 % Sn, se transforme en lamelles α + β à température constante. Trois phases coexistent : variance nulle, la température ne peut pas bouger.';
     case 'pure': return 'Métal pur : il se solidifie à température constante, d’où le palier.';
     case 'α+β':
+      if (c === CE) return 'Tout le liquide a donné le constituant eutectique lamellaire α + β, sans cristaux primaires.';
       if (c > CAm && c < CBm) return `Solide : ${pa} primaire (les grains formés au-dessus de 183 °C) entouré du constituant eutectique lamellaire α + β.`;
       return `Sous le solvus, ${pa} ne peut plus garder tout le ${pa === 'α' ? 'étain' : 'plomb'} dissous : de fines particules de ${pa === 'α' ? 'β' : 'α'} précipitent. Très peu de chaleur en jeu : la courbe change à peine.`;
   }
@@ -1211,7 +1230,7 @@ function drawLever(s, c0) {
     return;
   }
   const ph = s.ph.slice().sort((a, b) => a.c - b.c), A = ph[0], B = ph[1];
-  const ca = r1(A.c), cb = r1(B.c), c = r1(c0);
+  const ca = A.c, cb = B.c, c = c0;
   const fB = (c - ca) / (cb - ca), fA = 1 - fB;
   const bx0 = 60, bx1 = 340, by = 72;
   const xF = bx0 + clamp(fB, 0, 1) * (bx1 - bx0);
@@ -1267,10 +1286,10 @@ function draw4() {
   let fracs;
   if (s.ph.length === 2) {
     const ph = s.ph.slice().sort((a, b) => a.c - b.c), A = ph[0], B = ph[1];
-    const ca = r1(A.c), cb = r1(B.c), cc = r1(c);
+    const ca = A.c, cb = B.c, cc = c;
     const fB = (cc - ca) / (cb - ca), fA = 1 - fB;
     fracs = [{ p: A.p, c: ca, f: fA }, { p: B.p, c: cb, f: fB }];
-    html += `<div class="eq">f<sub>${B.p}</sub> = <span class="frac"><span>C<sub>0</sub> − C<sub>${A.p}</sub></span><span>C<sub>${B.p}</sub> − C<sub>${A.p}</sub></span></span> = <span class="frac"><span>${fmt(cc)} − ${fmt(ca)}</span><span>${fmt(cb)} − ${fmt(ca)}</span></span> = <span class="frac"><span>${fmt(cc - ca)}</span><span>${fmt(cb - ca)}</span></span> ≈ <b>${fmt(fB, 3)}</b><br>f<sub>${A.p}</sub> = 1 − ${fmt(fB, 3)} ≈ <b>${fmt(fA, 3)}</b></div>`;
+    html += `<div class="eq">f<sub>${B.p}</sub> = <span class="frac"><span>C<sub>0</sub> − C<sub>${A.p}</sub></span><span>C<sub>${B.p}</sub> − C<sub>${A.p}</sub></span></span> ≈ <span class="frac"><span>${fmt(cc, 2)} − ${fmt(ca, 2)}</span><span>${fmt(cb, 2)} − ${fmt(ca, 2)}</span></span> ≈ <span class="frac"><span>${fmt(cc - ca, 2)}</span><span>${fmt(cb - ca, 2)}</span></span> ≈ <b>${fmt(fB, 3)}</b><br>f<sub>${A.p}</sub> = 1 − ${fmt(fB, 3)} ≈ <b>${fmt(fA, 3)}</b></div>`;
   } else {
     fracs = [{ p: s.ph[0].p, c: r1(c), f: 1 }];
   }
@@ -1285,7 +1304,7 @@ function draw4() {
   const k = [ms.prim, ms.fPrim.toFixed(3), ms.fEut.toFixed(3), ms.fPrec.toFixed(3)].join('|');
   if (k !== key4) { key4 = k; mc4.render(ms); }
   let mt = MIC[s.r];
-  if (s.r === 'α+β') mt = (c > CAm && c < CBm) ? `${c < CE ? 'α' : 'β'} primaire entouré du constituant eutectique lamellaire (α + β).` : `Grains de ${c < CE ? 'α' : 'β'} parsemés de précipités de ${c < CE ? 'β' : 'α'}, aux joints de grains et dans les grains.`;
+  if (s.r === 'α+β') mt = c === CE ? 'Eutectique lamellaire α + β, sans cristaux primaires.' : (c > CAm && c < CBm) ? `${c < CE ? 'α' : 'β'} primaire entouré du constituant eutectique lamellaire (α + β).` : `Grains de ${c < CE ? 'α' : 'β'} parsemés de précipités de ${c < CE ? 'β' : 'α'}, aux joints de grains et dans les grains.`;
   $('#mic4').textContent = 'Microstructure : ' + mt;
 }
 $('#t4').addEventListener('input', e => { T4 = +e.target.value; draw4(); });

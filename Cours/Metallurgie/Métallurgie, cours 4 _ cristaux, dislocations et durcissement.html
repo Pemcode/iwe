@@ -1117,13 +1117,15 @@ function recuit(m,eps,T){const M=METAL[m],TK=T+273,Hw=M.H0*(1+1.5*Math.sqrt(eps)
     el("rect",{x:bx,y:by,width:bw,height:16,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
     el("rect",{x:bx,y:by,width:bw*Math.min(1,r.H/Hm),height:16,fill:"var(--eps)"},svg);
     lbl(svg,bx+bw,by+32,nf(r.H,0)+" HV",{fs:11,"text-anchor":"end","font-weight":"700",fill:"var(--eps)"});
+    if(e<0.005&&r.etat!=="grains grossis")r.etat="non écroui";
     {const t=lbl(svg,bx,by+56,"état : "+r.etat,{fs:12,"font-weight":"700",fill:nouveau?"var(--gam)":"var(--sig)"});fitSize(t,bw,8);}
     {const t=lbl(svg,bx,by+76,"grain ≈ "+nf(r.d,0)+" µm",{fs:11.5});fitSize(t,bw,8);}
     if(r.Trx!==null){const t=lbl(svg,bx,by+96,"T de recristallisation ≈ "+nf(r.Trx-273,0)+" °C",{fs:11});fitSize(t,bw,8);}
     setVB(svg,W,n?by+104:R.y1+14);
     ro.innerHTML=nbsp("<span>"+M.n+", écroui à "+nf(100*e,0)+" %</span><span>recuit 1 h à "+nf(T,0)+" °C</span><span><b>"+r.etat+"</b>, "+nf(r.H,0)+" HV</span>");
     let st;
-    if(r.etat==="écroui")st="Trop froid pour que l'énergie stockée se libère : le métal reste écroui, avec ses grains étirés et ses dislocations (⊥).";
+    if(r.etat==="non écroui")st="Métal non écroui : rien à restaurer ni à recristalliser ; il garde sa dureté de recuit ("+nf(r.H,0)+" HV). Seul un chauffage très poussé ferait grossir son grain.";
+    else if(r.etat==="écroui")st="Trop froid pour que l'énergie stockée se libère : le métal reste écroui, avec ses grains étirés et ses dislocations (⊥).";
     else if(r.etat==="restauré")st=(r.Trx===null?"Sous l'écrouissage critique (environ 5 %), l'énergie stockée ne suffit pas à faire naître de nouveaux grains : seule la restauration agit. ":"")+"Les dislocations s'annihilent et se rangent en parois : la dureté baisse un peu ("+nf(r.H,0)+" HV), les grains restent étirés.";
     else if(r.etat==="recristallisé")st="Au-dessus d'environ "+nf(r.Trx-273,0)+" °C, de nouveaux grains sans dislocations naissent et dévorent la matière écrouie : la dureté retombe à "+nf(M.H0,0)+" HV. Grain d'environ "+nf(r.d,0)+" µm"+(e<0.1?" : juste au-dessus de l'écrouissage critique, peu de germes, donc de gros grains.":".");
     else st="Trop chaud ou trop longtemps : les gros grains mangent les petits pour réduire la surface de leurs joints. Le grain atteint "+nf(r.d,0)+" µm, et la ténacité baisse.";

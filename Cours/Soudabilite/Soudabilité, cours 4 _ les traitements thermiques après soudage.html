@@ -597,7 +597,7 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
       <button class="btn" data-g="610,30" type="button">Tube 610 × 30</button>
       <button class="btn" data-g="2100,50" type="button">Virole 2 100 × 50</button>
     </div>
-    <div class="ctrl"><label for="m5d">Diamètre extérieur <b>D</b></label><input type="range" id="m5d" min="100" max="2200" step="10" value="273"><output id="m5do"></output></div>
+    <div class="ctrl"><label for="m5d">Diamètre extérieur <b>D</b></label><input type="range" id="m5d" min="100" max="2200" step="1" value="273"><output id="m5do"></output></div>
     <div class="ctrl"><label for="m5t">Épaisseur <b>t</b></label><input type="range" id="m5t" min="5" max="80" step="1" value="20"><output id="m5to"></output></div>
     <svg id="m5svg" role="img" aria-label="Bande de chauffage locale et isolation autour d'une soudure circulaire, avec les thermocouples"></svg>
     <div class="readout" id="m5r"></div>
@@ -1061,6 +1061,7 @@ function nbTC(D){return D<170?1:D<370?2:D<550?3:4;}
     let st;
     if(T<460)st="À "+nf(T,0)+" °C, le plafond ne descend qu'à "+nf(reChaud(Re,T),0)+" MPa et le fluage est trop lent : il reste environ "+nf(100*fin.sf/Re,0)+" % des contraintes. Ce n'est pas un détensionnement.";
     else st="À "+nf(T,0)+" °C pendant "+nf(th,1)+" h (P ≈ "+nf(fin.P,2)+") : la montée rabote les contraintes à "+nf(fin.sh,0)+" MPa, le maintien les ramène vers "+nf(fin.sf,0)+" MPa, soit environ "+nf(100*fin.sf/Re,0)+" % de la limite d'élasticité à froid.";
+    if(T>600)st+=" Au-delà de 600 °C, on sort de la plage des aciers C-Mn (550 à 600 °C) ; un acier trempé et revenu se traite au moins 30 °C sous sa température de revenu (chapitre 3).";
     if(Re===690&&T>=530)st+=" Attention : pour une S690Q, le TTAS doit rester au moins 30 °C sous la température de revenu de la tôle (chapitre 3).";
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> la montée rabote au niveau de R<sub>e</sub>(T), le maintien fait fluer ; au refroidissement, les contraintes restent basses.";
   }
@@ -1084,13 +1085,13 @@ function nbTC(D){return D<170?1:D<370?2:D<550?3:4;}
     const x0=n?40:48,x1=W-12,y0=22,y1=y0+(n?190:220),A=axes(svg,x0,x1,y0,y1,0.5,4.5,pmin,pmax,"nombre de cycles","P",1,0.5,v=>nf(v,0),v=>nf(v,1));
     const bw=(A.X(1.5)-A.X(0.5))*0.55;
     Ps.forEach((P,i)=>{const on=i<nc,x=A.X(i+1);el("rect",{x:x-bw/2,y:A.Y(P),width:bw,height:y1-A.Y(P),fill:on?(P>G.pcrit?mixc("var(--tau)",60):mixc("var(--eps)",60)):mixc("var(--muted)",12),stroke:on?"var(--ink)":"var(--line)"},svg);
-      if(on){const t=tx(svg,x,A.Y(P)-5,nf(P,2),{class:"lbl","text-anchor":"middle","font-weight":"700"});halo(t,svg);}});
+      if(on){const t=tx(svg,x,A.Y(P)+15,nf(P,2),{class:"lbl","text-anchor":"middle","font-weight":"700"});halo(t,svg);}});
     const L=[[G.pcrit,"P crit = "+nf(G.pcrit,1),"var(--sig)",""]];if(g==="g11")L.push([18.5,"18,5 : au-delà, essais","var(--tau)","5 4"]);
     L.forEach(q=>{el("line",{x1:x0,y1:A.Y(q[0]),x2:x1,y2:A.Y(q[0]),stroke:q[2],"stroke-width":2,"stroke-dasharray":q[3]},svg);const t=tx(svg,x0+6,A.Y(q[0])-4,q[1],{class:"lbl",fill:q[2],"font-weight":"700"});halo(t,svg);});
     setVB(svg,W,y1+38);
     const P=Ps[nc-1],hors=T<G.T[0]||T>G.T[1];
     ro.innerHTML=nbsp("<span>1 cycle : P ≈ "+nf(Ps[0],2)+"</span><span>"+nc+" cycle"+(nc>1?"s":"")+" : <b class='eps'>"+nf(P,2)+"</b></span><span>P<sub>crit</sub> "+nf(G.pcrit,1)+"</span>");
-    let st=G.n+", "+nf(T,0)+" °C × "+nf(th,2)+" h"+(hors?" (hors de la plage "+G.T[0]+"-"+G.T[1]+" °C du tableau)":"")+" : "+nc+" cycle"+(nc>1?"s":"")+" donnent P ≈ "+nf(P,2)+". ";
+    let st=G.n+", "+nf(T,0)+" °C × "+nf(th,2)+" h"+(hors?" (hors de la plage "+G.T[0]+"-"+G.T[1]+" °C du tableau)":"")+" : "+nc+" cycle"+(nc>1?"s donnent":" donne")+" P ≈ "+nf(P,2)+". ";
     if(P<=G.pcrit)st+="Sous P crit : pas de vérification supplémentaire.";
     else if(g==="g11"&&P<=18.5)st+="Entre 17,5 et 18,5 : marges sur le certificat ou essais sur coupons traités.";
     else st+="Au-delà : il faut prouver les caractéristiques par des essais sur coupons ayant subi le cycle cumulé.";

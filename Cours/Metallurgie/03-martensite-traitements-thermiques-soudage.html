@@ -610,7 +610,7 @@ body.photo-modal-open{overflow:hidden}
 <section id="s5">
   <h2><span class="n">5</span><span>Le t<sub>8/5</sub> et les diagrammes TRC de soudage</span></h2>
 
-    <p>Pour un acier C-Mn ou faiblement allié, toutes les transformations de l’austénite se produisent entre 800 et 500&nbsp;°C. Le temps passé dans cet intervalle, le <b>t<sub>8/5</sub></b>, résume donc à lui seul l’effet du refroidissement sur la microstructure. Les TRC de soudage sont tracés en fonction de ce t<sub>8/5</sub>.</p>
+    <p>Pour les aciers C-Mn ou faiblement alliés, le <b>t<sub>8/5</sub></b> mesure le temps de refroidissement de 800 à 500&nbsp;°C. Sur le TRC de soudage de l’acier étudié, il aide à prévoir les constituants et la dureté pour un cycle d’austénitisation donné. <b>La transformation peut continuer sous 500&nbsp;°C</b> : si M<sub>s</sub> vaut 400&nbsp;°C, la martensite ne commence à se former qu’à cette température, à partir de l’austénite restante.</p>
     <h3>1. L’énergie de soudage</h3>
     <div class="eq">Q = k × U × I / v &nbsp;&nbsp;(en kJ/mm si U en V, I en A, v en mm/s, divisé par 1000)</div>
     <p>Le rendement thermique k tient compte de la chaleur perdue : 1,0 en arc submergé, 0,8 en électrode enrobée et en MIG/MAG, 0,6 en TIG et plasma.</p>
@@ -684,7 +684,7 @@ body.photo-modal-open{overflow:hidden}
       CET = C + (Mn + Mo)/10 + (Cr + Cu)/20 + Ni/40<br>
       T<sub>p</sub> = 697·CET + 160·tanh(d/35) + 62·HD<sup>0,35</sup> + (53·CET − 32)·Q − 328 &nbsp;(°C)
     </div>
-    <p>avec d l’épaisseur en mm, HD la teneur en hydrogène diffusible du métal fondu en ml/100&nbsp;g et Q l’énergie en kJ/mm. Domaine de validité : CET de 0,2 à 0,5 ; d de 10 à 90&nbsp;mm ; HD de 1 à 20 ; Q de 0,5 à 4&nbsp;kJ/mm.</p>
+    <p>La méthode B de l’EN 1011-2:2001 (annexe C.3) suppose une composition admissible, dont 0,05 à 0,32&nbsp;% C, et un CET de 0,2 à 0,5&nbsp;%. On prend l’épaisseur d de la tôle la plus épaisse (10 à 90&nbsp;mm), l’hydrogène diffusible HD (1 à 20&nbsp;ml/100&nbsp;g) et l’apport de chaleur Q (0,5 à 4&nbsp;kJ/mm). Ici on suppose que la tôle commande. Vérifie aussi le métal fondu, le bridage et le mode opératoire avant toute application.</p>
 
 
   <p class="predict">🔮 Prédis d'abord : passer d'un fil plein (HD ≈ 5) à des électrodes rutiles (HD ≈ 15) change-t-il le préchauffage de 5 °C ou de 50 °C ?</p>
@@ -694,7 +694,7 @@ body.photo-modal-open{overflow:hidden}
     <div id="pIn"></div>
     <div class="inp2"><label for="pD">Épaisseur</label><input type="range" id="pD" min="10" max="90" step="1" value="20"><output id="pDv"></output></div>
     <div class="inp2"><label for="pQ">Énergie Q</label><input type="range" id="pQ" min="0.5" max="4" step="0.05" value="1.1"><output id="pQv"></output></div>
-    <div class="inp2"><label for="pH">Hydrogène</label><select id="pH"><option value="3">HD ≤ 3 (classe E)</option><option value="5" selected>HD 3 à 5 (classe D)</option><option value="10">HD 5 à 10 (classe C)</option><option value="15">HD 10 à 15 (classe B)</option><option value="20">HD &gt; 15 (classe A)</option></select><span></span></div>
+    <div class="inp2"><label for="pH">Hydrogène</label><select id="pH"><option value="3">HD ≤ 3 (classe E)</option><option value="5" selected>3 &lt; HD ≤ 5 (classe D)</option><option value="10">5 &lt; HD ≤ 10 (classe C)</option><option value="15">10 &lt; HD ≤ 15 (classe B)</option><option value="20">HD &gt; 15 (A, exemple à 20)</option></select><span></span></div>
     <div class="res" id="pRes"></div>
     <p id="pTxt" class="msg"></p>
   </div>
@@ -1756,18 +1756,30 @@ const hvCls = hv => hv > 350 ? '<span class="warn">' + Math.round(hv / 10) * 10 
     $('#pDv').textContent = d + NB + 'mm'; $('#pQv').textContent = fmt(Q, 2) + NB + 'kJ/mm';
     const CEV = c.C + c.Mn / 6 + (c.Cr + c.Mo + c.V) / 5 + (c.Ni + c.Cu) / 15;
     const CET = c.C + (c.Mn + c.Mo) / 10 + (c.Cr + c.Cu) / 20 + c.Ni / 40;
-    const Tp = 697 * CET + 160 * Math.tanh(d / 35) + 62 * Math.pow(HD, 0.35) + (53 * CET - 32) * Q - 328;
-    const valid = CET >= 0.2 && CET <= 0.5;
-    const T0 = Math.max(20, Math.round(Tp / 5) * 5);
-    const w0 = t85(Q, d, 20, 0.9, 0.9), w1 = t85(Q, d, T0, 0.9, 0.9);
-    const cells = [['CEV (IIW)', fmt(CEV, 2)], ['CET', fmt(CET, 2)], ['Préchauffage EN 1011-2', valid ? (Tp <= 20 ? 'aucun' : '≈' + NB + Math.round(Tp / 5) * 5 + NB + '°C') : '<span class="warn">hors domaine</span>'], ['t8/5 sans / avec', fmt(w0.t, 1) + ' / ' + fmt(w1.t, 1) + NB + 's']];
-    if (isS355) { const a = coolW(WZ.CG, clamp(w0.t, 1, 300), 20), b = coolW(WZ.CG, clamp(w1.t, 1, 300), T0); cells.push(['Dureté ZAT gros grains', hvCls(a.hv) + ' → ' + hvCls(b.hv)]); }
+    // EN 1011-2:2001, C.3.2.1 et C.3.3. Éléments non réglables supposés conformes.
+    const hors = [];
+    if (c.C < 0.05 || c.C > 0.32) hors.push('carbone');
+    if (c.Mn < 0.5 || c.Mn > 1.9) hors.push('manganèse');
+    if (c.Cr > 1.5 || c.Mo > 0.75 || c.V > 0.18 || c.Ni > 2.5) hors.push('éléments d’alliage');
+    if (CET < 0.2 - 1e-10 || CET > 0.5 + 1e-10) hors.push('CET');
+    const cells = [['CEV (IIW)', fmt(CEV, 2)], ['CET', fmt(CET, 2)]];
+    let t;
+    if (hors.length) {
+      cells.push(['Préchauffage EN 1011-2', '<span class="warn">hors domaine</span>']);
+      t = 'Méthode B inapplicable (' + hors.join(', ') + '). Le CET seul ne suffit pas. Aucune température à déduire de cette formule.';
+    } else {
+      const Tp = 697 * CET + 160 * Math.tanh(d / 35) + 62 * Math.pow(HD, 0.35) + (53 * CET - 32) * Q - 328;
+      const T0 = Math.max(20, Math.round(Tp));
+      const w0 = t85(Q, d, 20, 0.9, 0.9), w1 = t85(Q, d, T0, 0.9, 0.9);
+      cells.push(['Préchauffage estimé', Tp <= 20 ? '≤ 20 °C' : '≈' + NB + T0 + NB + '°C'], ['t8/5 sans / avec', fmt(w0.t, 1) + ' / ' + fmt(w1.t, 1) + NB + 's']);
+      if (isS355) {
+        const a = coolW(WZ.CG, clamp(w0.t, 1, 300), 20), b = coolW(WZ.CG, clamp(w1.t, 1, 300), T0);
+        cells.push(['Dureté ZAT gros grains', hvCls(a.hv) + ' → ' + hvCls(b.hv)]);
+      }
+      t = 'Le terme hydrogène vaut ' + Math.round(62 * Math.pow(HD, 0.35)) + ' °C. Compare les consommables à épaisseur et énergie constantes. La comparaison part de 20 °C.';
+    }
     $('#pRes').innerHTML = cells.map(([a, b]) => '<div><div class="k">' + a + '</div><div class="v">' + b + '</div></div>').join('');
-    let t = CEV < 0.4 ? 'CEV < 0,40 : acier réputé facilement soudable.' : CEV < 0.5 ? 'CEV entre 0,40 et 0,50 : préchauffage souvent nécessaire selon l’épaisseur et l’hydrogène.' : 'CEV > 0,50 : soudage délicat, martensite probable en ZAT ; bas hydrogène, préchauffage et souvent traitement après soudage.';
-    if (!valid) t += ' CET hors de 0,2–0,5 : la méthode B de la norme ne s’applique pas. Pour ces aciers trempants, on retient en pratique des préchauffages de l’ordre de 200 à 350 °C et un traitement après soudage, fixés par des essais.';
-    else t += ' Le terme hydrogène vaut à lui seul ' + Math.round(62 * Math.pow(HD, 0.35)) + ' °C : passer à un consommable plus sec est souvent plus efficace que de chauffer davantage.';
-    if (d < 10 || d > 90 || Q < 0.5 || Q > 4) t += ' Attention : épaisseur ou énergie hors domaine de la formule.';
-    if (!isS355) t += ' (La dureté n’est estimée que pour le S355, seul acier du modèle de soudage.)';
+    if (!isS355 && !hors.length) t += ' (La dureté n’est estimée que pour le S355, seul acier du modèle de soudage.)';
     $('#pTxt').textContent = t;
   }
   function preset(k) { isS355 = k === 'S355'; const o = PRE[k]; EL.forEach(([e]) => { $('#pe' + e).value = o[e]; }); upd(); }

@@ -611,7 +611,7 @@ hr.sep{border:0;border-top:1.5px solid var(--line);margin:2rem 0}
 
   <div class="def"><b>📖 La désignation ISO 18273:2016.</b> <b>ISO 18273 – S Al 4043 (AlSi5)</b> : <b>S</b> pour un produit plein, fil MIG ou baguette TIG ; <b>Al 4043</b>, la composition, avec les numéros des alliages corroyés ; entre parenthèses, facultatif, le symbole chimique. Fils courants : <b>4043</b> (AlSi5) et <b>4047</b> (AlSi12) ; <b>5356</b> (AlMg5Cr(A)), <b>5183</b> (AlMg4,5Mn0,7(A)), <b>5556</b> (AlMg5Mn1Ti(A)) ; <b>5554</b> (AlMg2,7Mn) ; <b>1450</b> (Al99,5Ti).</div>
 
-  <div class="fx"><div class="row big"><span>4xxx : <span class="eps">fissuration ↓</span>, fluidité ↑, teinte sombre · 5xxx : <span class="eps">résistance ↑</span>, ductilité ↑, teinte gardée</span></div><p class="cap">Le silicium abaisse la température de fin de solidification et donne un bain fluide qui cicatrise ; le magnésium durcit la solution solide. Deux interdits : un 4xxx sur un alliage à plus de 3 % de magnésium (Mg<sub>2</sub>Si fragile), un 5xxx à plus de 3 % de magnésium en service au-dessus de 65 °C.</p></div>
+  <div class="fx"><div class="row big"><span>4xxx : <span class="eps">fissuration ↓</span>, fluidité ↑, teinte sombre · 5xxx : <span class="eps">résistance ↑</span>, ductilité ↑, teinte gardée</span></div><p class="cap">Le silicium abaisse la température de fin de solidification et donne un bain fluide qui cicatrise ; le magnésium durcit la solution solide. Deux interdits : un 4xxx sur un alliage à plus de 2,5 % de magnésium environ (Mg<sub>2</sub>Si fragile), un 5xxx à plus de 3 % de magnésium en service au-dessus de 65 °C.</p></div>
 
   <div class="lab" id="m5">
     <p class="lab-h">Manipulation 5 : le trousseau</p>
@@ -1070,7 +1070,7 @@ function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5
     $("#m1po").textContent=nf(Tp,0)+NB+"°C";
     const x0=n?40:52,x1=W-14,X=v=>x0+(x1-x0)*(v+50)/200;
     /* vue de dessus */
-    const yc=46,sc=n?1.6:2.1;
+    const yc=62,sc=n?1.6:2.1;
     {const t=lbl(svg,x0,14,"vue de dessus : la tôle, le cordon et l'arc",{fs:11.5});fitSize(t,W-x0-6,8);}
     if(talon){el("rect",{x:X(-50),y:yc-26,width:X(0)-X(-50),height:52,fill:mixc("var(--mat)",14),stroke:"var(--mat)","stroke-dasharray":"4 3"},svg);
       const t=lbl(svg,(X(-50)+X(0))/2,yc+40,"talon",{fs:10.5,"text-anchor":"middle",fill:"var(--mat)"});fitSize(t,X(0)-X(-50)-4,7);}
@@ -1128,7 +1128,7 @@ function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5
     const ye=Yh(H_SOL)-(Yh(H_SOL)-Yh(H))*s.fesc;
     if(s.exc>0)el("line",{x1:bx,y1:ye,x2:bx+bw,y2:ye,stroke:"var(--ink)","stroke-dasharray":"3 2"},svg);
     const lx=bx+bw+5;
-    {const a=lbl(svg,lx,Yh(H)+10,"bain : "+nf(H,2),{fs:10.5,fill:"var(--tau)","font-weight":"700"});fitSize(a,(n?96:150),7);}
+    {const a=lbl(svg,lx,Math.min(Yh(H)+10,Yh(H_SOL)-19),"bain : "+nf(H,2),{fs:10.5,fill:"var(--tau)","font-weight":"700"});fitSize(a,(n?96:150),7);}
     {const a=lbl(svg,lx,Yh(H_SOL)-3,"solide : "+nf(H_SOL,3),{fs:10.5,fill:"var(--gam)"});fitSize(a,(n?96:150),7);}
     /* radiographie */
     const rx0=n?150:230,rx1=W-10,ry0=24,rh=n?62:74;
@@ -1146,7 +1146,7 @@ function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5
     {const a=lbl(svg,rx0,gy-6,"surface de soufflures : niveaux de l'ISO 10042",{fs:10.5});fitSize(a,rx1-rx0,7);}
     el("polygon",{points:pts([[G(s.surf),gy-1],[G(s.surf)-6,gy-11],[G(s.surf)+6,gy-11]]),fill:"var(--eps)"},svg);
     setVB(svg,W,Math.max(yb1,gy+30)+8);
-    ro.innerHTML=nbsp("<span>en excès : <b class='tau'>"+nf(s.exc,2)+" ml/100 g</b></span><span>bulles évacuées : "+nf(100*s.fesc,0)+" %</span><span>soufflures : <b class='eps'>"+nf(s.surf,1)+" %</b></span><span>niveau "+niv+"</span>");
+    ro.innerHTML=nbsp("<span>en excès : <b class='tau'>"+nf(s.exc,2)+" ml/100 g</b></span><span>bulles évacuées : "+nf(100*s.fesc,0)+" %</span><span>soufflures : <b class='eps'>"+nf(s.surf,1)+" %</b></span><span>"+(niv==="hors niveau"?"au-delà du niveau D":"niveau "+niv)+"</span>");
     let st="Le bain a dissous "+nf(H,2)+" ml/100 g ("+SRC[src].n+") ; le solide n'en garde que "+nf(H_SOL,3)+". ";
     st+=plafond?"Au plafond, les bulles montent vers le métal déjà solide au lieu de sortir : "+nf(100*s.fesc,0)+" % seulement s'échappent. ":"À plat, les bulles montent vers la surface libre : "+nf(100*s.fesc,0)+" % s'échappent pendant les "+nf(t,2)+" s de bain liquide. ";
     st+="Il reste environ "+nf(s.surf,1)+" % de surface de soufflures, "+(niv==="hors niveau"?"au-delà même du niveau D.":"niveau "+niv+" de l'ISO 10042.");
@@ -1194,6 +1194,7 @@ function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5
     let st;
     if(!pA)st="Sans apport, le métal fondu a la composition du "+pB.n+" : Si "+nf(pB.Si,2)+" %, Mg "+nf(pB.Mg,2)+" %. Risque "+v+(v==="faible"?" : assez de magnésium pour cicatriser les fissures.":" : le bain se fige avec trop peu de liquide pour cicatriser.");
     else st="Avec "+nf(100*D,0)+" % de métal de base et "+nf(100-100*D,0)+" % de "+pA.n+", le métal fondu contient "+nf(mf.Si,2)+" % de silicium et "+nf(mf.Mg,2)+" % de magnésium : risque "+v+". "+(v!=="faible"&&D>=0.7?"Trop dilué, le bain retombe vers la crête du métal de base.":v==="faible"?"Le bain est hors de la crête.":"Plus le fil prend de place, plus le point s'éloigne de la crête.");
+    if(pA&&pA.Si>3&&pB.Mg>2.5)st+=" Mais un fil au silicium sur un alliage à plus de 2,5 % de magnésium forme du Mg₂Si fragile : on ne l'emploie pas (chapitre 5).";
     if(pA&&pA.Si>3&&pB.Mg>3)st+=" Attention : un apport Al-Si sur un Al-Mg riche forme du Mg₂Si fragile ; on ne marie pas 4xxx et 5083.";
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> un métal d'apport bien choisi et assez abondant sort le bain de la crête.";
   }
@@ -1267,7 +1268,7 @@ function bilanZAT(all,Q,etat){const P=profil(all,Q,etat),w=demiZF(Q),HB=all==="5
     "1050A":{n:"EN AW-1050A",c:["1450","4043"],x:{}},
     "3003":{n:"EN AW-3003",c:["4043","1450"],x:{}},
     "5754":{n:"EN AW-5754",c:["5356","5183","5554"],x:{},r:{"5356":[3,3,3,1],"5183":[3,3,3,1]}},
-    "5083":{n:"EN AW-5083",c:["5183","5556","5356","4043"],x:{"4043":"Mg₂Si fragile avec plus de 3 % de magnésium"},r:{"5356":[2,3,3,1],"5183":[3,3,3,1]}},
+    "5083":{n:"EN AW-5083",c:["5183","5556","5356","4043"],x:{"4043":"Mg₂Si fragile au-delà de 2,5 % de magnésium environ"},r:{"5356":[2,3,3,1],"5183":[3,3,3,1]}},
     "6082":{n:"EN AW-6082",c:["4043","4047","5356","5183"],x:{}},
     "7020":{n:"EN AW-7020",c:["5183","5356","4043"],x:{"4043":"joint nettement moins résistant"},r:{"5183":[3,3,2,1],"5356":[2,3,2,1]}},
     "42100":{n:"EN AC-42100 (moulé Al-Si7Mg)",c:["4043","4047","5356"],x:{"5356":"Mg₂Si avec le silicium du moulé"},r:{"4043":[2,3,2,3],"4047":[2,3,2,3]}},

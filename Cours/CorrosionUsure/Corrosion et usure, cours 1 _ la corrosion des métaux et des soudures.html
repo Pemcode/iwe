@@ -1077,7 +1077,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
       if(cas!=="desaere"){[-1,1].forEach(s=>{el("rect",{x:cx+s*dw*0.42-dw*0.06,y:y0-3,width:dw*0.12,height:6,fill:"var(--eps)"},svg);
         arrow(svg,cx+s*dw*0.56,y0-dh*0.75,cx+s*dw*0.42,y0-8,"var(--eps)",1.4,6);});
         const t=lbl(svg,cx+dw*0.5,y0-dh*0.8,"O₂ de l'air",{fs:11,"text-anchor":"start",fill:"var(--eps)"});fitText(t,4,W-4);
-        const t2=lbl(svg,cx-dw*0.5,y0+50,"cathode : O₂ reçoit les électrons",{fs:10.5,fill:"var(--eps)","text-anchor":"start"});if(n)t2.setAttribute("y",y0+66);fitText(t2,4,W-4);}
+        const t2=lbl(svg,cx,y0+66,"cathode · réduction de O₂",{fs:10.5,fill:"var(--eps)","text-anchor":"middle"});fitText(t2,4,W-4);}
       if(k>=0.5){[-1,1].forEach(s=>{arrow(svg,cx+s*dw*0.1,y0+17,cx+s*dw*0.38,y0+17,"var(--frc)",1.6,6);});
         const t=lbl(svg,cx,y0+30,"e⁻",{fs:11,"text-anchor":"middle",fill:"var(--frc)"});
         [-1,1].forEach(s=>el("ellipse",{cx:cx+s*dw*0.27,cy:y0-4,rx:dw*0.06,ry:4,fill:mixc("var(--frc)",55,"var(--sig)")},svg));}
@@ -1146,7 +1146,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
     if(petit==="cp")st+=" Le cordon un peu plus noble est protégé par la tôle, qui ne s'en aperçoit presque pas.";
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> petite anode et grande cathode, danger ; le cordon doit être un peu plus noble que la tôle.";
   }
-  $$("#m2p .btn").forEach(b=>b.addEventListener("click",()=>{petit=b.dataset.g;setOn("#m2p",b);draw();}));
+  $$("#m2p .btn").forEach(b=>b.addEventListener("click",()=>{petit=b.dataset.g;setOn("#m2p",b);if(petit==="cm"||petit==="cp"){grand="Fe";setOn("#m2g",$$("#m2g .btn").find(x=>x.dataset.g==="Fe"));}draw();}));
   $$("#m2g .btn").forEach(b=>b.addEventListener("click",()=>{grand=b.dataset.g;setOn("#m2g",b);draw();}));
   sR.addEventListener("input",draw);
   player("m2pl",{get:()=>+sR.value/2,set:v=>{sR.value=Math.round(v*20)/10;draw();},dur:5000,steps:20});
@@ -1190,7 +1190,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
     if(!GEO[geo].cav)st="Un bout à bout pénétré et meulé n'offre aucun interstice : l'eau se renouvelle partout, la couche passive tient.";
     else if(mx===2)st="L'oxygène s'épuise dans l'interstice et des ions métalliques s'y accumulent, mais l'eau douce apporte trop peu de chlorures pour acidifier le fond : l'attaque ne démarre pas.";
     else if(mx===3)st="En eau de mer, l'interstice s'acidifie, mais un super-duplex (PREN ≈ 41) garde sa couche passive dans ces conditions : l'attaque ne s'amorce pas.";
-    else st="Dans l'interstice privé d'oxygène, les ions métalliques attirent les chlorures, s'hydrolysent, et le pH tombe vers 1 à 3 : la couche passive du "+MAT[mat].n+" cède. L'attaque s'entretient d'elle-même pendant que la surface extérieure, aérée, sert de cathode.";
+    else st="Dans l'interstice privé d'oxygène, les ions métalliques attirent les chlorures, s'hydrolysent, et le pH tombe vers 1 à 3 : la couche passive "+(/^[aeiouéè]/i.test(MAT[mat].n)?"de l'":"du ")+MAT[mat].n+" cède. L'attaque s'entretient d'elle-même pendant que la surface extérieure, aérée, sert de cathode.";
     if(e<mx)st="Étape "+e+" : "+NOMS[e]+". "+st;
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> pas d'interstice, pas de caverne : souder pénétré, continu, et choisir un PREN adapté au milieu.";
   }
@@ -1234,7 +1234,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
     let st;
     if(t.risque)st="Les trois côtés sont réunis : milieu agressif pour ce métal, matériau sensible, traction en surface ("+(trait==="brut"?"les contraintes résiduelles du soudage atteignent la limite d'élasticité":nf(t.sig,0)+" % de Re")+"). Des fissures ramifiées peuvent traverser la paroi sans perte de masse visible.";
     else if(!t.mat)st=cpl==="duplex"?"Un inox duplex résiste bien mieux à la corrosion sous contrainte par les chlorures : le côté « matériau » tombe.":"Le détensionnement abaisse aussi la dureté de la ZAT sous la limite exigée en milieu H₂S : le côté « matériau » tombe.";
-    else st="La surface n'est pas assez tendue ("+nf(t.sig,0)+" % de Re) : "+(trait==="grenaille"?"le grenaillage l'a mise en compression.":"le détensionnement a effacé l'essentiel des contraintes résiduelles.");
+    else st="La surface n'est pas assez tendue ("+nf(t.sig,0)+" % de Re) : "+(trait==="grenaille"?(t.sig<0?"le grenaillage l'a mise en compression.":"la compression du grenaillage compense une partie de la charge de service."):"le détensionnement a effacé l'essentiel des contraintes résiduelles.");
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> milieu, matériau sensible et traction : supprime un côté du triangle.";
   }
   $$("#m4g .btn").forEach(b=>b.addEventListener("click",()=>{cpl=b.dataset.g;setOn("#m4g",b);draw();}));
@@ -1263,7 +1263,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
     mk(E_LIBRE,"acier libre "+nf(E_LIBRE,2)+" V","var(--sig)");
     mk(a.E,"anode "+a.n+" "+nf(a.E,2)+" V","var(--eps)");
     /* masse */
-    const bx0=n?ex:W*0.52,bw=n?W-ex-12:W*0.44,by=n?ey1+44:ey0+110;
+    const bx0=n?ex:W*0.52,bw=n?W-ex-12:W*0.44,by=n?ey1+44:ey0+152;
     if(m.M){const mmax=35000,Bx=v=>bx0+bw*Math.min(1,v/mmax);
       {const t=lbl(svg,bx0,by-10,"masse d'anodes pour "+nf(S_STRUCT,0)+" m² "+(peint?"peints":"nus")+", "+nf(ans,0)+" ans",{fs:11});fitSize(t,bw,8);}
       el("rect",{x:bx0,y:by,width:bw,height:18,fill:mixc("var(--muted)",10),stroke:"var(--line)"},svg);
@@ -1274,7 +1274,7 @@ function masseAnodes(an,peint,ans){const I=S_STRUCT*I_NU*(peint?0.1:1),a=ANODE[a
     ro.innerHTML=nbsp("<span>courant : <b>"+nf(m.I,0)+" A</b></span><span>anode : "+a.n+", "+nf(ans,0)+" ans</span><span>masse : <b class='eps'>"+(m.M?"≈ "+nf(Math.round(m.M/10)*10,0)+" kg":"—")+"</b></span>");
     let st;
     if(an==="Mg")st="Le magnésium tire l'acier vers −1,5 V : en eau de mer, c'est la surprotection (hydrogène, décollement des peintures, fragilisation des aciers à haute résistance), et l'anode s'use très vite. On le réserve aux sols et aux eaux douces, plus résistants.";
-    else st="L'anode de "+a.n+" ("+nf(a.E,2)+" V) amène l'acier dans le domaine protégé, sous −0,80 V. Il faut "+nf(m.I,0)+" A pour "+nf(S_STRUCT,0)+" m² "+(peint?"peints":"nus")+", soit environ "+nf(Math.round(m.M/10)*10,0)+" kg d'anodes pour "+nf(ans,0)+" ans."+(peint?" La peinture divise le courant, donc la masse, par dix.":"")+(an==="Zn"?" Le zinc, avec 780 Ah/kg, pèse 2,6 fois plus que l'aluminium.":"");
+    else st="L'anode "+(/^[aeiouéè]/i.test(a.n)?"d'":"de ")+a.n+" ("+nf(a.E,2)+" V) amène l'acier dans le domaine protégé, sous −0,80 V. Il faut "+nf(m.I,0)+" A pour "+nf(S_STRUCT,0)+" m² "+(peint?"peints":"nus")+", soit environ "+nf(Math.round(m.M/10)*10,0)+" kg d'anodes pour "+nf(ans,0)+" ans."+(peint?" La peinture divise le courant, donc la masse, par dix.":"")+(an==="Zn"?" Le zinc, avec 780 Ah/kg, pèse 2,6 fois plus que l'aluminium.":"");
     msg.innerHTML=fr(st)+"<br><b>À retenir :</b> sous −0,80 V (Ag/AgCl), l'acier est protégé ; peinture et anodes travaillent ensemble.";
   }
   $$("#m5g .btn").forEach(b=>b.addEventListener("click",()=>{an=b.dataset.g;setOn("#m5g",b);draw();}));

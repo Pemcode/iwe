@@ -406,9 +406,9 @@ details.lis[open]{padding-bottom:8px}
       <button class="btn on" data-p="0" type="button">Sans effort</button>
     </div>
     <div class="btns" id="m1a">
-      <button class="btn" data-a="bas" type="button">Apport fondant sous 450 °C</button>
-      <button class="btn on" data-a="haut" type="button">Apport fondant au-dessus de 450 °C</button>
-      <button class="btn" data-a="chanfrein" type="button">Apport plus fusible, en chanfrein</button>
+      <button class="btn" data-ap="bas" type="button">Apport fondant sous 450 °C</button>
+      <button class="btn on" data-ap="haut" type="button">Apport fondant au-dessus de 450 °C</button>
+      <button class="btn" data-ap="chanfrein" type="button">Apport plus fusible, en chanfrein</button>
     </div>
     <svg id="m1svg" role="img" aria-label="Coupe du joint selon la famille d'assemblage : zone fondue, liaison pressée, brasure capillaire ou soudobrasure"></svg>
     <div class="readout" id="m1r"></div>
@@ -564,7 +564,7 @@ details.lis[open]{padding-bottom:8px}
   <div class="retenir"><b>✅ À retenir</b>
     <ul>
       <li>2 résistance, 3 gaz, 4 pression, 5 faisceau, 7 autres.</li>
-      <li>q : flamme 10², arc 10⁴, laser et FE 10⁷ W/cm².</li>
+      <li>q : flamme 10³, arc 10⁴, laser et FE 10⁷ W/cm².</li>
       <li>Concentrée : étroite, profonde, peu de ZAT, accostage précis.</li>
     </ul>
   </div>
@@ -754,7 +754,7 @@ details.lis[open]{padding-bottom:8px}
     <div><div class="ic">🔦</div><h4>Arc</h4><div class="f">111 · 114 · 121 · 131/135 · 141 · 15</div><p>Fusible : productif ; tungstène : maîtrise et qualité.</p></div>
     <div><div class="ic">🪪</div><h4>Carte d'identité</h4><div class="f">énergie · protection · dépôt</div><p>Et mise en œuvre, épaisseurs, positions, matériaux, atouts, limites.</p></div>
     <div><div class="ic">⚡</div><h4>Résistance, pression</h4><div class="f">21 · 22 · 24 · 41 · 42 · 43</div><p>Points, molette, étincelage ; ultrasons, friction, malaxage.</p></div>
-    <div><div class="ic">🔍</div><h4>Densité de puissance</h4><div class="f">10² · 10⁴ · 10⁷ W/cm²</div><p>Flamme, arc, laser et FE (51, 52) : plus concentré, plus étroit.</p></div>
+    <div><div class="ic">🔍</div><h4>Densité de puissance</h4><div class="f">10³ · 10⁴ · 10⁷ W/cm²</div><p>Flamme, arc, laser et FE (51, 52) : plus concentré, plus étroit.</p></div>
     <div><div class="ic">🏠</div><h4>Lire un numéro</h4><div class="f">1 → 13 → 135</div><p>Groupe principal, groupe, sous-groupe ; « ISO 4063 – 135 ».</p></div>
     <div><div class="ic">➕</div><h4>Variantes</h4><div class="f">521 + 135 · 131-D · 121-C</div><p>Hybride, mode de transfert, fil froid ; 751, 76, 781 : périmés.</p></div>
     <div><div class="ic">🧭</div><h4>Choisir</h4><div class="f">matériau · épaisseur · position · lieu</div><p>Chantier : 111, 114 ; épais : 121 ; mince : 141, 52.</p></div>
@@ -1057,8 +1057,8 @@ function zatRel(lq){return clamp(Math.pow(10,-(lq-3)*0.45),0.02,3);}
 function mode(lq){return lq<5.3?"conduction":lq<6?"transition":"capillaire (trou de serrure)";}
 /* Choisir un procédé : épaisseur (mm), matériau, lieu */
 const CHOIX=[{k:"111",n:"111 électrode enrobée",e:[1.5,40],m:["acier","inox"],ch:true},{k:"114",n:"114 fil fourré autoprotecteur",e:[3,40],m:["acier"],ch:true},{k:"121",n:"121 arc sous flux",e:[5,200],m:["acier","inox"],ch:false},
-  {k:"135",n:"131/135 MIG-MAG",e:[0.8,40],m:["acier","inox","alu"],ch:false},{k:"141",n:"141 TIG",e:[0.5,8],m:["acier","inox","alu"],ch:true},{k:"15",n:"15 plasma",e:[0.1,10],m:["acier","inox"],ch:false},{k:"52",n:"52 laser",e:[0.3,15],m:["acier","inox","alu"],ch:false},{k:"311",n:"311 oxyacétylénique",e:[0.5,4],m:["acier"],ch:true}];
-function noter(o,e,mat,chantier){let s=0;if(e>=o.e[0]&&e<=o.e[1])s+=2;else if(e>=o.e[0]*0.7&&e<=o.e[1]*1.3)s+=1;if(o.m.includes(mat))s+=2;if(chantier)s+=o.ch?2:-1;else s+=1;
+  {k:"135",n:"131/135 MIG-MAG",e:[0.8,100],m:["acier","inox","alu"],ch:false},{k:"141",n:"141 TIG",e:[0.5,8],m:["acier","inox","alu"],ch:true},{k:"15",n:"15 plasma",e:[0.1,10],m:["acier","inox"],ch:false},{k:"52",n:"52 laser",e:[0.3,15],m:["acier","inox","alu"],ch:false},{k:"311",n:"311 oxyacétylénique",e:[0.5,4],m:["acier"],ch:true}];
+function noter(o,e,mat,chantier){let s=0;if(e>=o.e[0]&&e<=o.e[1])s+=2;else if(e>=o.e[0]*0.7&&e<=o.e[1]*1.3)s+=1;else if(e>o.e[1]*2)s-=2;if(!o.m.includes(mat))return 0;s+=2;if(chantier)s+=o.ch?2:-1;else s+=1;
   if(!chantier&&(o.k==="121"&&e>=10))s+=1.5;if(!chantier&&o.k==="135")s+=1;if(mat==="alu"&&(o.k==="135"||o.k==="141"))s+=0.5;return Math.max(0,s);}
 /* Classer un assemblage : fusion du métal de base, pression, métal d'apport */
 function classer(fus,pres,app){if(fus)return {c:"soudage par fusion",g:"groupes 1, 3, 5, 7 (arc, gaz, faisceau, autres)",ex:"111, 135, 141, 311, 52"};
@@ -1138,7 +1138,7 @@ const picG=(svg,k,x,y,w)=>{const g=el("g",{transform:"translate("+x+","+y+") sca
   }
   $$("#m1f .btn").forEach(b=>b.addEventListener("click",()=>{fus=b.dataset.f==="1";setOn("#m1f",b);draw();}));
   $$("#m1p .btn").forEach(b=>b.addEventListener("click",()=>{pres=b.dataset.p==="1";setOn("#m1p",b);draw();}));
-  $$("#m1a .btn").forEach(b=>b.addEventListener("click",()=>{app=b.dataset.a;setOn("#m1a",b);draw();}));
+  $$("#m1a .btn").forEach(b=>b.addEventListener("click",()=>{app=b.dataset.ap;setOn("#m1a",b);draw();}));
   redraws.push(draw);draw();
 })();
 
@@ -1259,7 +1259,7 @@ const picG=(svg,k,x,y,w)=>{const g=el("g",{transform:"translate("+x+","+y+") sca
     const M={"111":"Électrode enrobée : simple, toutes positions, insensible au vent ; le choix du chantier.","114":"Fil fourré autoprotecteur : la productivité du fil, sans gaz, sur chantier.","121":"Arc sous flux : forte épaisseur et cordons longs en atelier, à plat ; le plus productif.",
       "135":"MIG-MAG : le cheval de trait de l'atelier, toutes épaisseurs moyennes, automatisable ; MIG pour l'aluminium.","141":"TIG : épaisseurs fines, qualité, racines et métaux délicats ; lent.","15":"Plasma : pénétration en trou de serrure jusqu'à une dizaine de millimètres, en mécanisé.",
       "52":"Laser : tôles fines et moyennes en série, soudure étroite et peu déformante ; investissement élevé.","311":"Oxyacétylénique : tôles très minces, tuyauteries, réparations, chantier sans électricité."};
-    msg.innerHTML=fr(M[top]+" Le classement est un modèle : la qualité exigée, la cadence et le coût affinent le choix.")+"<br><b>À retenir :</b> matériau, épaisseur, position, lieu ; puis cadence et coût.";
+    msg.innerHTML=fr(M[top]+(ch&&["135","141","15","52"].includes(top)?" Sur chantier, il lui faut un abri contre le vent (paravent, tente).":"")+" Le classement est un modèle : la qualité exigée, la cadence et le coût affinent le choix.")+"<br><b>À retenir :</b> matériau, épaisseur, position, lieu ; puis cadence et coût.";
   }
   $$("#m5m .btn").forEach(b=>b.addEventListener("click",()=>{mat=b.dataset.m;setOn("#m5m",b);draw();}));
   $$("#m5l .btn").forEach(b=>b.addEventListener("click",()=>{ch=b.dataset.l==="1";setOn("#m5l",b);draw();}));

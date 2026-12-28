@@ -1106,7 +1106,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     ro.innerHTML=fr("<span>t = "+nf(t,1)+" s : "+phase+"</span><span>ΔL friction "+nf(c.df,1)+" mm</span><span>ΔL total <b class='eps'>"+nf(c.dt,1)+" mm</b></span>");
     let m;
     if(tt<1)m={accostage:"Accostage : frottement sec, oxydes brisés, couple maximal.",friction:"Friction : le métal plastifié s'écoule vers le bourrelet, le couple baisse, les pièces raccourcissent.",freinage:"Freinage : la rotation s'arrête en quelques dixièmes de seconde, l'effort monte.",forge:"Forge : sous l'effort accru, les faces chaudes et propres se lient.","friction, le volant ralentit":"Le volant rend son énergie : la vitesse baisse, le raccourcissement continue.","forge, volant arrêté":"Le volant est à l'arrêt : l'effort, maintenu, forge la liaison."}[phase];
-    else if(c.df<2)m="Raccourcissement de friction de "+nf(c.df,1)+" mm seulement : les oxydes ne sont pas tous chassés, la liaison est douteuse même si le bourrelet paraît correct. Allonger la friction.";
+    else if(c.df<2)m="Raccourcissement de friction de "+nf(c.df,1)+" mm seulement : les oxydes ne sont pas tous chassés, la liaison est douteuse même si le bourrelet paraît correct. "+(mode==="pilotee"?"Allonger la friction.":"Donner plus d'énergie au volant : vitesse initiale plus haute (E en ω²) ou inertie plus forte.");
     else if(c.dt>12)m="Raccourcissement total de "+nf(c.dt,1)+" mm : liaison correcte, mais beaucoup de matière consommée et un gros bourrelet à enlever.";
     else m=(mode==="pilotee"?"Cycle piloté":"Cycle inertiel")+" correct : "+nf(c.df,1)+" mm consommés en friction, "+nf(c.dt,1)+" mm au total ; les oxydes sont partis dans le bourrelet.";
     msg.innerHTML=fr(m)+"<br><b>À retenir :</b> accostage, friction, forge ; le raccourcissement prouve le nettoyage de l'interface.";
@@ -1221,6 +1221,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     ro.innerHTML=fr("<span>soudures vues : "+(k+1)+"/12</span><span>défauts arrêtés : <b class='eps'>"+det+"</b></span><span>fausses alarmes : "+fa+"</span><span>défauts manqués : <b class='sig'>"+man+"</b></span>");
     let m;
     if(tt<1)m="Soudure n° "+(k+1)+" : écart de pression "+nf(s.dp,1)+" bar, de raccourcissement "+nf(s.dl,2)+" mm"+(s.cause?" ("+s.cause+")":"")+". "+(C[k].alarme?"Alarme : pièce écartée.":"Dans les tolérances.");
+    else if(man>0&&fa>0)m="Réglage déséquilibré : "+man+" défaut"+(man>1?"s":"")+" sans alarme et "+fa+" pièce"+(fa>1?"s":"")+" saine"+(fa>1?"s":"")+" écartée"+(fa>1?"s":"")+" : une tolérance est trop large, l'autre sous le bruit du procédé (± 2,4 bar, ± 0,35 mm).";
     else if(man>0)m="Tolérances trop larges : "+man+" défaut"+(man>1?"s":"")+" passe"+(man>1?"nt":"")+" sans alarme. Un défaut de friction ne se voit pas après coup : il est perdu.";
     else if(fa>0)m="Tous les défauts sont arrêtés, mais "+fa+" pièce"+(fa>1?"s":"")+" saine"+(fa>1?"s":"")+" aussi : les tolérances sont sous le bruit normal du procédé (± 2,4 bar, ± 0,35 mm).";
     else m="Réglage juste : les trois défauts sont arrêtés et aucune pièce saine n'est écartée.";

@@ -1167,7 +1167,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     if(e<p.tmin)m="Épaisseur trop faible pour ce procédé ("+(k==="esw"?"dès 25 mm en sous laitier":"dès 10 mm environ")+") : l'arc en quelques passes convient mieux.";
     else if(e>p.tmax)m="Au-delà d'environ 100 mm, l'électrogaz cède la place au sous laitier, avec plusieurs fils.";
     else if(!r.couvre)m="Un fil couvre environ "+p.ef+" mm d'épaisseur dans le modèle : avec "+nfil+" fil"+(nfil>1?"s":"")+" pour "+e+" mm, les bords près des patins risquent des manques de fusion. Ajoute un fil ou fais osciller.";
-    else m="Une seule passe, montée à "+nf(r.v,2)+" m/h ; mais "+nf(r.Q,0)+" kJ/mm, environ "+nf(r.Q/3,0)+" fois une passe d'arc sous flux : refroidissement très lent, gros grains"+(k==="esw"?", normalisation souvent nécessaire.":", énergie pourtant moindre qu'en sous laitier.");
+    else m="Une seule passe, montée à "+nf(r.v,2)+" m/h ; mais "+nf(r.Q,0)+" kJ/mm, environ "+nf(r.Q/3,0)+" fois une passe d'arc sous flux : "+(r.Q<20?"énergie encore modérée à cette faible épaisseur, à la limite basse du procédé.":"refroidissement très lent, gros grains"+(k==="esw"?", normalisation souvent nécessaire.":", énergie pourtant moindre qu'en sous laitier."));
     msg.innerHTML=fr(m)+"<br><b>À retenir :</b> une passe, mais une énergie énorme, qui croît avec l'épaisseur.";
   }
   $$("#m2b .btn").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;setOn("#m2b",b);if(k==="egw"&&+sE.value>100){sE.value=40;sN.value=1;}draw();}));
@@ -1210,7 +1210,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
     {const t=lbl(svg,gx1-2,lt(1)-4,"au-delà : échauffement, collage",{"text-anchor":"end",fs:9.5,fill:"var(--tau)"});halo(t,svg);}
     if(r.glisse){let d="";for(let v=200;v<=4000;v+=25){const q=us(k,A,v);d+=(d?"L":"M")+GX(v).toFixed(1)+" "+lt(q.t).toFixed(1)+" ";}el("path",{d:d,fill:"none",stroke:"var(--eps)","stroke-width":2.4},svg);
       el("circle",{cx:GX(F),cy:lt(r.t),r:6,fill:r.t<=1?"var(--gam)":"var(--tau)",stroke:"var(--card)","stroke-width":2},svg);}
-    else{const t=lbl(svg,(gx0+gx1)/2,(gy0+gy1)/2,"pas de glissement : pas de soudure",{"text-anchor":"middle",fs:11,fill:"var(--tau)","font-weight":"700"});fitSize(t,gx1-gx0-8,7);}
+    else{const t=lbl(svg,(gx0+gx1)/2,lt(1)+22,"pas de glissement : pas de soudure",{"text-anchor":"middle",fs:11,fill:"var(--tau)","font-weight":"700"});fitSize(t,gx1-gx0-8,7);}
     setVB(svg,W,n?gy1+38:Math.max(gy1+38,y0+166));
     ro.innerHTML=fr("<span>glissement moyen "+nf(r.v,2)+" m/s</span><span>P ≈ <b class='eps'>"+nf(r.P,0)+" W</b></span><span>E = "+nf(r.E,0)+" J</span><span>t ≈ <b class='eps'>"+(isFinite(r.t)?nf(r.t,2)+" s":"∞")+"</b></span>");
     let s;
@@ -1244,7 +1244,7 @@ const poly=(svg,pts,a)=>el("polygon",Object.assign({points:pts.map(p=>p.join(","
       el("rect",{x:A.X(1+i*29/nx),y:A.Y(50+(j+1)*950/ny),width:(x1-x0)/nx+0.5,height:(y1-y0)/ny+0.5,fill:COL[e],stroke:"none"},svg);}
     el("circle",{cx:A.X(b),cy:A.Y(V),r:6.5,fill:"var(--ink)",stroke:"var(--card)","stroke-width":2},svg);
     /* interface */
-    const ix0=n?20:x1+30,ix1=W-14,iy=n?y1+80:110,wI=ix1-ix0;
+    const ix0=n?20:x1+30,ix1=W-14,iy=n?y1+104:110,wI=ix1-ix0;
     lbl(svg,(ix0+ix1)/2,iy-50,"Coupe de l'interface",{"text-anchor":"middle",fs:10.5,"font-weight":"700"});
     el("rect",{x:ix0,y:iy-34,width:wI,height:34,fill:mixc("var(--eps)",22),stroke:"var(--ink)"},svg);
     el("rect",{x:ix0,y:iy,width:wI,height:34,fill:mixc("var(--muted)",35),stroke:"var(--ink)"},svg);
