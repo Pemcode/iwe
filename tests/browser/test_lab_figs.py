@@ -1,4 +1,4 @@
-"""Vues synchronisées de Fluage 2 dans la lecture paysage (S43)."""
+"""Lecture paysage des vues synchronisées et tableaux interactifs (S43, S57)."""
 import pytest
 from playwright.sync_api import expect
 from test_tth_publiee import site_publie
@@ -45,3 +45,21 @@ def test_synchronized_views_keep_their_controls_and_mobile_order(site_publie, pr
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors
     context.close()
+
+
+def test_tableau_et_commentaire_tiennent_ensemble_en_paysage(site_publie):
+    browser, base = site_publie
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    page.route("https://**/*", lambda route: route.abort())
+    try:
+        page.goto(base + "iwe/Brasage/04-conception-metaux-controle.html")
+        page.evaluate("document.fonts.ready")
+        for replie in (False, True):
+            if replie:
+                page.click("[data-wiki-panel=fold]")
+                page.wait_for_timeout(450)
+            lab = page.locator("#m3")
+            expect(lab.locator(".tbl-wrap table")).to_be_visible()
+            assert lab.bounding_box()["height"] <= 768
+    finally:
+        page.close()
